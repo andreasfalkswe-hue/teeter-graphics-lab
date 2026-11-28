@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - motion-transfer-003a.html
+      - motion-transfer-003b.html
       - .github/workflows/motion-comparison.yml
 permissions:
   contents: read
@@ -27,13 +28,13 @@ jobs:
           import fs from 'node:fs';
           const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
           try {
-            for(const mode of ['baseline','walking']){
+            for(const mode of ['walking','timing']){
               const page=await browser.newPage({viewport:{width:430,height:932}});
               const errors=[];
               page.on('pageerror',e=>errors.push(String(e)));
               try{
                 const transfer=true;
-                await page.goto('http://127.0.0.1:8765/'+(mode==='baseline'?'motion-transfer-baseline-002.html':'motion-transfer-003a.html'));
+                await page.goto('http://127.0.0.1:8765/'+(mode==='walking'?'motion-transfer-003a.html':'motion-transfer-003b.html'));
                 await page.waitForFunction(transfer=>transfer?window.transferTest?.ready():window.motionTest?.ready(),transfer,{timeout:60000});
                 await page.evaluate(()=>window.transferTest.start({}));
                 await page.waitForFunction(transfer=>(transfer?window.transferTest:window.motionTest).report()?.done,transfer,{timeout:420000});
