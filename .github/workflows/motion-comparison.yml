@@ -1,0 +1,55 @@
+name: Motion Transfer comparison 003
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - motion-transfer-003a.html
+      - .github/workflows/motion-comparison.yml
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Run motion tests
+        run: |
+          python3 -m http.server 8765 > /tmp/teeter-server.log 2>&1 &
+          mkdir -p motion-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try {
+            for(const mode of ['baseline','walking']){
+              const page=await browser.newPage({viewport:{width:430,height:932}});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(String(e)));
+              try{
+                const transfer=true;
+                await page.goto('http://127.0.0.1:8765/'+(mode==='baseline'?'motion-transfer-baseline-002.html':'motion-transfer-003a.html'));
+                await page.waitForFunction(transfer=>transfer?window.transferTest?.ready():window.motionTest?.ready(),transfer,{timeout:60000});
+                await page.evaluate(()=>window.transferTest.start({}));
+                await page.waitForFunction(transfer=>(transfer?window.transferTest:window.motionTest).report()?.done,transfer,{timeout:420000});
+                const report=await page.evaluate(transfer=>(transfer?window.transferTest:window.motionTest).report(),transfer);
+                for(const [i,f] of report.frames.entries())fs.writeFileSync('motion-results/'+mode+'-'+i+'.jpg',Buffer.from(f.image.split(',')[1],'base64'));
+                delete report.frames;
+                fs.writeFileSync('motion-results/'+mode+'.json',JSON.stringify({report,errors}));
+                console.log(mode,report.samples.length,'samples',errors);
+                if(!report.samples.length||report.cycles<1||errors.length)process.exitCode=1;
+              }catch(e){console.error(mode,e,errors);process.exitCode=1;}
+              finally{await page.screenshot({path:'motion-results/'+mode+'-final.png'}).catch(()=>{});await page.close();}
+            }
+          }finally{await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: motion-comparison-003
+          path: motion-results/
