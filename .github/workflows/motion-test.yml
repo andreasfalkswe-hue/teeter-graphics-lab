@@ -4,13 +4,14 @@ on:
   push:
     paths:
       - motion-lab.html
+      - transfer-test.html
       - .github/workflows/motion-test.yml
 permissions:
   contents: read
 jobs:
   motion:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,16 +28,17 @@ jobs:
           import fs from 'node:fs';
           const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
           try {
-            for(const mode of ['demo','passive','height']){
+            for(const mode of ['transfer-1','transfer-2','transfer-3','transfer-4','transfer-5','transfer-6','demo','passive','height']){
               const page=await browser.newPage({viewport:{width:430,height:932}});
               const errors=[];
               page.on('pageerror',e=>errors.push(String(e)));
               try{
-                await page.goto('http://127.0.0.1:8765/motion-lab.html');
-                await page.waitForFunction(()=>window.motionTest?.ready(),{},{timeout:60000});
-                await page.evaluate(mode=>window.motionTest.start(mode),mode);
-                await page.waitForFunction(()=>window.motionTest.report()?.done,{},{timeout:65000});
-                const report=await page.evaluate(()=>window.motionTest.report());
+                const transfer=mode.startsWith('transfer');
+                await page.goto('http://127.0.0.1:8765/'+(transfer?'transfer-test.html':'motion-lab.html'));
+                await page.waitForFunction(transfer=>transfer?window.transferTest?.ready():window.motionTest?.ready(),transfer,{timeout:60000});
+                await page.evaluate(mode=>{if(mode.startsWith('transfer')){const cases=[{}, {timing:-250},{timing:250},{run:.8},{run:1.3},{height:5}];window.transferTest.start(cases[Number(mode.slice(-1))-1]);}else window.motionTest.start(mode);},mode);
+                await page.waitForFunction(transfer=>(transfer?window.transferTest:window.motionTest).report()?.done,transfer,{timeout:65000});
+                const report=await page.evaluate(transfer=>(transfer?window.transferTest:window.motionTest).report(),transfer);
                 for(const [i,f] of report.frames.entries())fs.writeFileSync('motion-results/'+mode+'-'+i+'.jpg',Buffer.from(f.image.split(',')[1],'base64'));
                 delete report.frames;
                 fs.writeFileSync('motion-results/'+mode+'.json',JSON.stringify({report,errors}));
