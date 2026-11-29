@@ -1,4 +1,6 @@
 # TEETER – arbetsmanual / obligatorisk kom-ihåg-lista
+
+**Obligatorisk ingång:** Läs [TEETER-START-HERE.md](../TEETER-START-HERE.md) först. Uppdatera den korta startfilen vid varje betydande avslut, bygge, test och beslut samt inför chattbyte. Projektloggen behåller historiken.
 Uppdaterad 2026-11-29. Gäller TEETER:s samtliga delprojekt och nya chattar. Läs ihop med TEETER-PROJECT-STATE.md, senaste checkpoint och aktuell användarfeedback.
 
 ## 1. Intelligensnivå och visuellt statussystem
