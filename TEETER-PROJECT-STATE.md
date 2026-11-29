@@ -1,0 +1,44 @@
+# TEETER – projektstatus och överlämning
+Uppdaterad 2026-11-29. Läs denna fil först när en ny TEETER-chatt startas. Kontrollera därefter senaste commits, tester och användarens senaste feedback. Denna logg är en levande källa, inte bevis på att senare arbete är slutfört.
+
+## Arbetsflöde
+- Svenska i dialogen. Användaren är artistisk/visuell beslutsfattare; assistenten ansvarar för kod, teknisk analys och testning.
+- Bygg efter klartecken; undersökning och planering får inte förväxlas med publicering. Bevara godkända versioner och gör nya versionsfiler.
+- Vid större förändringar: Codex-granskning där tillgänglig, automatiska regressionstester och visuell kontroll. Redovisa faktiskt utförda tester, blockerare och ej verifierade resultat.
+- Arbeta vidare på oberoende godkända uppgifter under väntan på GitHub-verifiering när verktygen tillåter det; inget påstående om bakgrundsarbete mellan meddelanden.
+- Kostnadsram 0 EUR; inga betalda tjänster utan uttryckligt godkännande.
+- Varna om riskabla ändringar, skydda Arena, separera experiment i labbet. Användaren vill undvika upprepade klartecken i redan godkända arbetsfaser.
+- Uppdatera denna logg efter större steg och inför chattbyte. Ge tidig förvarning när chatten verkar lång; exakt återstående chattkapacitet är inte synlig.
+- Vid ny chatt: användaren kan skriva "Fortsätt TEETER enligt projektloggen". Läs loggen, kontrollera GitHub, fortsätt från nästa punkt utan att fråga om redan kända beslut.
+
+## Versioner och källor
+- Arena 0.48: arena-048.html, tidigare godkänd enligt projektets samtalshistorik.
+- Official Trailer: teeter-official-trailer.html, tidigare godkänd enligt samtalshistorik.
+- Master Lab 0.02: master-lab-002.html, bevarad.
+- Master Lab 0.03: master-lab-003.html, commit c7a9064f13f7c009e9a140960d6db9f425b9e2f1. Publicerad i repository; källkod verifierad, fullständiga regressionstester och iPhone-rendering ännu ej verifierade.
+- Testlänk: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-003.html
+- Repository: https://github.com/andreasfalkswe-hue/teeter-graphics-lab
+
+## Aktuell fas: Master Lab / Character Dynamics
+Master Lab utvecklas separat innan integration i Arena. 0.02 har integrerade testsektioner för tricksekvenser, artister/poser, landning/fotkontakt, motorik/balans, kraschtest, brädtest och yteffekter. Natural är preliminär landningsprofil enligt tidigare samtal.
+Användarens visuella feedback på 0.02: rörelserna är betydligt mer följsamma; kvinnans hästsvans sitter fel vid kinden. Prioritera testmiljön före korrigering av karaktärerna.
+
+### 0.03 ändringar
+- Gradin/publik och arenadekorationer dolda; neutral mörk studio och smal golvreferens.
+- Fast orbitcentrum (0,0,0) mitt i brädans bas i visuella testlägen; pan av; zoomintervall utökat.
+- Halvtransparent infällbar kontrollpanel, stående/liggande mobilanpassning, kameraåterställning.
+- Karaktärer, hästsvans, rörelsemotorik och hoppfysik avsedda att vara oförändrade.
+- Källkodskontroller genomförda: ny version, orbitcentrum, pan, dold arena, transparens, kameraknapp, vissa oförändrade funktionsrader och bevarad 0.02. Detta är inte fullständiga regressionstester.
+
+### Nästa steg
+1. Ta emot användarens visuella test av 0.03: 360-graders orbit, zoom, infällning under hoppserie, stående/liggande skärm.
+2. Verifiera fullständiga regressionstester och vid behov korrigera testmiljön i ny version.
+3. Korrigera kvinnans hästsvans (fäste vid huvudet, inte kinden) och verifiera dynamik vid paus/slowmotion.
+4. Fortsätt Character Dynamics med visuell feedback, därefter integration först när godkänt.
+
+## Bestående designbeslut
+- Två artister i jeans och T-shirt; realistisk brädflex, avstamp, kroppsmotorik och kraftupptagning.
+- Ljushopp med armar upp till apex; djup tuck med knän mot bröstet och händer vid smalbenen; öppen tuck för skruv, knän cirka 90 grader, utan att hålla knäna; tåsträckning; realistiska landningar och eventuell återhämtningssteg.
+- Framåtvolt kräver tydlig swipe; vertikal swipe bakåtvolt. Senast godkänd känslighet bevaras.
+- Mollis: bakåtvolt med framåtriktad förflyttning till motsatt brädände, där andra artisten lämnar plats.
+- Äldre 2D-spår: Firebase 5.19 Experience Stars-regeltillägg (TEETER-5.19-firebase-tillagg.txt) tidigare uppskjutet; kontrollera aktuell status innan ändring. Ersätt inte hela regelverket. Separat från Master Lab.
