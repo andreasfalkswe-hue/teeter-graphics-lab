@@ -1,0 +1,131 @@
+name: Master Lab 013 verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - master-lab-013.html
+      - .github/workflows/master-lab-013.yml
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/server.log 2>&1 &
+          mkdir -p review-013
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:932,height:430},hasTouch:true,recordVideo:{dir:'review-013',size:{width:932,height:430}}});
+          const errors=[],results=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          try{
+            await page.goto('http://127.0.0.1:8765/master-lab-013.html');
+            await page.waitForFunction(()=>window.integratedLab?.ready()&&window.sequenceLab,{},{timeout:90000});
+            const counts=await page.evaluate(()=>window.crashLab.counts());
+            assert.ok(counts.every(c=>c.samples>=200&&c.garments===2),JSON.stringify(counts));
+            const outfits=await page.evaluate(()=>window.crashLab.outfits());
+            assert.ok(outfits.every(o=>o.masked===1&&o.visibleSkin===1&&o.parts.length===2&&o.parts.every(p=>p.faces>100&&p.hems>10)),JSON.stringify(outfits));
+            results.push({kind:'outfits',counts,outfits});
+            await page.screenshot({path:'review-013/outfits.png'});
+            await page.evaluate(()=>window.masterLab.setMode('pose'));
+            await page.evaluate(()=>window.masterLab.setPreset('stand'));
+            await page.waitForTimeout(300);
+            await page.screenshot({path:'review-013/stand.png'});
+            await page.evaluate(()=>document.querySelector('#labSide').click());
+            await page.waitForTimeout(300);
+            await page.screenshot({path:'review-013/side.png'});
+            await page.evaluate(()=>window.masterLab.setPreset('tuck'));
+            await page.waitForTimeout(300);
+            await page.screenshot({path:'review-013/tuck.png'});
+            await page.evaluate(()=>window.masterLab.setMode('sequence'));
+            for(const side of [0,1]){
+              assert.equal(await page.evaluate(side=>window.boardLab.start(side,.8),side),true);
+              await page.waitForTimeout(500);
+              const r=await page.evaluate(()=>window.boardLab.report());
+              assert.ok(r&&Number.isFinite(r.floorGap)&&r.floorGap>=-.002&&r.freeDeflection>=r.loadedDeflection);
+              results.push({kind:'board',side,gap:r.floorGap,loaded:r.loadedDeflection,free:r.freeDeflection});
+              await page.evaluate(()=>window.boardLab.stop());
+            }
+            const cases=await page.evaluate(()=>window.sequenceLab.cases());
+            assert.equal(cases.length,22);
+            assert.equal(cases.filter(c=>c.crash).length,8);
+            const full=await page.evaluate(()=>window.sequenceLab.start(-1));
+            const ordinary=await page.evaluate(()=>window.sequenceLab.start(-2));
+            const crashes=await page.evaluate(()=>window.sequenceLab.start(-3));
+            assert.ok(Math.abs(full-ordinary-crashes+.48)<1e-6);
+            const firstCrash=ordinary;
+            const durations=await page.evaluate(()=>window.sequenceLab.cases().slice(0,14).map(c=>c.d));
+            await page.evaluate(()=>window.sequenceLab.start(-2));
+            let cursor=.48;
+            for(let i=0;i<14;i++){
+              await page.evaluate(t=>window.sequenceLab.seek(t),cursor+durations[i]*.5);
+              await page.waitForFunction(i=>window.sequenceLab.report()?.index===i&&window.sequenceLab.report()?.stage==='flight',i);
+              const f=await page.evaluate(()=>window.sequenceLab.report());
+              assert.ok(Number.isFinite(f.flip)&&Number.isFinite(f.twist));
+              cursor+=durations[i]+.21;
+            }
+            results.push({kind:'ordinary',sampled:14});
+            await page.evaluate(t=>window.sequenceLab.start(-1)&&window.sequenceLab.seek(t),firstCrash+.2);
+            await page.waitForFunction(()=>window.sequenceLab.report()?.index===14&&window.sequenceLab.report()?.stage==='flight');
+            for(let i=14;i<22;i++){
+              const c=cases[i];
+              await page.evaluate(i=>window.sequenceLab.start(i),i);
+              await page.waitForFunction(()=>window.sequenceLab.report()?.stage==='flight');
+              await page.waitForFunction(()=>window.sequenceLab.report()?.stage==='crash'&&window.sequenceLab.report()?.t>.3,{},{timeout:35000});
+              const sample=await page.evaluate(()=>({frame:window.sequenceLab.report(),limbs:window.crashLab.report()}));
+              assert.equal(sample.frame.name,c.name);
+              assert.ok(Number.isFinite(sample.frame.flip)&&Number.isFinite(sample.frame.twist));
+              assert.ok(sample.limbs?.chains?.length===4);
+              assert.ok(sample.limbs.chains.every(c=>Number.isFinite(c.upperError)&&Number.isFinite(c.lowerError)&&c.upperError<.04&&c.lowerError<.04));
+              const observations=[sample.limbs];
+              for(const time of [.4,.5,.6,.7,.8]){
+                await page.waitForFunction(t=>window.sequenceLab.report()?.stage==='crash'&&window.sequenceLab.report()?.t>=t,time,{timeout:35000});
+                observations.push(await page.evaluate(()=>window.crashLab.report()));
+              }
+              const surface=observations.filter(o=>o?.surface?.after?.boardGap!==null&&Number.isFinite(o?.surface?.after?.boardGap));
+              const closest=surface.length?Math.min(...surface.map(o=>Math.abs(o.surface.after.boardGap))):null;
+              const peakHead=Math.max(...observations.map(o=>Math.abs(o?.head?.pitch||0)+Math.abs(o?.head?.yaw||0)));
+              results.push({kind:'contact',name:c.name,closest,peakHead,observations:observations.map(o=>({t:o?.t,surface:o?.surface,head:o?.head}))});
+              assert.ok(surface.length>0&&closest<.06,JSON.stringify({name:c.name,closest}));
+              assert.ok(peakHead>.025);
+              await page.screenshot({path:'review-013/crash-'+i+'.png'});
+              await page.waitForFunction(()=>window.sequenceLab.report()?.stage==='crash'&&window.sequenceLab.report()?.t>2.9,{},{timeout:35000});
+              await page.waitForFunction(()=>window.sequenceLab.report()?.stage==='complete',{},{timeout:35000});
+              results.push({name:c.name,completed:true,sample});
+            }
+            assert.deepEqual(errors,[]);
+          }finally{fs.writeFileSync('review-013/results.json',JSON.stringify({results,errors},null,2));await page.close();await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-lab-013-review
+          path: review-013/
+      - name: Publish verification locator
+        if: always()
+        env:
+          TEST_STATUS: ${{ job.status }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/teeter-013-status origin/main
+          cp review-013/results.json /tmp/teeter-013-results.json || true
+          cd /tmp/teeter-013-status
+          mkdir -p test-status
+          python3 -c 'import json,os; e=os.environ; print(json.dumps(dict(run_id=e["GITHUB_RUN_ID"],run_attempt=e["GITHUB_RUN_ATTEMPT"],head_sha=e["GITHUB_SHA"],status=e["TEST_STATUS"],workflow=e["GITHUB_WORKFLOW"]),indent=2))' > test-status/master-lab-013.json
+          if test -f /tmp/teeter-013-results.json; then cp /tmp/teeter-013-results.json test-status/master-lab-013-results.json; fi
+          git add test-status/master-lab-013*.json
+          git commit -m "Record Master Lab 013 test [skip ci]"
+          git push origin HEAD:main
