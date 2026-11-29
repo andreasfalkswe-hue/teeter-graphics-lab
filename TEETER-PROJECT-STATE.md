@@ -96,3 +96,8 @@ Användarens visuella feedback på 0.02: rörelserna är betydligt mer följsamm
 - Användaren bedömer dubbelgrupperad och dubbel piké bakåt som perfekta i isolerade Rotation Review 0.03. Bevara denna version som godkänd rotationsreferens.
 - Önskad detalj: piké ska öppna tidigare och mer explosivt. Befintligt open-reglage tidigarelägger öppningen men förlänger samtidigt öppningsfasen; separat öppningsduration behövs för oberoende explosivitet. Ingen kodändring ännu.
 - Arena 0.48 och Master Lab 0.06 fortsatt orörda. Isolerad visuell godkännande innebär inte automatiskt godkännande för Arena-integration.
+
+## Checkpoint – Master Lab 0.07
+- Användaren godkände överföring av Rotation Review 0.03 till Master Labs hela voltserie. Ny separat kandidat master-lab-007.html, commit 33573155b21c937ff2e7b6232cc849cacb15af99. Grupperade och pikévolter utan skruv i automatiska sekvensläget använder review-posens ledmål, masscentrum i modellens lokala koordinater och viktad rotationskurva. Piké öppnar från 70% och är öppen vid 84% (tidigare review 78–100%); valda testvärden. Grupperad behåller review-timing. Skruvar och övriga stilar behåller tidigare motorik, godkänt hår och landningsarmar bevarade. Arena-fil orörd. Ingen automatisk överföring till spelmotor.
+- Numerisk kontroll: rotationsvikter positiva, två hela rotationer normaliserat för båda stilar. Källkodskontroller genomförda, inte full webbläsarregression eller visuell verifiering. Nya karaktärsriggar och full serie behöver visuellt godkännande. 0.06 och rotation-review-003.html bevarade som referenser.
+- Test: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-007.html
