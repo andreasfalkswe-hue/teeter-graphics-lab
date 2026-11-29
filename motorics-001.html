@@ -363,7 +363,7 @@ function soleDistance(world){
  return boardVec.y-surfaceY;
 }
 function measureSoles(body){
- body.model.updateWorldMatrix(true,true);board.updateWorldMatrix(true,true);
+ body.model.updateWorldMatrix(true,true);body.model.updateMatrixWorld(true);board.updateWorldMatrix(true,true);
  return (soleSamples.get(body)??[[],[]]).map(samples=>{
   const ds=[];for(const {mesh,v} of samples){mesh.getVertexPosition(v,soleVec);mesh.localToWorld(soleVec);const d=soleDistance(soleVec);if(d!==null)ds.push(d);}
   return {count:samples.length,inside:ds.length,min:ds.length?Math.min(...ds):null,max:ds.length?Math.max(...ds):null};
