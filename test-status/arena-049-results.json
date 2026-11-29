@@ -1,0 +1,34 @@
+{
+  "results": [
+    {
+      "kind": "pointer",
+      "version": "048",
+      "state": {
+        "ready": true,
+        "playing": true,
+        "intro": false,
+        "phase": "air",
+        "t": 0.1,
+        "j": 0,
+        "energy": 0.3,
+        "count": 0,
+        "rot": 0,
+        "tw": 0,
+        "forward": false,
+        "transfer": false,
+        "queued": null,
+        "order": 0,
+        "angle": -0.25314762485355186,
+        "camera": [
+          1.3608228589187443,
+          5.0385805800738686,
+          9.082491007055767
+        ]
+      }
+    },
+    {
+      "error": "Error: page.evaluate: Error: Expected air got wait\n    at qaUntil (http://127.0.0.1:8765/qa-arena-048.html:148:112)\n    at Object.regression (http://127.0.0.1:8765/qa-arena-048.html:159:97)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:20)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+  ],
+  "errors": []
+}
