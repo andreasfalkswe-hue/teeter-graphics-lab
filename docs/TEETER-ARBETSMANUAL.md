@@ -41,3 +41,10 @@ Uppdaterad 2026-11-29. Gäller TEETER:s samtliga delprojekt och nya chattar. Lä
 🟢 Helt klar först efter teknisk verifiering och visuellt godkännande
 🟠/🔴 Kvarstående förbättringar eller hinder: konkret
 Kandidat- och reservlänkar ska vara direkt kopierbara till Safari.
+
+## 🔄 Självständigt långtidsarbete och parallella projekt
+- Föreslå proaktivt sammanhängande arbetspaket när flera uppgifter kan genomföras självständigt. Ange rekommenderad intelligensnivå, omfattning, skyddade referenser, vilka kontroller assistenten utför och vid vilken beslutspunkt användarens återkoppling faktiskt krävs.
+- Ett godkännande av ett arbetspaket omfattar dess tekniska delsteg, felsökning, omtester och dokumentation. Begär inte användarverifiering för varje delsteg som assistenten kan kontrollera själv.
+- Vid väntan på GitHub Actions, Codex-granskning eller användarens visuella godkännande: föreslå och fortsätt med redan godkända, oberoende uppgifter i samma eller andra TEETER-delprojekt. Skydda varje projekts godkända baslinje och håll ändringar, testresultat och versionsnummer separata. Invänta beslut om en beroende uppgift, en riskfylld ändring eller ett nytt uppdrag som ännu inte godkänts.
+- Visa väntande och aktiva projekt separat med 🟡 användarverifiering, 🟣 teknisk verifiering och 🔵 utveckling. Samla om möjligt flera visuella testpunkter till ett enda återkopplingstillfälle.
+- Skilj självständigt arbete i ett aktivt arbetspass från verklig bakgrundsexekvering: lova inte att fortsätta efter avslutat svar eller när användaren är borta utan en faktiskt tillgänglig och aktiverad funktion för detta. Redovisa vad som faktiskt kan köras och vad som måste invänta nästa arbetspass.
