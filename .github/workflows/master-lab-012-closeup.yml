@@ -1,0 +1,71 @@
+name: Master Lab 012 close-up review
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/master-lab-012-closeup.yml
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p review-012-closeup
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('master-lab-012.html').read_text()
+          target='r.render(scene,camera);window.teeterBooted=true;'
+          assert target in s
+          hook="""if(window.__outfitView&&ready){const v=window.__outfitView,g=[a,b][v.artist],body=bodies[v.artist],center=g.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,body.profile.height*.53,0)),dir=new T.Vector3(Math.sin(v.yaw),.08,Math.cos(v.yaw)).applyQuaternion(g.quaternion);camera.position.copy(center).addScaledVector(dir,3.05);camera.lookAt(center);}"""
+          Path('review-012-closeup.html').write_text(s.replace(target,hook+target))
+          PY
+          python3 -m http.server 8766 >/tmp/server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:520,height:700}});
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          try{
+            await page.goto('http://127.0.0.1:8766/review-012-closeup.html');
+            await page.waitForFunction(()=>window.integratedLab?.ready(),{},{timeout:90000});
+            await page.addStyleTag({content:'#lab,footer,header,#status,#touchLayer {visibility:hidden!important}'});
+            await page.evaluate(()=>window.masterLab.setMode('pose'));
+            for(const artist of [0,1]){
+              await page.evaluate(i=>window.characterLab.setArtist(i),artist);
+              for(const [name,yaw] of [['front',0],['back',Math.PI],['side',Math.PI/2]]){
+                await page.evaluate(v=>{window.__outfitView=v;window.masterLab.setPreset('stand')},{artist,yaw});
+                await page.waitForTimeout(500);
+                const jpg=await page.screenshot({type:'jpeg',quality:80});
+                fs.writeFileSync('review-012-closeup/'+artist+'-'+name+'.b64',jpg.toString('base64'));
+              }
+              await page.evaluate(i=>{window.__outfitView={artist:i,yaw:.7};window.masterLab.setPreset('tuck')},artist);
+              await page.waitForTimeout(500);
+              const jpg=await page.screenshot({type:'jpeg',quality:80});
+              fs.writeFileSync('review-012-closeup/'+artist+'-tuck.b64',jpg.toString('base64'));
+            }
+            if(errors.length)throw Error(errors.join('\n'));
+          }finally{await browser.close();}
+          JS
+      - name: Publish small close-up previews
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/teeter-012-closeups origin/main
+          mkdir -p /tmp/teeter-012-closeups/test-status/master-lab-012-closeup
+          cp review-012-closeup/*.b64 /tmp/teeter-012-closeups/test-status/master-lab-012-closeup/
+          cd /tmp/teeter-012-closeups
+          git add test-status/master-lab-012-closeup
+          git commit -m "Publish 012 close-up review [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
