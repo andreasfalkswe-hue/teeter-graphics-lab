@@ -1,0 +1,107 @@
+name: Master Lab 0.02 controlled visual contact sheets
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [master-lab-002]
+    paths:
+      - .github/workflows/master-lab-002-visual.yml
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Controlled render frames
+        run: |
+          python3 -m http.server 8765 >/tmp/master-visual.log 2>&1 &
+          mkdir -p master-visual-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:932,height:430}});
+          const errors=[],frames=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          const hook=`
+          let visualNow=performance.now();
+          const visualRender=r.render.bind(r);
+          function visualStep(n=1){
+            for(let i=0;i<n;i++){visualNow+=1000/60;previous=visualNow-1000/60;r.render=i===n-1?visualRender:()=>{};frame(visualNow);}
+            r.render=visualRender;
+          }
+          function visualReset(){
+            if(benchActive)boardLab.stop();
+            if(playing)labSetMode('sequence');
+            clearSurfaces();resetTransitions();resetBalance();
+            visualNow+=100;previous=visualNow;labSetMode('sequence');
+            panel.classList.add('compact');$lab('labCompact').textContent='Visa';
+          }
+          window.visualTrial=(kind,artist,profile)=>{
+            visualReset();landingLab.setProfile(profile??'natural');
+            if(kind==='crash-front'||kind==='crash-back'||kind==='crash-side'){
+              crashLab.start(artist,kind.slice(6));return;
+            }
+            if(kind==='board'){boardLab.start(artist,1);panel.classList.add('compact');return;}
+            if(kind==='pose'){labSetMode('pose');characterLab.setArtist(artist);masterLab.setPreset('stand');panel.classList.add('compact');visualStep(1);return;}
+            if(kind==='landing'){landingLab.start(artist,'high');panel.classList.add('compact');return;}
+            if(kind==='miller'){
+              tricks=[library[0],library.find(t=>t[0]==='Miller')];total=prep+tricks[0][4]+press+tricks[1][4]+settle;elapsed=0;start=visualNow;previous=visualNow;paused=false;repeat=false;restAngle=-limit;return;
+            }
+          };
+          window.visualAdvance=(n,artist,close)=>{
+            visualStep(n);
+            if(close){
+              const g=[a,b][artist],x=g.position.x,y=g.position.y+.70;
+              camera.position.set(x+2.6,y+1.15,4.0);controls.target.set(x,y,0);camera.lookAt(controls.target);visualRender(scene,camera);
+            }
+            return {phase:playing?game.phase:labMode,elapsed,gameT:playing?game.t:null,landing:landingLab.report(),crash:crashLab.report(),board:boardLab.report(),errors:0};
+          };
+          window.visualUI=()=>{visualReset();panel.classList.remove('compact');$lab('labCompact').textContent='Dölj';integratedLab.section('sequence');visualStep(1);};
+          `;
+          await page.route('**/master-lab-002.html',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('master-lab-002.html','utf8').replaceAll('requestAnimationFrame(frame)','void 0').replace('</script></html>',hook+'</script></html>')}));
+          const snap=async(name,n,artist,close=true)=>{const m=await page.evaluate(c=>window.visualAdvance(c.n,c.artist,c.close),{n,artist,close});await page.screenshot({path:'master-visual-results/'+name+'.png'});frames.push({name,phase:m.phase,elapsed:m.elapsed,gameT:m.gameT,landing:m.landing?.q,crashWeight:m.crash?.weight,boardT:m.board?.t});};
+          try{
+            await page.goto('http://127.0.0.1:8765/master-lab-002.html');
+            await page.waitForFunction(()=>window.integratedLab?.ready(),{},{timeout:90000});
+            for(const i of [0,1]){
+              await page.evaluate(i=>window.visualTrial('pose',i,'natural'),i);
+              await snap('artist-'+i,1,i);
+              for(const p of ['original','natural','dynamic']){
+                await page.evaluate(c=>window.visualTrial('landing',c.i,c.p),{i,p});
+                // final landing occurs after all flights, take a fixed-step sample near peak compression.
+                const t=await page.evaluate(()=>{return [...document.querySelectorAll('#landingHeight option')].map(x=>x.value);});
+                assert.ok(t.includes('high'));
+                const steps=i===0?Math.round((.48+2.24+.55*.45)*60):Math.round((.48+.92+.21+2.24+.55*.45)*60);
+                await snap('landing-'+i+'-'+p,steps,i);
+              }
+              for(const kind of ['front','back','side']){
+                await page.evaluate(c=>window.visualTrial('crash-'+c.kind,c.i,'natural'),{i,kind});
+                await snap('crash-'+i+'-'+kind+'-impact',20,i);
+                await snap('crash-'+i+'-'+kind+'-fall',28,i);
+                await snap('crash-'+i+'-'+kind+'-recover',99,i);
+              }
+            }
+            await page.evaluate(()=>window.visualTrial('miller',1,'natural'));
+            await snap('miller-air',Math.round((.48+.92+.21+.8)*60),1);
+            await page.evaluate(()=>window.visualTrial('board',0,'natural'));
+            await snap('board-loaded',10,0,false);await snap('board-released',14,0,false);
+            await page.evaluate(()=>window.visualUI());await page.screenshot({path:'master-visual-results/ui-landscape.png'});
+            await page.setViewportSize({width:430,height:932});await page.evaluate(()=>window.visualUI());await page.screenshot({path:'master-visual-results/ui-portrait.png'});
+            assert.equal(errors.length,0);
+            console.log('VISUAL_RESULT '+JSON.stringify(frames));
+          }finally{fs.writeFileSync('master-visual-results/frames.json',JSON.stringify({frames,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-visual-results
+          path: master-visual-results/
+          retention-days: 7
