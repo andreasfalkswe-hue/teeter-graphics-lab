@@ -79,7 +79,7 @@ jobs:
               const goal=c.twist?S.clone().add(new T.Vector3((i===0?-1:1)*.055,-.31,.09)):K.clone().lerp(F,.14).add(new T.Vector3((i===0?1:-1)*.025,.005,.025));
               return {targetDistance:W.distanceTo(goal),wristToKnee:W.distanceTo(K),wristToTorsoAxis:Math.abs(W.x)};
             });
-            camera.position.set(-L,2.1,4.0);camera.lookAt(-L,1.3,0);
+            const center=body.pivot.getWorldPosition(new T.Vector3());camera.position.set(center.x+2.7,center.y+.30,center.z+3.1);camera.lookAt(center);r.toneMappingExposure=1;scene.traverse(o=>{if(o.isLight&&!o.userData.prelude&&o.userData.fullIntensity!=null)o.intensity=o.userData.fullIntensity;});
           }
           `;
           async function open(path,hook,viewport,pose=false){
@@ -119,6 +119,20 @@ jobs:
                   await page.screenshot({path:'swipe-pose-results/'+path+'-'+c.name+'.png'});
                 }
               }finally{await page.close();}
+            }
+            for(const name of ['tuck','layout-twist']){
+              const a=report.poses.find(p=>p.path==='showcase-007.html'&&p.case===name).metrics;
+              const b=report.poses.find(p=>p.path==='showcase-008.html'&&p.case===name).metrics;
+              for(let i=0;i<2;i++){
+                assert.ok(b[i].targetDistance<a[i].targetDistance*.65,'wrist target improvement '+name);
+                if(name==='tuck'){
+                  assert.ok(b[i].wristToKnee<=.06,'tuck wrist too far from knee');
+                  assert.ok(b[i].wristToKnee<a[i].wristToKnee*.7,'tuck regression');
+                }else{
+                  assert.ok(b[i].targetDistance<=.04,'layout wrist target unreachable');
+                  assert.ok(b[i].wristToTorsoAxis<a[i].wristToTorsoAxis*.8,'layout wrist spread regression');
+                }
+              }
             }
             assert.equal(report.errors.length,0);
           }finally{fs.writeFileSync('swipe-pose-results/report.json',JSON.stringify(report,null,2));await browser.close();}
