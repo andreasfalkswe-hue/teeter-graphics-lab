@@ -81,3 +81,8 @@ Användarens visuella feedback på 0.02: rörelserna är betydligt mer följsamm
 - Användaren godkänner båda frisyrerna och hästsvansens tjocklek och rörelse; behåll dessa. Landningarna ser bra ut, inklusive tidigare godkända landningsarmar. Bevara godkända förbättringar i kommande labbkandidater.
 - 0.06 är visuell referens för hår och landningar, inte ett fullständigt godkännande av rotationsmotorn. Hammareffekt kvar enligt tidigare checkpoint. Arena 0.48 fortsatt skyddad; ingen automatisk integration.
 - Ingen spelkod ändrad i detta feedbackpass. Nästa tekniska fokus är jämförelse av labbets automatiska rotation med Arena. Brädmått uppskjutna, svikt och kläder kvar som separata utvecklingspunkter.
+
+## Checkpoint – återfunnet Rotation Lab 0.02
+- rotation-lab.html finns kvar. Reglage för axel fram/bak (-45..45 cm, default -23), upp/ner (-45..45 cm, default -8), höft, knä, rygg, grupperingsstart/längd/öppning, tidslinje, 1–3 volter, slowmotion och stationärt/flygning. Gul axelmarkör. Äldre artist.glb. Saknar dedikerat pikéläge.
+- Källkod jämförd: Rotation Lab använder separat smooth-kurva och manuella axeloffset; Master Lab automatiska sekvenser använder normaliserad viktad vinkelkurva; Arena spelrotation integrerar filtrerad vinkelhastighet baserad på tuck och momentum. Master Lab 0.06 masscentrumkorrigering gäller grupperad demo, inte piké. Skillnaderna är hypoteser för hammareffekt, inte visuellt verifierad grundorsak.
+- Föreslaget nästa steg: separat Rotation Lab-kandidat med grupperad/piké, 1–3 volter, jämförbara vinkelkurvor och axelmetoder, masscentrumspår och mätning av avvikelse från parabola. Bevara originalet, Arena 0.48 och Master Lab 0.06. Ingen spelkod ändrad i undersökningen, inga webbläsartester utförda.
