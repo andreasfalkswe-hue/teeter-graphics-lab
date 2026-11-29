@@ -40,7 +40,7 @@ jobs:
             qaReset();game.startPress=true;qaUntil('air');game.t=.35*game.duration;game.straightLock=false;qaHand(0,100,200);game.twOrigin=100;qaMove(0,160,200);for(let n=0;n<15;n++)qaStep();out.twist={direction:game.twDir,tw:game.tw};
             qaReset();game.startPress=true;qaUntil('air');game.energy=.8;game.t=.4*game.duration;game.straightLock=true;qaHand(0,100,200);hands[0].value=-.4;qaMove(0,160,200);out.queued=game.nextSide;
             game.transfer=true;game.nextSide=null;game.spin=false;game.rot=0;game.tw=0;game.twVel=0;game.twDir=0;game.t=game.duration-.005;clearHands();qaStep();out.transfer={order:qaState().order,j:game.j,phase:game.phase,energy:game.energy};
-            qaReset();game.startPress=true;qaUntil('air');qaUntil('press');game.pressAt=0;game.launchAt=0;qaUntil('air');out.missed={energy:game.energy};qaReset();return out;
+            qaReset();game.startPress=true;qaUntil('air');qaUntil('press');game.pressAt=0;game.launchAt=0;qaUntil('settling');out.missed={energy:game.energy,phase:game.phase};qaReset();return out;
           },crash:(dir,yaw)=>{qaReset();game={j:0,phase:'failure',t:0,angle:limit,rot:dir*1.65,count:1,quality:0,energy:.30,streak:0,window:false,nextSide:null,transfer:false,duration:1.75,landFlip:dir*1.65,landTwist:yaw,fallDir:dir,fallYaw:yaw,fallSpeed:6,fallY:null,fallV:0};},reset:qaReset};
           """
             target='</script></html>'
@@ -83,7 +83,7 @@ jobs:
                 assert.ok(out.backflip.spin&&!out.backflip.forward&&out.backflip.rot>0);
                 assert.ok(out.twist.direction!==0&&Math.abs(out.twist.tw)>0);
                 assert.equal(out.queued,0);assert.equal(out.transfer.order,1);assert.equal(out.transfer.j,1);
-                assert.ok(out.missed.energy<.30);
+                assert.ok(out.missed.energy<=.05&&out.missed.phase==='settling');
                 results.push({kind:'logic',version,out});
                 if(version==='048')baseline=out;else assert.deepEqual(out,baseline);
                 if(version==='049'){
