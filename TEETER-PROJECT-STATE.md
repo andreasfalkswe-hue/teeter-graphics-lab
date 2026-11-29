@@ -283,3 +283,8 @@ TEETER-START-HERE.md skapad (commit bc6bbfb600fb57f56ee12c6cee22820391217775). N
 - Användarens designbeslut: sikta på tre miljöstilar som är mycket olika varandra. Den befintliga Arena/manegen är alltid standardmiljön vid spelstart. Shibuya är en av testmiljöerna; tredje miljön är ännu inte vald.
 - Gemensamt miljövalsreglage: spelaren ska kunna svepa mellan miljöerna direkt i huvudmenyn. Vid val ska även hela huvudmenyn byta miljö, komposition, ljussättning och atmosfär, inte enbart bakgrund. Miljöspecifik entré, gemensam TEETER/Falkfire-identitet; ingen återanvändning av manegespotlights i Shibuya. Exakt reglage, övergångsanimation, kameraval och tredje miljö beslutas senare. Undvik att miljösvep stör spelgester; val sker i menyn. 
 - ⚪ Planerad funktion i Environment Lab/huvudmenyns utvecklingschecklista. 🔒 Arena 0.50 och Shibuya 0.04 bevaras. Ingen implementation godkänd eller utförd i detta steg.
+
+## Checkpoint – replayidé
+
+## ⚪ Medellång sikt – Replay & Cinematic Camera
+Användarens önskemål 2026-11-30: replay av spelarens egen hoppserie med möjlighet att själv styra kameran samt förinställda filmiska kameraanimationer/åkningar för snygga bilder. Kameran ska kunna ändras oberoende av inspelad prestation. Förslag från assistenten, ej beslutade detaljkrav: orbit, tracking, drone, slowmotion och automatiskt Director Mode. Exakt inspelningsformat, kamerakontroller, exportmöjligheter och prestandabudget utreds senare. Miljöspecifika kameravinklar kan övervägas. 🧠 Rekommenderad nivå hög vid implementation. Ingen ny kod eller byggstart godkänd.
