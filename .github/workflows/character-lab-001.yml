@@ -82,6 +82,29 @@ jobs:
               return {queued,launched,landed:game.phase==='press',swapped:game.j===1&&a===oldB&&b===oldA,turnSide:game.turnSide,energy:game.energy};
             }finally{game=oldGame;bend=oldBend;hands.forEach((h,i)=>Object.assign(h,oldHands[i]));a=oldA;b=oldB;for(let i=0;i<2;i++){bodies[i]=oldBodies[i];rigs[i]=oldRigs[i];}}
           };
+          window.testFemaleFlight=(hz,target)=>{
+            const index=library.findIndex(t=>t[0]===target);
+            if(index<0)throw Error('Unknown trick '+target);
+            const oldRAF=window.requestAnimationFrame,oldRender=r.render,oldTricks=tricks,oldElapsed=elapsed,oldStart=start,oldPrevious=previous,oldPaused=paused,oldRepeat=repeat,oldTotal=total,oldAngle=restAngle;
+            const rows=[];const dt=1/hz;let now=performance.now();
+            try{
+              window.requestAnimationFrame=()=>0;r.render=()=>{};
+              tricks=[library[0],library[index]];total=prep+tricks[0][4]+press+tricks[1][4]+settle;elapsed=0;start=now;previous=now;paused=false;repeat=false;restAngle=-limit;
+              const offset=prep+tricks[0][4]+press;
+              for(const h of hairStates.values())h.initialized=false;
+              for(let n=0;n<Math.ceil((offset+tricks[1][4]+.03)*hz);n++){
+                now+=dt*1000;frame(now);
+                const u=(elapsed-offset)/tricks[1][4];
+                if(u>=0&&u<1){
+                  const h=characterLab.report(),female=bodies[1];
+                  // Verify the actual rendered performer, not simply the expected sequence index.
+                  if(!h||female.profile.id!=='female-middle'||!h.femaleAirborne)throw Error('Female not airborne at '+u);
+                  rows.push({...h,artist:female.profile.id,u,flip:h.renderedFlip,twist:h.renderedTwist});
+                }
+              }
+              return rows;
+            }finally{window.requestAnimationFrame=oldRAF;r.render=oldRender;tricks=oldTricks;elapsed=oldElapsed;start=oldStart;previous=oldPrevious;paused=oldPaused;repeat=oldRepeat;total=oldTotal;restAngle=oldAngle;}
+          };
           window.testReady=()=>ready&&bodies.length===2&&bodies.every(b=>b.valid);
           `;
           const poseHook=`
@@ -178,20 +201,23 @@ jobs:
                 await lab.screenshot({path:'character-lab-001-results/artist-'+i+'.png'});
               }
               await lab.evaluate(()=>window.masterLab.setMode('sequence'));
-              await lab.selectOption('#labTrick','12');
-              await lab.click('#labRun');
+              // Two trick sequences: artist 0 warms up, artist 1 performs the target.
+              // Drive real frame() at fixed simulation steps instead of teleporting the scrubber.
               report.hair=[];
-              for(const t of [.1,.25,.4,.55,.7,.85,.98]){
-                await lab.locator('#labTime').evaluate((e,t)=>{e.value=String(t);e.dispatchEvent(new Event('input',{bubbles:true}));},t);
-                await lab.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-                const h=await lab.evaluate(()=>window.characterLab.report());
-                assert.equal(h.hairSegments,6);
-                assert.ok(h.rigs.every(Boolean));
-                assert.ok(h.hairError<.005,'hair segment stretch');
-                assert.ok(h.hairPoints.flat().every(Number.isFinite));
-                report.hair.push({t,...h});
+              for(const hz of [30,60,120]){
+                for(const target of ['Full full','Miller']){
+                  const samples=await lab.evaluate(({hz,target})=>window.testFemaleFlight(hz,target),{hz,target});
+                  assert.ok(samples.length>=hz,'insufficient female flight samples');
+                  assert.ok(samples.every(h=>h.artist==='female-middle'&&h.hairSegments===6&&h.rigs.every(Boolean)&&h.hairError<.005&&h.hairPoints.flat().every(Number.isFinite)));
+                  assert.ok(samples[0].u<.1&&samples.at(-1).u>.9,'incomplete flight');
+                  assert.ok(Math.max(...samples.map(h=>Math.abs(h.flip)))>3*Math.PI,'missing flip');
+                  assert.ok(Math.max(...samples.map(h=>Math.abs(h.twist)))>3*Math.PI,'missing twist');
+                  const relative=samples.map(h=>h.hairPoints.at(-1).map((v,i)=>v-h.hairPoints[0][i]));
+                  assert.ok(relative.some(p=>Math.hypot(...p.map((v,i)=>v-relative[0][i]))>.08),'no relative hair motion');
+                  report.hair.push({hz,target,count:samples.length,maxError:Math.max(...samples.map(h=>h.hairError)),samples});
+                }
               }
-              await lab.screenshot({path:'character-lab-001-results/miller.png'});
+              await lab.screenshot({path:'character-lab-001-results/female-miller.png'});
               console.log('CHARACTER_RESULT '+JSON.stringify({profiles:report.characters,poses:report.characterPoses,hair:report.hair}));
             }finally{await lab.close();}
             assert.equal(report.errors.length,0);
