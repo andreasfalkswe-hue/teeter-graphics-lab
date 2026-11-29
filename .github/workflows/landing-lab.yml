@@ -1,0 +1,64 @@
+name: Landing Lab browser test
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths:
+      - landing-lab-001.html
+      - .github/workflows/landing-lab.yml
+permissions:
+  contents: read
+jobs:
+  landing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test contact poses
+        run: |
+          python3 -m http.server 8765 >/tmp/landing-server.log 2>&1 &
+          mkdir -p landing-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:932,height:430}});
+          const errors=[], samples=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          try{
+            await page.goto('http://127.0.0.1:8765/landing-lab-001.html');
+            await page.waitForFunction(()=>window.teeterBooted===true && !!window.landingLabSample,{},{timeout:90000});
+            for(let i=0;i<4;i++){
+              await page.evaluate(i=>window.landingLab.choose(i,true),i);
+              await page.waitForFunction(i=>window.landingLabSample?.name===window.landingLab.cases[i].name,i,{timeout:15000});
+              const sample=await page.evaluate(()=>window.landingLabSample);
+              samples.push(sample);
+              console.log('LANDING_SAMPLE '+JSON.stringify(sample));
+              assert.equal(sample.u,1);
+              assert.equal(sample.showcaseAccepted,i!==3);
+              assert.equal(sample.feetGap.length,2);
+              assert.ok([...sample.feetGap,sample.kneeAboveFoot,sample.showcaseQuality].every(Number.isFinite));
+              await page.screenshot({path:'landing-results/contact-'+i+'.png'});
+            }
+            await page.evaluate(()=>window.landingLab.choose(1,false));
+            await page.waitForFunction(()=>window.landingLabSample?.name===window.landingLab.cases[1].name,{},{timeout:20000});
+            assert.equal(errors.length,0);
+          }finally{
+            console.log('LANDING_ERRORS '+JSON.stringify(errors));
+            fs.writeFileSync('landing-results/report.json',JSON.stringify({samples,errors},null,2));
+            await page.screenshot({path:'landing-results/final.png'}).catch(()=>{});
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: landing-lab-001-results
+          path: landing-results/
+          retention-days: 7

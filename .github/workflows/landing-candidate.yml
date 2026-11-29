@@ -1,0 +1,94 @@
+name: Landing candidate regression
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths:
+      - landing-candidate-001.html
+      - .github/workflows/landing-candidate.yml
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Compare controlled playFrame transitions
+        run: |
+          python3 -m http.server 8765 >/tmp/landing-candidate-server.log 2>&1 &
+          mkdir -p candidate-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const hook = `
+          window.runLandingFixture = ({tuck,deg,dt})=>{
+            const saved=game, savedBend=bend, savedHands=hands.map(h=>({...h}));
+            try{
+              for(const h of hands)Object.assign(h,{id:null,value:0,dx:0,kick:false,armed:false,forwardAt:0});
+              hands[0].value=tuck;
+              game={j:0,phase:'air',t:1-dt+1e-9,angle:-limit,from:-limit,duration:1,energy:.8,rot:deg*Math.PI/180,tw:0,twVel:0,twDir:0,flipVel:0,spin:false,forward:false,tuck,transfer:false,nextSide:null,momentum:3,count:0,quality:1,streak:0,window:false};
+              bend=[0,0];playFrame(dt);
+              const result={tuck,deg,dt,phase:game.phase,quality:game.quality,energyAtContact:game.energy};
+              if(game.phase==='press'){
+                game.t=.29;game.pressAt=performance.now();game.launchAt=performance.now();
+                playFrame(.02);
+              }
+              return {...result,nextPhase:game.phase,nextEnergy:game.energy,nextDuration:game.phase==='air'?game.duration:null};
+            }finally{game=saved;bend=savedBend;hands.forEach((h,i)=>Object.assign(h,savedHands[i]));}
+          };
+          `;
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const reports={};
+          try{
+            for(const path of ['arena-046.html','landing-candidate-001.html']){
+              const page=await browser.newPage({viewport:{width:932,height:430}});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(String(e)));
+              await page.route('**/'+path,route=>route.fulfill({contentType:'text/html',body:fs.readFileSync(path,'utf8').replace('</script></html>',hook+'</script></html>')}));
+              try{
+                await page.goto('http://127.0.0.1:8765/'+path);
+                await page.waitForFunction(()=>typeof window.runLandingFixture==='function'&&window.teeterBooted===true,{},{timeout:90000});
+                const cases=[];
+                for(const dt of [1/30,1/60,1/120]){
+                  for(const tuck of [0,.15,.35,.5,.65,.7])cases.push({tuck,deg:0,dt});
+                  for(const deg of [10,25,45,315,405,45.01])cases.push({tuck:0,deg,dt});
+                }
+                const rows=await page.evaluate(cases=>cases.map(c=>window.runLandingFixture(c)),cases);
+                reports[path]={rows,errors};
+                for(const row of rows)console.log('LANDING_REGRESSION '+path+' '+JSON.stringify(row));
+                assert.equal(errors.length,0);
+                assert.ok(rows.every(r=>Number.isFinite(r.quality)&&Number.isFinite(r.nextEnergy)));
+                if(path.startsWith('landing-candidate')){
+                  for(const row of rows){
+                    const shouldCrash=row.tuck>.65||row.deg===45.01;
+                    assert.equal(row.phase,shouldCrash?'failure':'press');
+                    if(!shouldCrash)assert.equal(row.nextPhase,'air');
+                  }
+                }
+              }finally{await page.close();}
+            }
+            const base=reports['arena-046.html'].rows,candidate=reports['landing-candidate-001.html'].rows;
+            for(let i=0;i<base.length;i++){
+              const a=base[i],b=candidate[i];
+              if(a.tuck<=.15&&[0,10,25,45,405].includes(a.deg)){
+                assert.equal(a.phase,b.phase);assert.ok(Math.abs(a.quality-b.quality)<1e-9);assert.ok(Math.abs(a.nextEnergy-b.nextEnergy)<1e-9);
+              }
+            }
+          }finally{
+            fs.writeFileSync('candidate-results/report.json',JSON.stringify(reports,null,2));
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: landing-candidate-001-results
+          path: candidate-results/
+          retention-days: 7
