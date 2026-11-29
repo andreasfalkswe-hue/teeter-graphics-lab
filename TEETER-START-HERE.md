@@ -8,7 +8,7 @@ Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte his
 4. Vid planering: [21-punkters roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md). Äldre versionsstatus där ersätts av denna fil och nyare verifierade resultat.
 
 ## Senaste avslut
-- 🟢 Senaste arbetsuppgift: dokumenterat framtida miljöval i huvudmenyn (tre tydligt olika miljöer, Arena alltid standard, Shibuya testmiljö, tredje ej vald). Shibuya 0.04 tidigare godkänd och sparad. Ingen kod ändrad.
+- 🟢 Senaste arbetsuppgift: dokumenterat Replay & Cinematic Camera på medellång sikt; egen kamerastyrning och förinställda kameraåkningar under replay. Ingen kod ändrad.
 - 🟢 Senaste bygge i huvudspåret: Arena 0.50, commit 7fc90ac53ff86c65d483efe0294a9ae9a9d0b294, blob 21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9.
 - 🟢 Huvudspårets senaste CI: Arena 0.50, run 46311711633, success, workflow head 4b391e4100d17e04ffea5985cd8b35062ebff557. Menykamera låst, titel/logga/credit, extra entréväntan, spelregression, tre krascher, porträttvy, inga pageerrors. Numeriska svikttester godkända. Se test-status/arena-050.json och test-status/arena-050-results.json.
 - 🟡 Arena 0.50: användaren uttryckt stor nöjdhet med utvecklingen, men separat uttryckligt visuellt slutbesked för 0.50 saknas i loggen. Kontrollera endast kvarvarande meny, T-animation och brädsvikt vid behov. Ingen anledning att återtesta redan godkänd motorik från början.
@@ -48,3 +48,6 @@ Startfras i ny chatt: "Starta TEETER-projektet via GitHub. Läs TEETER-START-HER
 - Användarens designbeslut: sikta på tre miljöstilar som är mycket olika varandra. Den befintliga Arena/manegen är alltid standardmiljön vid spelstart. Shibuya är en av testmiljöerna; tredje miljön är ännu inte vald.
 - Gemensamt miljövalsreglage: spelaren ska kunna svepa mellan miljöerna direkt i huvudmenyn. Vid val ska även hela huvudmenyn byta miljö, komposition, ljussättning och atmosfär, inte enbart bakgrund. Miljöspecifik entré, gemensam TEETER/Falkfire-identitet; ingen återanvändning av manegespotlights i Shibuya. Exakt reglage, övergångsanimation, kameraval och tredje miljö beslutas senare. Undvik att miljösvep stör spelgester; val sker i menyn. 
 - ⚪ Planerad funktion i Environment Lab/huvudmenyns utvecklingschecklista. 🔒 Arena 0.50 och Shibuya 0.04 bevaras. Ingen implementation godkänd eller utförd i detta steg.
+
+## ⚪ Medellång sikt – Replay & Cinematic Camera
+Användarens önskemål 2026-11-30: replay av spelarens egen hoppserie med möjlighet att själv styra kameran samt förinställda filmiska kameraanimationer/åkningar för snygga bilder. Kameran ska kunna ändras oberoende av inspelad prestation. Förslag från assistenten, ej beslutade detaljkrav: orbit, tracking, drone, slowmotion och automatiskt Director Mode. Exakt inspelningsformat, kamerakontroller, exportmöjligheter och prestandabudget utreds senare. Miljöspecifika kameravinklar kan övervägas. 🧠 Rekommenderad nivå hög vid implementation. Ingen ny kod eller byggstart godkänd.
