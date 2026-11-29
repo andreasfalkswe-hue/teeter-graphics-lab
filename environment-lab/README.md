@@ -37,6 +37,16 @@ All versions have the same Lite/Medium/Heavy counts (20/64/180 pedestrians, 8/16
 Every environment requires its own coherent main menu, lighting, composition and entry sequence. Shibuya must not reuse circus spotlights. Keep shared TEETER/Falkfire branding; exact presentation pending design approval. Further environment polish is planned for both Shibuya and Arena. User accepted 0.04 as retained prototype; no new build authorized.
 
 ## Framtida huvudmeny – tre tydligt olika miljöstilar (2026-11-30)
-- Användarens designbeslut: sikta på tre miljöstilar som är mycket olika varandra. Den befintliga Arena/manegen är alltid standardmiljön vid spelstart. Shibuya är en av testmiljöerna; tredje miljön är ännu inte vald.
+- Användarens designbeslut: sikta på tre miljöstilar som är mycket olika varandra. Den befintliga Arena/manegen är alltid standardmiljön vid spelstart. Shibuya är en av testmiljöerna; tredje miljöprototypen är Castaway Island 0.01.
 - Gemensamt miljövalsreglage: spelaren ska kunna svepa mellan miljöerna direkt i huvudmenyn. Vid val ska även hela huvudmenyn byta miljö, komposition, ljussättning och atmosfär, inte enbart bakgrund. Miljöspecifik entré, gemensam TEETER/Falkfire-identitet; ingen återanvändning av manegespotlights i Shibuya. Exakt reglage, övergångsanimation, kameraval och tredje miljö beslutas senare. Undvik att miljösvep stör spelgester; val sker i menyn. 
 - ⚪ Planerad funktion i Environment Lab/huvudmenyns utvecklingschecklista. 🔒 Arena 0.50 och Shibuya 0.04 bevaras. Ingen implementation godkänd eller utförd i detta steg.
+
+## Castaway Island 0.01 – checkpoint 2026-11-30
+- Tredje miljöprototyp: liten öde sandö, två palmer, solnedgång, animerat hav och strandnära skum, moln och fåglar; separat meny utan manegespotlights. Classic och Cinematic 360° som testval, fasta styrsidor A/B; vidvinkel snarare än verklig fisheye. Fil environment-lab/island-001.html, senaste kodcommit 14b045e466145e88396551c0a5bf955caac566d4, blob b08a9d7f6fae7f133e80224d03b90ba333049c0a.
+- 🟢 CI 46322037406 success, head 47e9f85f4a6f00bb6e045ce3704f9eac97d0c480: skyddad spelkod, orbit, classic, vågor av/på, pointerstart och porträttvy, inga pageerrors. Användaren godkänner första prototypen visuellt och funktionellt; exakta mobil-FPS ej uppgivna. 🔒 Bevara 0.01.
+- ⚪ Framtida ödetaljer: två små röda krabbor som lekfullt jagar varandra i sanden och en papegoja som flyger mellan palmerna, eventuellt vilar kort. Ska inte störa spelet. Ingen ny byggstart godkänd.
+- Test: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/island-001.html
+- ⚪ Shibuya: diskret svart Falkfire-logga på byggnad som reklamteaser; inte dominerande. Ingen implementation godkänd.
+
+## ⚪ Global Camera Modes – medellång sikt (beslut 2026-11-30)
+Kameraval är en global spelarinställning, oberoende av miljö: Arena, Shibuya och Castaway Island ska alla erbjuda Classic (stabil vy med små följerörelser, standard) samt Cinematic Orbit (långsam 360°-rotation snett ovanifrån med filmisk vidvinkel). Användaren har provat rotationen i Island 0.01 och uppskattar spelkänslan; den är en prototyp, inte exklusiv för ön. Eventuell tredje Dynamic-kamera återstår att besluta. Live Camera och Replay Camera är separata funktioner med gemensamma kamerabanor där lämpligt; replay ska även erbjuda fri styrning. Skydda spelmekanik och touchstyrning vid visuell sidväxling. Ingen ny implementation godkänd nu.
