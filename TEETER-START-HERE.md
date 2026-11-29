@@ -8,7 +8,7 @@ Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte his
 4. Vid planering: [21-punkters roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md). Äldre versionsstatus där ersätts av denna fil och nyare verifierade resultat.
 
 ## Senaste avslut
-- 🟢 Senaste arbetsuppgift: tre-pass förbättring av Shibuya (0.02–0.04), stoppregel uppnådd. 0.03 och 0.04 CI godkända, 0.04 valdes efter bildgranskning. Ingen förändring i huvudspåret.
+- 🟢 Senaste arbetsuppgift: användartest av Shibuya 0.04 godkänt; spelkänsla och upplevd prestanda motsvarar Arena. Trepasspaket avslutat, 0.04 sparad som miljöprototyp.
 - 🟢 Senaste bygge i huvudspåret: Arena 0.50, commit 7fc90ac53ff86c65d483efe0294a9ae9a9d0b294, blob 21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9.
 - 🟢 Huvudspårets senaste CI: Arena 0.50, run 46311711633, success, workflow head 4b391e4100d17e04ffea5985cd8b35062ebff557. Menykamera låst, titel/logga/credit, extra entréväntan, spelregression, tre krascher, porträttvy, inga pageerrors. Numeriska svikttester godkända. Se test-status/arena-050.json och test-status/arena-050-results.json.
 - 🟡 Arena 0.50: användaren uttryckt stor nöjdhet med utvecklingen, men separat uttryckligt visuellt slutbesked för 0.50 saknas i loggen. Kontrollera endast kvarvarande meny, T-animation och brädsvikt vid behov. Ingen anledning att återtesta redan godkänd motorik från början.
@@ -18,7 +18,7 @@ Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte his
 ## Separat Environment Lab – senaste nya bygge
 - 🔒 Shibuya 0.01 sparad; användarens video visade ~60 FPS i Medium. 0.02/0.03/0.04 nya separata filer; max tre iterationer enligt godkännande, inga fler byggen utan nytt beslut.
 - 🟢 0.03 teknisk verifiering CI 46320136234 success. 🟢 0.04 tekniskt verifierad kandidat, commit 68da5ec7d784a45a35d53a16ddbcd35932fb8ac3, blob 8bd887c672ba35d0bca8303e4cb68edfdae30164, syntax/diff, numeriskt trafiktest och CI 46320205264 success. Bildgranskning Medium/Heavy genomförd. Förbättrad gång, bilar, stad, trafikfaser, instansiering. Se senaste projektlogg och environment-lab/README.md.
-- 🟡 Nästa: användarens samlade visuella test + FPS/p95 i Medium/Heavy (CI klar). Inget ytterligare bygge godkänt.
+- 🟢 Användartest godkänt. Exakt FPS och separat Heavy-mätning saknas. ⚪ Framtida miljöförfining och miljöspecifik huvudmeny (inga manegespotlights i Shibuya); även Arena behöver grafisk förfining. Inget ytterligare bygge godkänt.
 - Test: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/shibuya-004.html
 - Reserv: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/shibuya-001.html
 - Launcher: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/
