@@ -1,0 +1,82 @@
+{
+  "results": [
+    {
+      "index": 0,
+      "name": "ARENA",
+      "busy": false,
+      "transitions": 0,
+      "lastDirection": 0,
+      "lastError": null,
+      "frames": 1,
+      "enter": "../arena-050.html",
+      "ready": true
+    },
+    {
+      "index": 1,
+      "name": "SHIBUYA",
+      "busy": false,
+      "transitions": 1,
+      "lastDirection": 1,
+      "lastError": null,
+      "frames": 1,
+      "enter": "../environment-lab/shibuya-004.html",
+      "ready": true
+    },
+    {
+      "index": 2,
+      "name": "CASTAWAY ISLAND",
+      "busy": false,
+      "transitions": 2,
+      "lastDirection": 1,
+      "lastError": null,
+      "frames": 1,
+      "enter": "../environment-lab/island-002.html",
+      "ready": true
+    },
+    {
+      "index": 1,
+      "name": "SHIBUYA",
+      "busy": false,
+      "transitions": 3,
+      "lastDirection": -1,
+      "lastError": null,
+      "frames": 1,
+      "enter": "../environment-lab/shibuya-004.html",
+      "ready": true
+    },
+    {
+      "index": 0,
+      "name": "ARENA",
+      "busy": false,
+      "transitions": 4,
+      "lastDirection": -1,
+      "lastError": null,
+      "frames": 1,
+      "enter": "../arena-050.html",
+      "ready": true
+    },
+    {
+      "index": 2,
+      "name": "CASTAWAY ISLAND",
+      "busy": false,
+      "transitions": 5,
+      "lastDirection": -1,
+      "lastError": null,
+      "frames": 1,
+      "enter": "../environment-lab/island-002.html",
+      "ready": true
+    },
+    {
+      "index": 0,
+      "name": "ARENA",
+      "busy": false,
+      "transitions": 0,
+      "lastDirection": 0,
+      "lastError": null,
+      "frames": 1,
+      "enter": "../arena-050.html",
+      "ready": true
+    }
+  ],
+  "errors": []
+}
