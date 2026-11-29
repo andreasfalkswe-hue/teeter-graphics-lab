@@ -116,3 +116,6 @@ Användaren vill behålla nuvarande stabila spelkamera med små rörelser som st
 
 ## ⚪ Global Camera Modes – medellång sikt (beslut 2026-11-30)
 Kameraval är en global spelarinställning, oberoende av miljö: Arena, Shibuya och Castaway Island ska alla erbjuda Classic (stabil vy med små följerörelser, standard) samt Cinematic Orbit (långsam 360°-rotation snett ovanifrån med filmisk vidvinkel). Användaren har provat rotationen i Island 0.01 och uppskattar spelkänslan; den är en prototyp, inte exklusiv för ön. Eventuell tredje Dynamic-kamera återstår att besluta. Live Camera och Replay Camera är separata funktioner med gemensamma kamerabanor där lämpligt; replay ska även erbjuda fri styrning. Skydda spelmekanik och touchstyrning vid visuell sidväxling. Ingen ny implementation godkänd nu.
+
+## ⚪ Individuell artistmotorik – Master Lab (punkt 01/12)
+Kvinnlig artist: aktivt samla lår, knän och fötter under flykt för elegant kroppslinje. Manlig artist: behåll nuvarande luftposition, diskret vänster knälyft som balansgest på brädan ungefär vart femte hopp. Testa separat med skyddad Master Lab 0.13, utan fysikförändring eller försämrad fotkontakt. Föreslagen 0.14, ej bygggodkänd.
