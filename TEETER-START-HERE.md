@@ -8,7 +8,7 @@ Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte his
 4. Vid planering: [21-punkters roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md). Äldre versionsstatus där ersätts av denna fil och nyare verifierade resultat.
 
 ## Senaste avslut
-- 🟡 Senaste arbetsuppgift: Menu Design Lab 0.01 (CI 46324941410) och Master Lab 0.14 (CI 46324890551) tekniskt godkända; inväntar samlat användartest. Ingen spelintegration.
+- 🟢 Senaste avslut: Master Lab 0.14 visuellt och tekniskt godkänd. 🟠 Menu Design Lab 0.01 godkänt upplägg/funktion, mjukare miljöövergångar återstår. Ingen integration eller ny byggstart godkänd.
 - 🟢 Senaste bygge i huvudspåret: Arena 0.50, commit 7fc90ac53ff86c65d483efe0294a9ae9a9d0b294, blob 21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9.
 - 🟢 Huvudspårets senaste CI: Arena 0.50, run 46311711633, success, workflow head 4b391e4100d17e04ffea5985cd8b35062ebff557. Menykamera låst, titel/logga/credit, extra entréväntan, spelregression, tre krascher, porträttvy, inga pageerrors. Numeriska svikttester godkända. Se test-status/arena-050.json och test-status/arena-050-results.json.
 - 🟡 Arena 0.50: användaren uttryckt stor nöjdhet med utvecklingen, men separat uttryckligt visuellt slutbesked för 0.50 saknas i loggen. Kontrollera endast kvarvarande meny, T-animation och brädsvikt vid behov. Ingen anledning att återtesta redan godkänd motorik från början.
@@ -27,8 +27,8 @@ Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte his
 - Island 0.01 reserv: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/island-001.html
 
 ## Nya labbkandidater
-- https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/ (Menu Design Lab 0.01, slutlig CI godkänd, användartest kvar)
-- https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-014.html (Master Lab 0.14, CI godkänd, visuell återkoppling kvar)
+- https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/ (Menu Design Lab 0.01, CI godkänd, mjukare övergångar återstår)
+- https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-014.html (Master Lab 0.14, CI och användartest godkända)
 
 ## Testlänkar (Safari)
 Kandidat: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-050.html
