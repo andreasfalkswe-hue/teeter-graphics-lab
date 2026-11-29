@@ -70,3 +70,9 @@ Användarens visuella feedback på 0.02: rörelserna är betydligt mer följsamm
 - 0.06 kandidat: master-lab-006.html, commit 439cbc5576085fd669f3461b5cdf15d25eb0221b. Approximerat masscentrum från skelettsegment, mjuk korrigering av grupperade automatiska hopp i labbet (inte Arena-spelmekanik); äldre manuella modellförskjutningar används inte längre i dessa demohopp. Vinkelkurvan och gravitation oförändrade. Procedurmässig hårgeometri med ojämnheter och tonvariation, differentierad höjd och tjockare hästsvans. Landningsarmar och bräda bevarade. Visuell effekt ej verifierad; ingen full regression eller Codex-granskning genomförd i detta pass.
 - Nästa test: dubbelgrupperad, särskilt andra volten i slowmotion; båda frisyrerna och hästsvansens volym. Kontrollera avstamp och landning efter masscentrumkorrigering. Testa krasch och senare brädsvikt/kläder separat.
 - Testlänk: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-006.html (alltid kopierbar URL till Safari).
+
+## Checkpoint – visuell feedback 0.06 och integrationssäkerhet
+- Hammareffekten minskade i dubbelgrupperad men kvarstår. Användaren upptäckte även effekten i dubbel pikévolt; trippelgrupperad misstänks men ej verifierad. Effekten märks mindre i spelbar Arena enligt användaren.
+- Viktigt: jämför automatisk sekvens i Master Lab med manuell Arena-rotation innan fler kompensationer införs. Undersök rotationscentrum, flygbana och vinkelkurvor var för sig. 0.06-korrigeringen är en kandidat, inte godkänd för Arena. Den gäller naturlig tuck, inte piké.
+- Skydda Arena 0.48: inga överföringar av hela rörelsemotorn eller enskilda ändringar utan isolerade jämförelsetester och användarens godkännande. Bevara 0.05, 0.06 och Arena 0.48. Rapportera alltid föregående reservversion och kopierbar Safari-URL vid nya byggen.
+- Ingen ny spelkod ändrad i detta feedbackpass. Nästa steg: jämförande teknisk undersökning; hårfeedback återstår.
