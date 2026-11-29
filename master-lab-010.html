@@ -9,7 +9,7 @@ for(let i=0;i<15;i++){const radius=7.1+i*.57,y=i*.64;const vertices=[],indices=[
 for(const tier of arena.children){const g=tier.geometry,old=Array.from(g.index.array),a=[],b=[];for(let j=0;j<segments;j++){a.push(...old.slice(j*12,j*12+6));b.push(...old.slice(j*12+6,j*12+12));}g.setIndex(a.concat(b));g.clearGroups();g.addGroup(0,a.length,0);g.addGroup(a.length,b.length,1);}
 const audienceMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,emissive:0x151515,emissiveIntensity:.35});const heads=new T.InstancedMesh(new T.SphereGeometry(.115,8,6),audienceMat,36),torsos=new T.InstancedMesh(new T.SphereGeometry(1,8,6),audienceMat,36);const dummy=new T.Object3D();let seed=927;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let n=0;n<36;n++){const row=2+Math.floor(rand()*13),a=start+.1+rand()*(span-.2),rad=7.1+row*.57+.29,y=(row+1)*.64,scale=.85+rand()*.3;dummy.position.set(rad*Math.cos(a),y+.24*scale,-rad*Math.sin(a));dummy.rotation.set(0,a,0);dummy.scale.set(.20*scale,.28*scale,.14*scale);dummy.updateMatrix();torsos.setMatrixAt(n,dummy.matrix);dummy.position.y=y+.58*scale;dummy.scale.setScalar(scale);dummy.updateMatrix();heads.setMatrixAt(n,dummy.matrix);const c=new T.Color().setScalar(.009+rand()*.013);heads.setColorAt(n,c);torsos.setColorAt(n,c);}arena.add(heads,torsos);
 }
-const labFloor=mesh(new T.BoxGeometry(5.6,.035,.85),floor,scene,0,-.022,0);labFloor.material=mat(0x252a32,0,.95);const baseGroup=new T.Group();scene.add(baseGroup);const steel=mat(0x454c54,.72,.32),rubber=mat(0x171b20,0,.85);box(baseGroup,rubber,1.32,.045,.94,0,.023,0);box(baseGroup,steel,1.24,.065,.86,0,.077,0);for(const z of [-.29,.29]){for(const x of [-.48,.48]){const A=new T.Vector3(x,.11,z),B=new T.Vector3(0,.65,z),v=B.clone().sub(A),c=A.clone().add(B).multiplyScalar(.5);const strut=box(baseGroup,steel,.085,v.length(),.085,c.x,c.y,c.z);strut.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());mesh(new T.CylinderGeometry(.045,.045,.025,16),steel,baseGroup,x,.123,z);} }const axle=mesh(new T.CylinderGeometry(.085,.085,.76,32),steel,baseGroup,0,.65,0);axle.rotation.x=Math.PI/2;box(baseGroup,rubber,.23,.035,.49,0,.661,0);const board=new T.Group();board.position.y=.72;scene.add(board);const plank=mesh(new T.BoxGeometry(5.2,.084,.48,64,1,1),wood,board);const plankBase=plank.geometry.attributes.position.array.slice();for(let i=0;i<plankBase.length;i+=3){if(plankBase[i+1]<0)plankBase[i+1]+=.084*.22*Math.abs(plankBase[i])/2.6;}const pads=[-2.2,2.2].map(x=>box(board,dark,.72,.035,.49,x,.057,0));let bend=[0,0],flexRing=[0,0],flexVelocity=[0,0],flexPrevious=[0,0];function flexShape(u){u=Math.min(1,Math.abs(u));return u*u*(2-u);}function deflect(x){const i=x<0?0:1,u=Math.abs(x)/2.6;return -(bend[i]+flexRing[i])*flexShape(u);}function stepFlex(dt){const n=Math.max(1,Math.ceil(dt*240)),h=dt/n;for(let i=0;i<2;i++){if(bend[i]<flexPrevious[i]&&flexPrevious[i]>flexPrevious[1-i])flexVelocity[i]-=(flexPrevious[i]-bend[i])*2.4;flexPrevious[i]=bend[i];for(let j=0;j<n;j++){flexVelocity[i]+=(-390*flexRing[i]-16*flexVelocity[i])*h;flexRing[i]+=flexVelocity[i]*h;}flexRing[i]=T.MathUtils.clamp(flexRing[i],-.014,.014);}}function updateBoard(angle){board.rotation.z=angle;const pos=plank.geometry.attributes.position;for(let i=0;i<pos.count;i++){let x=plankBase[i*3];pos.setY(i,plankBase[i*3+1]+deflect(x));}pos.needsUpdate=true;plank.geometry.computeVertexNormals();for(let i=0;i<2;i++){let x=i===0?-2.2:2.2;pads[i].position.y=.057+deflect(x);pads[i].rotation.z=Math.atan((deflect(x+.005)-deflect(x-.005))/.01);}}
+const labFloor=mesh(new T.BoxGeometry(5.6,.035,.85),floor,scene,0,-.022,0);labFloor.material=mat(0x252a32,0,.95);const baseGroup=new T.Group();scene.add(baseGroup);const steel=mat(0x454c54,.72,.32),rubber=mat(0x171b20,0,.85);box(baseGroup,rubber,1.32,.045,.94,0,.023,0);box(baseGroup,steel,1.24,.065,.86,0,.077,0);for(const z of [-.29,.29]){for(const x of [-.48,.48]){const A=new T.Vector3(x,.11,z),B=new T.Vector3(0,.65,z),v=B.clone().sub(A),c=A.clone().add(B).multiplyScalar(.5);const strut=box(baseGroup,steel,.085,v.length(),.085,c.x,c.y,c.z);strut.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());mesh(new T.CylinderGeometry(.045,.045,.025,16),steel,baseGroup,x,.123,z);} }const axle=mesh(new T.CylinderGeometry(.085,.085,.76,32),steel,baseGroup,0,.65,0);axle.rotation.x=Math.PI/2;box(baseGroup,rubber,.23,.035,.49,0,.661,0);const board=new T.Group();board.position.y=.72;scene.add(board);const plank=mesh(new T.BoxGeometry(5.2,.084,.48,64,1,1),wood,board);const plankBase=plank.geometry.attributes.position.array.slice();for(let i=0;i<plankBase.length;i+=3){if(plankBase[i+1]<0)plankBase[i+1]+=.084*.22*Math.abs(plankBase[i])/2.6;}const pads=[-2.2,2.2].map(x=>box(board,dark,.72,.035,.49,x,.057,0));let bend=[0,0],flexRing=[0,0],flexVelocity=[0,0],flexPrevious=[0,0];function flexShape(u){u=Math.min(1,Math.abs(u));return u*u*(2-u);}function deflect(x){const i=x<0?0:1,u=Math.abs(x)/2.6;return -(bend[i]+flexRing[i])*flexShape(u);}function stepFlex(dt){const prev=flexPrevious.slice(),n=Math.max(1,Math.ceil(dt*240)),h=dt/n;for(let i=0;i<2;i++){if(bend[i]<prev[i]&&prev[i]>prev[1-i])flexVelocity[i]-=(prev[i]-bend[i])*2.4;flexPrevious[i]=bend[i];for(let j=0;j<n;j++){flexVelocity[i]+=(-390*flexRing[i]-16*flexVelocity[i])*h;flexRing[i]+=flexVelocity[i]*h;}flexRing[i]=T.MathUtils.clamp(flexRing[i],-.014,.014);}}function updateBoard(angle){board.rotation.z=angle;const pos=plank.geometry.attributes.position;for(let i=0;i<pos.count;i++){let x=plankBase[i*3];pos.setY(i,plankBase[i*3+1]+deflect(x));}pos.needsUpdate=true;plank.geometry.computeVertexNormals();for(let i=0;i<2;i++){let x=i===0?-2.2:2.2;pads[i].position.y=.057+deflect(x);pads[i].rotation.z=Math.atan((deflect(x+.005)-deflect(x-.005))/.01);}}
 function gymnast(x){
  const g=new T.Group();scene.add(g);g.position.x=0;
  const light=x<0, complexion=mat(light?0xc99372:0xa97555,0,.76), shirt=mat(light?0xe8e5df:0x202126,0,.95), denim=mat(light?0x385779:0x34383e,0,.95), seam=mat(light?0x62758a:0x55585e), hair=mat(light?0x493326:0x241d19,0,.88), shoe=mat(light?0xe7e6df:0x25272a), sole=mat(light?0xbfc2c4:0x55565a), eye=mat(0xe4ded5), pupil=mat(0x302a25), lip=mat(light?0x98634f:0x754b3c);
@@ -546,21 +546,21 @@ function prepareCrashSamples(body){
   for(let i=0;i<buckets.length;i++){const a=buckets[i],count=Math.min(a.length,i>=8?64:36);for(let k=0;k<count;k++)samples.push({mesh,v:a[Math.floor(k*a.length/count)]});}
  });crashMeshSamples.set(body,samples);
 }
-function crashBoardHeight(x,z,angle){
+function crashBoardHeight(x,z,angle,padCenters=null){
  const c=Math.cos(angle),s=Math.sin(angle);if(Math.abs(z-board.position.z)>.245)return null;
  let bx=(x-board.position.x)/c;
  for(let i=0;i<3;i++){const top=.042+deflect(bx);bx=(x-board.position.x+top*s)/c;}
  if(Math.abs(bx)>2.6)return null;
  // Pad top is an oriented flat surface; solve world x for pad-local x.
  const pad=pads[bx<0?0:1],pa=angle+pad.rotation.z,pc=Math.cos(pa),ps=Math.sin(pa);
- const pcen=pad.getWorldPosition(new T.Vector3()),lx=(x-pcen.x+.0175*ps)/pc;
+ const pcen=padCenters?padCenters[bx<0?0:1]:pad.getWorldPosition(new T.Vector3()),lx=(x-pcen.x+.0175*ps)/pc;
  if(Math.abs(lx)<=.36&&Math.abs(z-pcen.z)<=.245)return pcen.y+lx*ps+.0175*pc;
  return H+bx*s+(.042+deflect(bx))*c;
 }
 function crashMeshGaps(body,angle){
  body.model.updateWorldMatrix(true,true);board.updateWorldMatrix(true,true);
- let boardGap=Infinity,floorGap=Infinity,count=0;
- for(const {mesh,v} of crashMeshSamples.get(body)||[]){mesh.getVertexPosition(v,crashMeshPoint);mesh.localToWorld(crashMeshPoint);const p=crashMeshPoint;floorGap=Math.min(floorGap,p.y);const top=crashBoardHeight(p.x,p.z,angle);if(top!==null){count++;boardGap=Math.min(boardGap,p.y-top);}}
+ const padCenters=pads.map(p=>p.getWorldPosition(new T.Vector3()));let boardGap=Infinity,floorGap=Infinity,count=0;
+ for(const {mesh,v} of crashMeshSamples.get(body)||[]){mesh.getVertexPosition(v,crashMeshPoint);mesh.localToWorld(crashMeshPoint);const p=crashMeshPoint;floorGap=Math.min(floorGap,p.y);const top=crashBoardHeight(p.x,p.z,angle,padCenters);if(top!==null){count++;boardGap=Math.min(boardGap,p.y-top);}}
  return {boardGap:Number.isFinite(boardGap)?boardGap:null,floorGap:Number.isFinite(floorGap)?floorGap:null,count,samples:(crashMeshSamples.get(body)||[]).length};
 }
 function crashHeadResponse(body,game,angle){
@@ -577,7 +577,7 @@ function alignCrashContact(body,g,dt,angle,game){
  const t=game.t,head=crashHeadResponse(body,game,angle),before=crashMeshGaps(body,angle);
  let correction=0;const weight=smooth(t/.09)*(1-smooth((t-.52)/.42));
  if(t<.94&&before.boardGap!==null&&before.floorGap!==null){
-   correction=T.MathUtils.clamp(-before.boardGap/Math.max(.75,1),-.48,.48)*weight;
+   correction=T.MathUtils.clamp(-before.boardGap/1,-.48,.48)*weight;
    correction=Math.max(correction,-before.floorGap);
    g.position.y+=correction;g.updateWorldMatrix(true,true);game.fallY=g.position.y;if(weight>.85)game.fallV=0;
  }
@@ -659,7 +659,7 @@ function demoCrashFrame(index,j,high,t,spec,d,dt){
  const q=clamp(t/crashDuration),fall=smooth(q/.19),rise=smooth((q-.43)/.28),walk=smooth((q-.72)/.25);
  const angle=T.MathUtils.lerp(high,-high,smooth(q/.30)),airPos=base.clone();
  airPos.x+=(j===0?1:-1)*((spec.offset||0)+dir*.85*fall);
- airPos.z+=.85*smooth((q-.12)/.32)*(Math.abs(spec.yaw)>.5?Math.sign(spec.yaw):1);
+ airPos.z+=.85*smooth((t-.36)/1.20)*(Math.abs(spec.yaw)>.5?Math.sign(spec.yaw):1);
  bend[j]=.055*Math.sin(Math.PI*clamp(q/.32));
  if(q<.48){g.fallV-=G*dt;g.fallY+=g.fallV*dt;}else g.fallY=T.MathUtils.lerp(g.fallY,0,1-Math.exp(-dt*7));
  airPos.y=g.fallY;airPos.lerp(foot(j===0?-L:L,angle),walk);
