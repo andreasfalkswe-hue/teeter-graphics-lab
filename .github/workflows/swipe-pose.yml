@@ -1,0 +1,131 @@
+name: Swipe timing and pose regression
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths:
+      - showcase-008.html
+      - .github/workflows/swipe-pose.yml
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Controlled swipes and skeleton poses
+        run: |
+          python3 -m http.server 8765 >/tmp/swipe-pose-server.log 2>&1 &
+          mkdir -p swipe-pose-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const report={swipes:[],poses:[],errors:[]};
+          const swipeHook=`
+          window.testLightSeries=(dt,timing)=>{
+            const oldGame=game,oldBend=bend,oldHands=hands.map(h=>({...h}));
+            const oldNow=performance.now.bind(performance);let simNow=oldNow()+1000;
+            const ownNow=Object.getOwnPropertyDescriptor(performance,'now');
+            Object.defineProperty(performance,'now',{configurable:true,value:()=>simNow});
+            const rows=[];
+            try{
+              hands.forEach((h,i)=>Object.assign(h,{id:100+i,x:innerWidth*(i?.75:.25),cx:innerWidth*(i?.75:.25),y:200,cy:200,value:0,dx:0,kick:false,armed:false,gestureAt:0,gestureDelta:0,curveAt:0,curveUp:0,curveX:0,forwardAt:0,nextTravel:0}));
+              const swipe=(i,down)=>{const h=hands[i];touch({pointerId:h.id,clientX:h.cx,clientY:h.y+(down?110:-110)});};
+              const step=()=>{simNow+=dt*1000;playFrame(dt)};
+              game={j:0,phase:'wait',t:0,angle:limit,rot:0,count:0,quality:1,energy:.30,streak:0,window:false,nextSide:null,transfer:false};
+              swipe(1,true);swipe(0,false);
+              for(let n=0;n<100&&game.phase!=='air';n++)step();
+              if(game.phase!=='air')throw Error('initial launch failed');
+              for(let jump=0;jump<6;jump++){
+                const j=game.j,energy=game.energy,duration=game.duration;
+                const early=timing==='early'?Math.min(.48,duration*.38)*.9:.08;
+                let sent=false;
+                for(let n=0;n<Math.ceil(duration/dt)+5&&game.phase==='air';n++){
+                  if(timing!=='late'&&!sent&&game.duration-game.t<=early){swipe(j,true);swipe(1-j,false);sent=true;}
+                  step();
+                }
+                const row={jump:jump+1,energy,phase:game.phase,rot:game.rot,quality:game.quality,pressed:!!game.pressAt};
+                if(game.phase!=='press'){rows.push(row);break;}
+                for(let n=0;n<Math.ceil(.4/dt)&&game.phase==='press';n++){
+                  if(timing==='late'&&!sent&&game.t>=.16){swipe(j,true);swipe(1-j,false);sent=true;row.pressed=!!game.pressAt;}
+                  step();
+                }
+                row.nextPhase=game.phase;row.nextEnergy=game.energy;rows.push(row);
+                if(game.phase!=='air')break;
+              }
+              return rows;
+            }finally{game=oldGame;bend=oldBend;hands.forEach((h,i)=>Object.assign(h,oldHands[i]));if(ownNow)Object.defineProperty(performance,'now',ownNow);else delete performance.now;}
+          };
+          window.testReady=()=>ready&&bodies.length===2&&bodies.every(b=>b.valid);
+          `;
+          const poseHook=`
+          window.testReady=()=>ready&&bodies.length===2&&bodies.every(b=>b.valid);
+          function poseFixture(){
+            const c=window.testPose;if(!c||!window.testReady())return;
+            const body=bodies[0];rigs[0].quaternion.identity();
+            pose(body,c.twist?.30:1.8,.035,c.twist?.035:.14,c.twist?.325:.60,c.tuck,false,1,!!c.twist,false,0,0,!c.twist,c.twist?1:0);
+            body.model.updateWorldMatrix(true,true);
+            const local=b=>body.pivot.worldToLocal(b.getWorldPosition(new T.Vector3()));
+            window.poseMeasurement=body.limbs.map((l,i)=>{
+              const S=local(l.arm),K=local(l.shin),F=local(l.foot),W=local(l.hand);
+              const goal=c.twist?S.clone().add(new T.Vector3((i===0?-1:1)*.055,-.31,.09)):K.clone().lerp(F,.14).add(new T.Vector3((i===0?1:-1)*.025,.005,.025));
+              return {targetDistance:W.distanceTo(goal),wristToKnee:W.distanceTo(K),wristToTorsoAxis:Math.abs(W.x)};
+            });
+            camera.position.set(-L,2.1,4.0);camera.lookAt(-L,1.3,0);
+          }
+          `;
+          async function open(path,hook,viewport,pose=false){
+            const page=await browser.newPage({viewport});
+            page.on('pageerror',e=>report.errors.push(path+': '+String(e)));
+            await page.route('**/'+path,route=>{
+              let html=fs.readFileSync(path,'utf8');
+              if(pose)html=html.replace('r.render(scene,camera);','poseFixture();r.render(scene,camera);');
+              return route.fulfill({contentType:'text/html',body:html.replace('</script></html>',hook+'</script></html>')});
+            });
+            await page.goto('http://127.0.0.1:8765/'+path);
+            await page.waitForFunction(()=>window.testReady?.(),{},{timeout:90000});
+            return page;
+          }
+          try{
+            for(const viewport of [{width:932,height:430},{width:430,height:932}]){
+              const page=await open('landing-candidate-002.html',swipeHook,viewport);
+              try{
+                for(const hz of [30,60,120])for(const timing of ['early','normal','late']){
+                  const rows=await page.evaluate(({hz,timing})=>window.testLightSeries(1/hz,timing),{hz,timing});
+                  const result={viewport,hz,timing,rows};report.swipes.push(result);
+                  console.log('SWIPE_RESULT '+JSON.stringify(result));
+                  assert.equal(rows.length,6);
+                  assert.ok(rows.every(r=>r.phase==='press'&&r.nextPhase==='air'&&Math.abs(r.rot)<1e-8&&r.quality===1&&r.pressed&&r.nextEnergy>r.energy));
+                }
+              }finally{await page.close();}
+            }
+            for(const path of ['showcase-007.html','showcase-008.html']){
+              const page=await open(path,poseHook,{width:932,height:430},true);
+              try{
+                for(const c of [{name:'tuck',tuck:.8,twist:false},{name:'layout-twist',tuck:0,twist:true}]){
+                  await page.evaluate(c=>{window.poseMeasurement=null;window.testPose=c;},c);
+                  await page.waitForFunction(()=>window.poseMeasurement?.length===2,{},{timeout:15000});
+                  const result={path,case:c.name,metrics:await page.evaluate(()=>window.poseMeasurement)};
+                  report.poses.push(result);console.log('POSE_RESULT '+JSON.stringify(result));
+                  assert.ok(result.metrics.every(m=>Object.values(m).every(Number.isFinite)));
+                  await page.screenshot({path:'swipe-pose-results/'+path+'-'+c.name+'.png'});
+                }
+              }finally{await page.close();}
+            }
+            assert.equal(report.errors.length,0);
+          }finally{fs.writeFileSync('swipe-pose-results/report.json',JSON.stringify(report,null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swipe-pose-008-results
+          path: swipe-pose-results/
+          retention-days: 7
