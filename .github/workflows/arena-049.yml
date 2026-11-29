@@ -1,0 +1,138 @@
+name: Arena 049 integration verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - arena-049.html
+      - .github/workflows/arena-049.yml
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p review-049
+          python3 - <<'PY'
+          from pathlib import Path
+          for version in ('048','049'):
+            s=Path(f'arena-{version}.html').read_text()
+            hook=r"""
+          const qaOriginalA=a,qaOriginalB=b;
+          const qaState=()=>({ready,playing,intro:introStart>=0,phase:game?.phase??null,t:game?.t??0,j:game?.j??null,energy:game?.energy??0,count:game?.count??0,rot:game?.rot??0,tw:game?.tw??0,forward:!!game?.forward,transfer:!!game?.transfer,queued:game?.nextSide??null,order:a===qaOriginalA&&b===qaOriginalB?0:1,angle:board.rotation.z,camera:camera.position.toArray()});
+          function qaReset(){clearHands();if(a!==qaOriginalA){[a,b]=[b,a];[bodies[0],bodies[1]]=[bodies[1],bodies[0]];[rigs[0],rigs[1]]=[rigs[1],rigs[0]];}introStart=-1;game={j:0,phase:'wait',t:0,angle:limit,rot:0,count:0,quality:1,energy:.30,streak:0,window:false,nextSide:null,transfer:false};bend=[0,0];}
+          function qaStep(dt=.01){bend=[0,0];return playFrame(dt);}
+          function qaUntil(phase,max=400){for(let i=0;i<max&&game.phase!==phase;i++)qaStep();if(game.phase!==phase)throw Error('Expected '+phase+' got '+game.phase);}
+          function qaHand(i,x,y){Object.assign(hands[i],{id:100+i,x,y,cx:x,cy:y,value:0,dx:0,armed:false,kick:false,gestureAt:0,gestureDelta:0,curveAt:0,curveUp:0,curveX:0,forwardAt:0,nextTravel:0});}
+          function qaMove(i,x,y){touch({pointerId:100+i,clientX:x,clientY:y});}
+          window.qaArena={state:qaState,regression:()=>{
+            const out={};qaReset();game.startPress=true;qaUntil('air');out.first={j:game.j,duration:game.duration,energy:game.energy};
+            const energy=[];for(let n=0;n<4;n++){qaUntil('press');game.pressAt=performance.now();game.launchAt=performance.now();qaUntil('air');energy.push({energy:game.energy,j:game.j,duration:game.duration,count:game.count});}out.energy=energy;
+            qaReset();qaHand(0,100,200);qaMove(0,100,145);game.startPress=true;qaUntil('air');out.vertical={forward:game.forward,spin:game.spin};qaReset();qaHand(0,100,200);qaMove(0,100,150);qaMove(0,165,150);game.startPress=true;qaUntil('air');out.curved={forward:game.forward,spin:game.spin};
+            qaReset();game.startPress=true;qaUntil('air');qaHand(0,100,200);qaMove(0,100,260);for(let n=0;n<25;n++)qaStep();out.backflip={forward:game.forward,spin:game.spin,rot:game.rot};
+            qaReset();game.startPress=true;qaUntil('air');game.t=.35*game.duration;game.straightLock=false;qaHand(0,100,200);game.twOrigin=100;qaMove(0,160,200);for(let n=0;n<15;n++)qaStep();out.twist={direction:game.twDir,tw:game.tw};
+            qaReset();game.startPress=true;qaUntil('air');game.energy=.8;game.t=.4*game.duration;game.straightLock=true;qaHand(0,100,200);hands[0].value=-.4;qaMove(0,160,200);out.queued=game.nextSide;
+            game.transfer=true;game.nextSide=null;game.spin=false;game.rot=0;game.tw=0;game.twVel=0;game.twDir=0;game.t=game.duration-.005;clearHands();qaStep();out.transfer={order:qaState().order,j:game.j,phase:game.phase,energy:game.energy};
+            qaReset();game.startPress=true;qaUntil('air');qaUntil('press');game.pressAt=0;game.launchAt=0;qaUntil('air');out.missed={energy:game.energy};qaReset();return out;
+          },crash:(dir,yaw)=>{qaReset();game={j:0,phase:'failure',t:0,angle:limit,rot:dir*1.65,count:1,quality:0,energy:.30,streak:0,window:false,nextSide:null,transfer:false,duration:1.75,landFlip:dir*1.65,landTwist:yaw,fallDir:dir,fallYaw:yaw,fallSpeed:6,fallY:null,fallV:0};},reset:qaReset};
+          """
+            target='</script></html>'
+            assert target in s
+            Path(f'qa-arena-{version}.html').write_text(s.replace(target,hook+target))
+          PY
+          python3 -m http.server 8765 >/tmp/arena-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const results=[],errors=[];
+          try{
+            let baseline;
+            for(const version of ['048','049']){
+              const page=await browser.newPage({viewport:{width:932,height:430},hasTouch:true,recordVideo:version==='049'?{dir:'review-049',size:{width:932,height:430}}:undefined});
+              page.on('pageerror',e=>errors.push(version+': '+String(e)));
+              try{
+                await page.goto('http://127.0.0.1:8765/qa-arena-'+version+'.html');
+                await page.waitForFunction(()=>window.teeterBooted&&window.qaArena?.state().ready,{},{timeout:90000});
+                await page.screenshot({path:'review-049/'+version+'-prelude.png'});
+                assert.equal(await page.locator('#play').isVisible(),true);
+                if(version==='049'){
+                  assert.equal(await page.locator('#lab').isVisible(),false);
+                  const outfit=await page.evaluate(()=>window.crashLab.outfits());
+                  assert.ok(outfit.every(o=>o.masked===1&&o.parts.length===2));
+                  results.push({kind:'outfits',outfit});
+                }
+                await page.click('#play');
+                await page.waitForFunction(()=>window.qaArena.state().playing&&!window.qaArena.state().intro,{},{timeout:45000});
+                await page.screenshot({path:'review-049/'+version+'-arena.png'});
+                // Real browser pointer input: right board-side presses down and starts left flight.
+                await page.mouse.move(700,150);await page.mouse.down();await page.mouse.move(700,235,{steps:5});await page.mouse.up();
+                await page.waitForFunction(()=>window.qaArena.state().phase==='air',{},{timeout:25000});
+                results.push({kind:'pointer',version,state:await page.evaluate(()=>window.qaArena.state())});
+                const out=await page.evaluate(()=>window.qaArena.regression());
+                assert.ok(out.energy.every((x,i)=>i===0?x.energy>.30:x.energy>out.energy[i-1].energy));
+                assert.equal(out.vertical.forward,false);assert.equal(out.curved.forward,true);
+                assert.ok(out.backflip.spin&&!out.backflip.forward&&out.backflip.rot>0);
+                assert.ok(out.twist.direction!==0&&Math.abs(out.twist.tw)>0);
+                assert.equal(out.queued,0);assert.equal(out.transfer.order,1);assert.equal(out.transfer.j,1);
+                assert.ok(out.missed.energy<.30);
+                results.push({kind:'logic',version,out});
+                if(version==='048')baseline=out;else assert.deepEqual(out,baseline);
+                if(version==='049'){
+                  for(const [name,dir,yaw] of [['front',1,0],['back',-1,0],['side',-1,1.35]]){
+                    await page.evaluate(([d,y])=>window.qaArena.crash(d,y),[dir,yaw]);
+                    await page.waitForFunction(()=>window.qaArena.state().phase==='failure'&&window.qaArena.state().t>.35,{},{timeout:25000});
+                    const sample=await page.evaluate(()=>window.crashLab.report());
+                    assert.ok(sample?.chains?.length===4&&sample.chains.every(c=>Number.isFinite(c.upperError)&&Number.isFinite(c.lowerError)&&c.upperError<.04&&c.lowerError<.04));
+                    assert.ok(Number.isFinite(sample?.head?.pitch));
+                    await page.screenshot({path:'review-049/crash-'+name+'.png'});
+                    await page.waitForFunction(()=>window.qaArena.state().phase==='wait',{},{timeout:30000});
+                    results.push({kind:'crash',name,completed:true,sample});
+                  }
+                  await page.click('#play');await page.waitForFunction(()=>!window.qaArena.state().playing);
+                  assert.deepEqual(await page.evaluate(()=>window.arena49.state().artists),['male-middle','female-middle']);
+                  await page.setViewportSize({width:430,height:932});
+                  await page.click('#play');await page.waitForFunction(()=>window.qaArena.state().playing&&!window.qaArena.state().intro,{},{timeout:45000});
+                  await page.screenshot({path:'review-049/portrait.png'});
+                  await page.mouse.move(330,350);await page.mouse.down();await page.mouse.move(330,455,{steps:5});await page.mouse.up();
+                  await page.waitForFunction(()=>window.qaArena.state().phase==='air',{},{timeout:25000});
+                  const state=await page.evaluate(()=>window.arena49.state());
+                  assert.ok(state.camera.every(Number.isFinite));results.push({kind:'portrait',state});
+                }
+              }finally{await page.close();}
+            }
+            assert.deepEqual(errors,[]);
+          }catch(e){results.push({error:String(e)});throw e;}
+          finally{fs.writeFileSync('review-049/results.json',JSON.stringify({results,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-049-review
+          path: review-049/
+      - name: Publish verification locator
+        if: always()
+        env:
+          TEST_STATUS: ${{ job.status }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/teeter-049-status origin/main
+          cp review-049/results.json /tmp/teeter-049-results.json || true
+          cd /tmp/teeter-049-status
+          mkdir -p test-status
+          python3 -c 'import json,os; e=os.environ; print(json.dumps(dict(run_id=e["GITHUB_RUN_ID"],run_attempt=e["GITHUB_RUN_ATTEMPT"],head_sha=e["GITHUB_SHA"],status=e["TEST_STATUS"],workflow=e["GITHUB_WORKFLOW"]),indent=2))' > test-status/arena-049.json
+          if test -f /tmp/teeter-049-results.json; then cp /tmp/teeter-049-results.json test-status/arena-049-results.json; fi
+          git add test-status/arena-049*.json
+          git commit -m "Record Arena 049 test [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
