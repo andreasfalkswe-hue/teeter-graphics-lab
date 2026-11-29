@@ -41,6 +41,7 @@ const city$=id=>document.getElementById(id);city$('cityOptions').onclick=()=>cit
 function setCityLevel(level){cityLevel=levels[level]?level:'medium';city$('cityQuality').value=cityLevel;city$('cityDetail').checked=levels[cityLevel].detail;r.setPixelRatio(Math.min(devicePixelRatio,levels[cityLevel].scale));r.setSize(innerWidth,innerHeight);citySamples=[];cityLast=0;}
 city$('cityQuality').onchange=e=>setCityLevel(e.target.value);city$('cityReset').onclick=()=>{citySamples=[];cityLast=0;};
 setCityLevel('medium');
+document.addEventListener('visibilitychange',()=>{citySamples=[];cityLast=0;});
 const ambientCity=new T.HemisphereLight(0xb5d2ff,0x57616d,1.0);ambientCity.userData.prelude=true;scene.add(ambientCity);
 function cityFrame(now,dt){
 const cfg=levels[cityLevel],moving=city$('cityMotion').checked;if(moving)cityTime+=dt;const phase=cityTime%24,walk=phase>=16,axis=phase<8?0:1;
@@ -53,7 +54,7 @@ for(let i=0;i<cn;i++){const c=cars[i],alongX=c.lane<2,dir=c.lane%2?1:-1;const go
 for(const o of [...pParts,...cParts])o.instanceMatrix.needsUpdate=true;
 scene.background.set(0x101a2d);scene.fog.color.copy(scene.background);scene.fog.density=.016;r.toneMappingExposure=1.0;
 cityStats.people=pn;cityStats.cars=cn;
-if(cityLast&&now-cityLast<500)citySamples.push(now-cityLast);cityLast=now;if(citySamples.length>240)citySamples.shift();
+if(!document.hidden){if(cityLast)citySamples.push(now-cityLast);cityLast=now;if(citySamples.length>240)citySamples.shift();}else cityLast=0;
 }
 function cityAfterRender(now){if(now-cityReportAt<700)return;cityReportAt=now;const count=citySamples.length,avg=count?citySamples.reduce((a,b)=>a+b,0)/count:0,sorted=citySamples.slice().sort((a,b)=>a-b);let visible=0;cityRoot.traverseVisible(o=>{if(o.isMesh)visible+=o.isInstancedMesh?o.count:1;});Object.assign(cityStats,{fps:avg?1000/avg:0,p95:count?sorted[Math.ceil(count*.95)-1]:0,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,objects:visible,samples:count,level:cityLevel,phase:cityTime%24,pixelRatio:r.getPixelRatio()});city$('cityMetrics').textContent=(avg?cityStats.fps.toFixed(1):'–')+' FPS  ·  '+cityStats.p95.toFixed(1)+' ms p95 | '+cityStats.drawCalls+' draws · '+Math.round(cityStats.triangles/1000)+'k tris | '+cityStats.people+' people · '+cityStats.cars+' cars · '+visible+' objects';}
 window.environmentLab={report:()=>({...cityStats}),setLevel:setCityLevel,positions:()=>({people:crowd.slice(0,cityStats.people).map(p=>p.pos),cars:cars.slice(0,cityStats.cars).map(c=>c.s)}),ready:()=>window.arena49?.ready()===true};
