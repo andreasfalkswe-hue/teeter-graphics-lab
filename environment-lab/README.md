@@ -35,3 +35,8 @@ All versions have the same Lite/Medium/Heavy counts (20/64/180 pedestrians, 8/16
 
 ## Future environment design checklist
 Every environment requires its own coherent main menu, lighting, composition and entry sequence. Shibuya must not reuse circus spotlights. Keep shared TEETER/Falkfire branding; exact presentation pending design approval. Further environment polish is planned for both Shibuya and Arena. User accepted 0.04 as retained prototype; no new build authorized.
+
+## Framtida huvudmeny – tre tydligt olika miljöstilar (2026-11-30)
+- Användarens designbeslut: sikta på tre miljöstilar som är mycket olika varandra. Den befintliga Arena/manegen är alltid standardmiljön vid spelstart. Shibuya är en av testmiljöerna; tredje miljön är ännu inte vald.
+- Gemensamt miljövalsreglage: spelaren ska kunna svepa mellan miljöerna direkt i huvudmenyn. Vid val ska även hela huvudmenyn byta miljö, komposition, ljussättning och atmosfär, inte enbart bakgrund. Miljöspecifik entré, gemensam TEETER/Falkfire-identitet; ingen återanvändning av manegespotlights i Shibuya. Exakt reglage, övergångsanimation, kameraval och tredje miljö beslutas senare. Undvik att miljösvep stör spelgester; val sker i menyn. 
+- ⚪ Planerad funktion i Environment Lab/huvudmenyns utvecklingschecklista. 🔒 Arena 0.50 och Shibuya 0.04 bevaras. Ingen implementation godkänd eller utförd i detta steg.
