@@ -8,7 +8,7 @@ Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte his
 4. Vid planering: [21-punkters roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md). Äldre versionsstatus där ersätts av denna fil och nyare verifierade resultat.
 
 ## Senaste avslut
-- 🟢 Senaste arbetsuppgift: dokumenterat Replay & Cinematic Camera på medellång sikt; egen kamerastyrning och förinställda kameraåkningar under replay. Ingen kod ändrad.
+- 🟢 Senaste arbetsuppgift: dokumenterat tre framtida kameraval under aktivt spel samt fri och förinställd replaykamera. Ingen kod ändrad.
 - 🟢 Senaste bygge i huvudspåret: Arena 0.50, commit 7fc90ac53ff86c65d483efe0294a9ae9a9d0b294, blob 21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9.
 - 🟢 Huvudspårets senaste CI: Arena 0.50, run 46311711633, success, workflow head 4b391e4100d17e04ffea5985cd8b35062ebff557. Menykamera låst, titel/logga/credit, extra entréväntan, spelregression, tre krascher, porträttvy, inga pageerrors. Numeriska svikttester godkända. Se test-status/arena-050.json och test-status/arena-050-results.json.
 - 🟡 Arena 0.50: användaren uttryckt stor nöjdhet med utvecklingen, men separat uttryckligt visuellt slutbesked för 0.50 saknas i loggen. Kontrollera endast kvarvarande meny, T-animation och brädsvikt vid behov. Ingen anledning att återtesta redan godkänd motorik från början.
@@ -51,3 +51,6 @@ Startfras i ny chatt: "Starta TEETER-projektet via GitHub. Läs TEETER-START-HER
 
 ## ⚪ Medellång sikt – Replay & Cinematic Camera
 Användarens önskemål 2026-11-30: replay av spelarens egen hoppserie med möjlighet att själv styra kameran samt förinställda filmiska kameraanimationer/åkningar för snygga bilder. Kameran ska kunna ändras oberoende av inspelad prestation. Förslag från assistenten, ej beslutade detaljkrav: orbit, tracking, drone, slowmotion och automatiskt Director Mode. Exakt inspelningsformat, kamerakontroller, exportmöjligheter och prestandabudget utreds senare. Miljöspecifika kameravinklar kan övervägas. 🧠 Rekommenderad nivå hög vid implementation. Ingen ny kod eller byggstart godkänd.
+
+## ⚪ Kamerautveckling – Live Camera & Replay Camera (2026-11-30)
+Användaren vill behålla nuvarande stabila spelkamera med små rörelser som standard och erbjuda alternativa kameraval under aktivt spel, inte bara replay. Andra val: kontinuerlig 360-graders kameraåkning snett ovanifrån under hela hoppserien, inspirerad av tidigare trailer. Tredje kameravariant ännu ej vald; assistentens förslag är dynamiska mjuka åkningar med varierande höjd, avstånd och vinkel. Replay ska erbjuda fri kamerastyrning och förinställda animationer/åkningar; återanvänd kamerabanor där lämpligt. Kameran ska inte påverka inspelad prestation eller hoppfysik. Viktigt regressionstest: roterande kamera och visuell sidväxling får inte förvirra eller förändra avsedd touchstyrning; lösning behöver utredas och visuellt godkännas. Kopplas till roadmap punkt 06 samt medellångsiktig Replay & Cinematic Camera. 🧠 Hög vid implementation, separat Camera/Replay Lab kan föreslås. Ingen byggstart godkänd, inga spelfiler ändrade.
