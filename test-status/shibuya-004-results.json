@@ -1,0 +1,100 @@
+{
+  "results": [
+    {
+      "kind": "preset",
+      "fps": 2.5641025641025643,
+      "p95": 583.2999999999993,
+      "drawCalls": 149,
+      "triangles": 88858,
+      "people": 20,
+      "cars": 8,
+      "objects": 1026,
+      "samples": 5,
+      "level": "lite",
+      "phase": 2.7553900000000118,
+      "pixelRatio": 0.85
+    },
+    {
+      "kind": "preset",
+      "fps": 2.1240441801189416,
+      "p95": 1066.6000000000058,
+      "drawCalls": 200,
+      "triangles": 153112,
+      "people": 64,
+      "cars": 16,
+      "objects": 1890,
+      "samples": 4,
+      "level": "medium",
+      "phase": 4.705190000000009,
+      "pixelRatio": 1.15
+    },
+    {
+      "kind": "preset",
+      "fps": 1.2372026847298265,
+      "p95": 1633.2000000000044,
+      "drawCalls": 200,
+      "triangles": 314584,
+      "people": 180,
+      "cars": 32,
+      "objects": 3718,
+      "samples": 4,
+      "level": "heavy",
+      "phase": 6.9215899999999975,
+      "pixelRatio": 1.7
+    },
+    {
+      "kind": "disabled",
+      "fps": 0.59403587976714,
+      "p95": 1683.3999999999942,
+      "drawCalls": 133,
+      "triangles": 56014,
+      "people": 0,
+      "cars": 0,
+      "objects": 542,
+      "samples": 1,
+      "level": "medium",
+      "phase": 10.554790000000006,
+      "pixelRatio": 1.15
+    },
+    {
+      "kind": "motion",
+      "passed": true
+    },
+    {
+      "kind": "pointer",
+      "state": {
+        "playing": true,
+        "intro": false,
+        "phase": "air",
+        "t": 0.1,
+        "j": 0,
+        "energy": 0.3,
+        "count": 0,
+        "rot": 0,
+        "tw": 0,
+        "forward": false,
+        "transfer": false,
+        "queued": null,
+        "artists": [
+          "male-middle",
+          "female-middle"
+        ],
+        "bend": [
+          0,
+          0
+        ],
+        "angle": -0.25314762485355186,
+        "camera": [
+          1.3608228589187443,
+          5.0385805800738686,
+          9.082491007055767
+        ]
+      }
+    },
+    {
+      "kind": "portrait",
+      "passed": true
+    }
+  ],
+  "errors": []
+}
