@@ -248,6 +248,36 @@ jobs:
             checks.push({mode:'seek',visible:a.visible&&b.visible,base:baseGroup.position.x,board:board.position.x,bench:benchActive});
             labSetMode('sequence');return checks;
           };
+          window.testSecondaryClock=()=>{
+            const oldRAF=window.requestAnimationFrame,oldRender=r.render,oldTricks=tricks,oldElapsed=elapsed,oldStart=start,oldPrevious=previous,oldPaused=paused,oldRepeat=repeat,oldTotal=total,oldAngle=restAngle,oldSpeed=speed.value;
+            let now=performance.now(),dt=1/120;
+            const step=()=>{now+=dt*1000;frame(now);return characterLab.report();};
+            try{
+              window.requestAnimationFrame=()=>0;r.render=()=>{};
+              labSetMode('sequence');tricks=[library[0],library.find(t=>t[0]==='Miller')];total=prep+tricks[0][4]+press+tricks[1][4]+settle;
+              speed.value='1';start=now;previous=now;elapsed=0;paused=false;repeat=false;restAngle=-limit;
+              const offset=prep+tricks[0][4]+press;
+              for(let i=0;i<Math.ceil((offset+tricks[1][4]*.35)*120);i++)step();
+              const first=characterLab.report(),time=elapsed;
+              paused=true;const frozen=Array.from({length:10},()=>step());
+              paused=false;speed.value='.25';const slow=step(),slowDelta=elapsed-time;
+              const slider=$lab('labTime');slider.value=String((offset+tricks[1][4]*.70)/Math.max(.001,total-.001));slider.dispatchEvent(new Event('input',{bubbles:true}));
+              const sought=step(),seekFrozen=step(),female=bodies.find(b=>b.profile.id==='female-middle'),anchor=hairStates.get(female).anchor.getWorldPosition(new T.Vector3()).toArray();
+              return {first,frozen,slow,slowDelta,sought,seekFrozen,anchor,dt};
+            }finally{window.requestAnimationFrame=oldRAF;r.render=oldRender;tricks=oldTricks;elapsed=oldElapsed;start=oldStart;previous=oldPrevious;paused=oldPaused;repeat=oldRepeat;total=oldTotal;restAngle=oldAngle;speed.value=oldSpeed;resetSecondaryMotion();}
+          };
+          window.testCanonicalSelection=()=>{
+            labSetMode('arena');introStart=-1;clearHands();
+            Object.assign(game,{j:0,phase:'air',t:1.995,duration:2,angle:-limit,from:-limit,energy:.9,straightLock:false,spin:true,transfer:true,nextSide:null,rot:4*Math.PI,tw:0,twVel:0,twDir:0,flipVel:0,tuck:0,momentum:0,count:0,window:false,closed:false,forward:false});
+            playFrame(.01);
+            const swapped=game.phase==='press'&&bodies[1].profile.id==='male-middle';
+            labSetMode('pose');characterLab.setArtist(1);
+            const poseArtist=bodies[labArtist].profile.id,canonical=bodies.map(b=>b.profile.id),rigAligned=bodies.every((body,i)=>body.pivot===rigs[i]&&body.pivot.parent===[a,b][i]);
+            landingLab.start(labArtist,'low');const landingArtist=bodies[1].profile.id,landingSequence=tricks.length;
+            crashLab.start(labArtist,'side');const crashArtist=bodies[game.j].profile.id;
+            labSetMode('sequence');
+            return {swapped,poseArtist,canonical,rigAligned,landingArtist,landingSequence,crashArtist};
+          };
           window.testReady=()=>ready&&bodies.length===2&&bodies.every(b=>b.valid);
           `;
           const poseHook=`
@@ -484,6 +514,16 @@ jobs:
                 await lab.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
                 await lab.screenshot({path:'master-lab-002-results/landing-'+profile+'-close.png'});
               }
+              report.secondaryClock=await lab.evaluate(()=>window.testSecondaryClock());
+              const sc=report.secondaryClock;
+              const samePose=(a,b)=>a.hairPoints.flat().every((v,i)=>Math.abs(v-b.hairPoints.flat()[i])<1e-8)&&a.headStates.every((h,i)=>Math.abs(h.pitch-b.headStates[i].pitch)<1e-8&&Math.abs(h.yaw-b.headStates[i].yaw)<1e-8);
+              assert.ok(sc.first.femaleAirborne&&sc.frozen.every(r=>r.simulationStep===0&&samePose(sc.first,r)),'paused secondary dynamics move');
+              assert.ok(Math.abs(sc.slow.simulationStep-sc.dt*.25)<1e-8&&Math.abs(sc.slowDelta-sc.dt*.25)<1e-8,'secondary motion ignores playback speed');
+              assert.ok(sc.sought.simulationStep===0&&samePose(sc.sought,sc.seekFrozen)&&sc.sought.hairPoints[0].every((v,i)=>Math.abs(v-sc.anchor[i])<1e-8),'seek retains stale hair');
+              report.canonicalSelection=await lab.evaluate(()=>window.testCanonicalSelection());
+              const sel=report.canonicalSelection;
+              assert.ok(sel.swapped&&sel.rigAligned&&sel.canonical.join(',')==='male-middle,female-middle'&&sel.poseArtist==='female-middle'&&sel.landingArtist==='female-middle'&&sel.landingSequence===2&&sel.crashArtist==='female-middle','artist identity after actual transfer');
+              console.log('CLOCK_AND_IDENTITY_RESULT '+JSON.stringify({paused:sc.frozen.length,slowStep:sc.slow.simulationStep,selection:sel}));
               report.modeIsolation=await lab.evaluate(()=>window.testModeIsolation());
               assert.ok(report.modeIsolation.every(m=>m.visible&&m.base===0&&m.board===0&&!m.bench),'mode state leaked from board bench');
               report.board=[];
