@@ -121,6 +121,21 @@ jobs:
               return rows;
             }finally{window.requestAnimationFrame=oldRAF;r.render=oldRender;tricks=oldTricks;elapsed=oldElapsed;start=oldStart;previous=oldPrevious;paused=oldPaused;repeat=oldRepeat;total=oldTotal;restAngle=oldAngle;speed.value=oldSpeed;landingLab.setProfile(oldProfile);}
           };
+          window.testSoleTranslation=()=>{
+            const rows=[];
+            for(const body of bodies){
+              const g=body.pivot.parent,old=g.position.clone();
+              try{
+                g.position.copy(foot(body===bodies[0]?-L:L,0,0));g.rotation.set(0,body===bodies[0]?Math.PI/2:-Math.PI/2,0);
+                body.pivot.quaternion.identity();pose(body,.03,.06,.07,.18,0,true);
+                const sample=soleSamples.get(body).flat()[0];if(!sample)throw Error('Missing sole sample');
+                const read=()=>{measureSoles(body);return sample.mesh.localToWorld(sample.mesh.getVertexPosition(sample.v,new T.Vector3()));};
+                const before=read();g.position.y+=.123;const after=read();
+                rows.push({artist:body.profile.id,delta:after.clone().sub(before).toArray(),error:after.distanceTo(before.clone().add(new T.Vector3(0,.123,0)))});
+              }finally{g.position.copy(old);g.updateMatrixWorld(true);}
+            }
+            return rows;
+          };
           window.testReady=()=>ready&&bodies.length===2&&bodies.every(b=>b.valid);
           `;
           const poseHook=`
@@ -257,6 +272,10 @@ jobs:
                 }
                 report.landings.push({artist,height,hz,trials});
               }
+              report.soleTranslation=await lab.evaluate(()=>window.testSoleTranslation());
+              assert.equal(report.soleTranslation.length,2);
+              assert.ok(report.soleTranslation.every(r=>r.error<.00001),'skinned sole not following current performer transform');
+              console.log('SOLE_TRANSLATION '+JSON.stringify(report.soleTranslation));
               report.soleCounts=await lab.evaluate(()=>motoricsLab.counts());
               assert.ok(report.soleCounts.every(s=>s.length===2&&s.every(n=>n>=4)),'missing foot geometry');
               report.soleSummary=[];
