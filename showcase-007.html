@@ -117,7 +117,7 @@ layer.onpointerdown=e=>{if(autoShow)stopShow();e.preventDefault();const i=e.clie
 function release(e){const i=hands.findIndex(h=>h.id===e.pointerId);if(i<0)return;Object.assign(hands[i],{id:null,value:0,dx:0,armed:false,kick:false});ripples[i].style.display='none';}layer.onpointerup=release;layer.onpointercancel=release;layer.onlostpointercapture=release;addEventListener('blur',clearHands);
 const nextHint=document.createElement('div');nextHint.style.cssText='position:fixed;top:24%;left:50%;transform:translateX(-50%);color:#fff;font:500 18px system-ui;opacity:0;pointer-events:none;z-index:6';document.body.append(nextHint);function showNext(){countdown.textContent='NEXT!';countdown.animate([{opacity:1},{opacity:1,offset:.65},{opacity:0}],{duration:1100});}
 let autoShow=false, showFlight=-1, showTarget=[0,0], showStart=0;
-const showPlan=[[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[2,0],[2,2],[3,0],[0,0],[0,0],[2,1,1],[0,0],[2,2],[2,2,1],[0,0],[2,3]];
+const showPlan=[[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[2,0],[2,2],[3,0],[0,0],[0,0],[2,1,1],[0,0],[2,2],[2,2,1],[0,0],[0,0],[0,0],[2,3]];
 const showLabel=document.createElement('div');showLabel.style.cssText='position:fixed;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));max-width:48%;color:#e1e4eb;background:transparent;font:11px system-ui;text-shadow:0 1px 5px #000;z-index:4;pointer-events:none;text-align:right';showLabel.hidden=true;document.body.append(showLabel);
 function stopShow(){autoShow=false;clearHands();showLabel.textContent='MANUAL CONTROL';}
 function showControl(dt){if(!autoShow||!game)return;const g=game,j=g.j,o=1-j,now=performance.now();if(g.phase==='failure'){stopShow();showLabel.textContent='SHOWCASE • missed landing';return;}
