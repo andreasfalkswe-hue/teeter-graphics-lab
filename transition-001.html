@@ -423,7 +423,8 @@ function transitionCommands(body,role,raw,dt,ctx){
  }
  const output={...raw};let alpha=1;
  if(state.origin){
-  state.time+=Math.max(0,dt);
+  const blendDt=playing?dt:(labMode==='sequence'&&start>=0?(paused?0:dt*Number(speed.value)):dt);
+  state.time+=Math.max(0,blendDt);
   alpha=smooth(state.time/state.duration);
   for(const key of transitionKeys)output[key]=T.MathUtils.lerp(state.origin[key],raw[key],alpha);
   if(alpha>=1)state.origin=null;
