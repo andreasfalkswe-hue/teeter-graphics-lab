@@ -57,3 +57,10 @@ Användarens visuella feedback på 0.02: rörelserna är betydligt mer följsamm
 - Aktuell testlänk: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-004.html. Ersätter 0.03 som nästa visuella test, inte som godkänd version.
 - Nästa steg: användarens visuella test av läsbarhet, tryckytor, kameran och panelen; därefter hästsvans och övrig Character Dynamics enligt tidigare plan.
 - Återkommande dokumentationsrutin: efter varje bygge, visuell feedback och större beslut; sammanfattning efter cirka 5–10 utvecklingsmoment, vid sessionsslut och inför chattbyte. Vid ny chatt läs loggen och kontrollera GitHub. Ingen exakt mätare för chattgräns eller automatisk uppdatering vid stängning.
+
+## Checkpoint 0.05 – visuellt feedbackpass
+- 0.04: kamera, zoom, kontrollpanel, kroppsmotorik, avstamp, knäarbete, balans, landningsdämpning, fotkontakt och prestanda goda enligt användaren. Krasch ej bedömd. Landningsarmar för nära lodrätt nedåt. Mer brädsvikt önskas. Brädans proportioner upplevs långa endast i labbet; användaren vill skjuta upp måttändring, Arena ser bra ut.
+- Stillbild bekräftar kvinnans kala hjässa och sidoplacerade hästsvans. Manliga axlar för breda, kläder behöver förbättras. Dubbelgrupperad har återkommen hammareffekt enligt användarens video-feedback; videon ej analyserad bildruta för bildruta.
+- 0.05 (b81ce8c3213a005348d8899a60d8327ad425806c): separat kandidat, hårfäste orienterat i artistens lokala riktning, större hårkappa, smalare manlig axelrigg, preliminära klädfärger och ärm/torsotäckning, återanvänder naturlig tuck i grupperade demohopp (tidigare enbart i Arena-läge), landningsarmar framåt i sekvenser. Brädmått och svikt oförändrade; Arena-fil orörd. Ingen full regression eller visuell verifiering ännu. Kläder är fortfarande vertexfärg, inte färdig klädmodell.
+- Nästa test: hår från flera vinklar, dubbelgrupperad i slowmotion, axlar och landningsarmar. Senare separat klädpass, svikt och kraschtest.
+- Alltid ge kopierbar fullständig Safari-URL till varje bygge. Test: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-005.html
