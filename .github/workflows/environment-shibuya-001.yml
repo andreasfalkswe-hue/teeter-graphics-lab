@@ -1,0 +1,109 @@
+name: Environment Lab Shibuya 001
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - environment-lab/shibuya-001.html
+      - .github/workflows/environment-shibuya-001.yml
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Compare protected gameplay
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          a=Path('arena-050.html').read_text()
+          b=Path('environment-lab/shibuya-001.html').read_text()
+          for first,last in [('function playFrame(dt)','const dustCount'),('function contactWindow(','const nextHint='),('function frame(now)','const reveal=playing?'),('function installOutfit(','function makeBody(')]:
+            def part(s):
+              x=s.index(first)
+              return s[x:s.index(last,x+1)]
+            assert part(a)==part(b),first
+            print('Unchanged:',first)
+          PY
+      - name: Browser environment verification
+        run: |
+          mkdir -p review-shibuya
+          python3 -m http.server 8765 > /tmp/shibuya-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const results=[],errors=[];
+          try{
+            const page=await browser.newPage({viewport:{width:932,height:430},deviceScaleFactor:2,hasTouch:true});
+            page.on('pageerror',e=>errors.push(String(e)));
+            await page.goto('http://127.0.0.1:8765/environment-lab/shibuya-001.html');
+            await page.waitForFunction(()=>window.teeterBooted&&window.environmentLab?.ready(),{},{timeout:90000});
+            await page.screenshot({path:'review-shibuya/menu.jpg',quality:85});
+            await page.click('#play');
+            await page.waitForFunction(()=>window.arena49.state().playing&&!window.arena49.state().intro,{},{timeout:60000});
+            for(const [level,people,cars] of [['lite',20,8],['medium',64,16],['heavy',180,32]]){
+              await page.selectOption('#cityQuality',level);
+              await page.waitForFunction(([l,p,c])=>{let s=window.environmentLab.report();return s.level===l&&s.people===p&&s.cars===c&&s.samples>=4&&s.fps>0&&s.triangles>0;},[level,people,cars],{timeout:40000});
+              const s=await page.evaluate(()=>window.environmentLab.report());
+              assert.ok(s.drawCalls>0&&s.p95>0&&s.objects>people);
+              results.push({kind:'preset',...s});
+              await page.screenshot({path:'review-shibuya/'+level+'.jpg',quality:88});
+            }
+            const presets=results.filter(s=>s.kind==='preset');assert.ok(presets[2].objects>presets[1].objects&&presets[1].objects>presets[0].objects);assert.ok(presets[2].triangles>presets[0].triangles);
+            await page.selectOption('#cityQuality','medium');
+            await page.click('#cityOptions');
+            await page.uncheck('#cityPeople');await page.uncheck('#cityCars');await page.uncheck('#citySigns');await page.uncheck('#cityDetail');await page.uncheck('#cityShadows');
+            await page.waitForFunction(()=>{let s=window.environmentLab.report();return s.people===0&&s.cars===0&&s.level==='medium';},{},{timeout:30000});
+            results.push({kind:'disabled',...await page.evaluate(()=>window.environmentLab.report())});
+            await page.check('#cityPeople');await page.check('#cityCars');await page.check('#citySigns');await page.check('#cityDetail');await page.check('#cityShadows');await page.check('#cityMotion');
+            await page.waitForFunction(()=>window.environmentLab.report().people===64);
+            const before=await page.evaluate(()=>window.environmentLab.positions());await page.waitForTimeout(1400);const after=await page.evaluate(()=>window.environmentLab.positions());assert.ok(after.cars.some((s,i)=>s!==before.cars[i]));
+            await page.uncheck('#cityMotion');await page.waitForTimeout(350);const frozen=await page.evaluate(()=>window.environmentLab.positions());await page.waitForTimeout(700);assert.deepEqual(await page.evaluate(()=>window.environmentLab.positions()),frozen);
+            await page.check('#cityMotion');await page.click('#cityOptions');
+            results.push({kind:'motion',passed:true});
+            await page.mouse.move(700,150);await page.mouse.down();await page.mouse.move(700,235,{steps:5});await page.mouse.up();
+            await page.waitForFunction(()=>window.arena49.state().phase==='air',{},{timeout:30000});
+            results.push({kind:'pointer',state:await page.evaluate(()=>window.arena49.state())});
+            await page.screenshot({path:'review-shibuya/jump.jpg',quality:88});
+            await page.click('#play');await page.waitForFunction(()=>!window.arena49.state().playing);
+            await page.setViewportSize({width:430,height:932});await page.selectOption('#cityQuality','lite');
+            await page.click('#play');await page.waitForFunction(()=>window.arena49.state().playing&&!window.arena49.state().intro,{},{timeout:60000});
+            await page.screenshot({path:'review-shibuya/portrait.jpg',quality:85});
+            assert.ok(await page.locator('#cityQuality').isVisible());results.push({kind:'portrait',passed:true});
+            assert.deepEqual(errors,[]);
+          }catch(e){results.push({error:String(e)});throw e;}finally{fs.writeFileSync('review-shibuya/results.json',JSON.stringify({results,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shibuya-001-review
+          path: review-shibuya/
+      - name: Publish verification and small review images
+        if: always()
+        env:
+          TEST_STATUS: ${{ job.status }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/shibuya-status origin/main
+          mkdir -p /tmp/shibuya-status/test-status/shibuya-001
+          cp review-shibuya/results.json /tmp/shibuya-status/test-status/shibuya-001-results.json || true
+          for name in menu lite medium heavy jump portrait; do
+            if test -f review-shibuya/$name.jpg; then base64 -w0 review-shibuya/$name.jpg > /tmp/shibuya-status/test-status/shibuya-001/$name.b64; fi
+          done
+          cd /tmp/shibuya-status
+          python3 -c 'import json,os; e=os.environ; print(json.dumps(dict(run_id=e["GITHUB_RUN_ID"],run_attempt=e["GITHUB_RUN_ATTEMPT"],head_sha=e["GITHUB_SHA"],status=e["TEST_STATUS"],workflow=e["GITHUB_WORKFLOW"]),indent=2))' > test-status/shibuya-001.json
+          git add test-status/shibuya-001*
+          git commit -m "Record Shibuya 001 review [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
