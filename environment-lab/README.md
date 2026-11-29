@@ -58,3 +58,6 @@ Kameraval är en global spelarinställning, oberoende av miljö: Arena, Shibuya 
 
 ## Castaway Island 0.02 – tekniskt verifierad
 - CI 46322936881 success, head 527cd52646b76f96f163469d1e06bc04bcdb4560. Källkodsjämförelse, vit titel, två rörliga krabbor, ara i flykt/landning på andra palmen, Classic/Orbit, vågor av/på, verklig pointerstart och porträttvy godkända; inga pageerrors. Granskad slutlig menybild: hela stora vita TEETER-titeln över havet, ön nedanför till höger; mindre credit kan delvis överlappa palm. Djurmodeller stiliserade. Mobil-FPS ej mätt. 🟡 Väntar på användarens visuella test. 0.01 och övriga miljöer sparade; inget nytt bygge godkänt.
+
+## Island 0.02 – användarfeedback
+🟢 Godkänd visuellt. ⚪ Framtida förbättring: varierande riktning, rörelsebana, tempo och pauser för krabbor och papegoja; undvik identiska slingor. Ingen ny byggstart godkänd.
