@@ -2,8 +2,8 @@
   "results": [
     {
       "kind": "preset",
-      "fps": 4.615207107418941,
-      "p95": 350.1000000000022,
+      "fps": 2.069001189675681,
+      "p95": 1016.7000000000007,
       "drawCalls": 335,
       "triangles": 60882,
       "people": 20,
@@ -11,49 +11,49 @@
       "objects": 613,
       "samples": 4,
       "level": "lite",
-      "phase": 3.006689999999997,
+      "phase": 2.940654000000002,
       "pixelRatio": 0.85
     },
     {
       "kind": "preset",
-      "fps": 5,
-      "p95": 483.2999999999993,
+      "fps": 4.898359049718353,
+      "p95": 416.59999999999854,
       "drawCalls": 387,
       "triangles": 78054,
       "people": 64,
       "cars": 16,
       "objects": 1053,
-      "samples": 7,
+      "samples": 4,
       "level": "medium",
-      "phase": 5.489789999999992,
+      "phase": 5.057554000000012,
       "pixelRatio": 1.15
     },
     {
       "kind": "preset",
-      "fps": 3.2258064516129186,
-      "p95": 400,
+      "fps": 1.4458702331465751,
+      "p95": 1399.9000000000015,
       "drawCalls": 387,
       "triangles": 121590,
       "people": 180,
       "cars": 32,
       "objects": 2057,
-      "samples": 5,
+      "samples": 4,
       "level": "heavy",
-      "phase": 7.939689999999983,
+      "phase": 7.724254000000007,
       "pixelRatio": 1.7
     },
     {
       "kind": "disabled",
-      "fps": 29.99400119976188,
-      "p95": 50,
+      "fps": 0.6225308272476955,
+      "p95": 4016.5,
       "drawCalls": 312,
       "triangles": 51802,
       "people": 0,
       "cars": 0,
       "objects": 325,
-      "samples": 5,
+      "samples": 13,
       "level": "medium",
-      "phase": 10.906389999999965,
+      "phase": 10.907453999999985,
       "pixelRatio": 1.15
     },
     {
@@ -66,7 +66,7 @@
         "playing": true,
         "intro": false,
         "phase": "air",
-        "t": 0,
+        "t": 0.11660000000000582,
         "j": 0,
         "energy": 0.3,
         "count": 0,
@@ -80,13 +80,13 @@
           "female-middle"
         ],
         "bend": [
-          5.214291344235206e-17,
-          6.952388458980276e-18
+          0,
+          0
         ],
         "angle": -0.25356950699047176,
         "camera": [
-          1.4657275008510628,
-          5.038442348326398,
+          1.3436364664724523,
+          5.036664975930083,
           9.082491007055767
         ]
       }
