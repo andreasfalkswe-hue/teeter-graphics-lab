@@ -94,7 +94,17 @@ jobs:
             await page.evaluate(()=>window.visualTrial('board',0,'natural'));
             await snap('board-loaded',10,0,false);await snap('board-released',14,0,false);
             await page.evaluate(()=>window.visualUI());await page.screenshot({path:'master-visual-results/ui-landscape.png'});
-            await page.setViewportSize({width:430,height:932});await page.evaluate(()=>window.visualUI());await page.screenshot({path:'master-visual-results/ui-portrait.png'});
+            const portrait=await browser.newPage({viewport:{width:430,height:932}});
+            portrait.on('pageerror',e=>errors.push(String(e)));
+            await portrait.goto('http://127.0.0.1:8765/master-lab-002.html');
+            await portrait.waitForFunction(()=>window.integratedLab?.ready()&&window.teeterBooted,{},{timeout:90000});
+            await portrait.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+            await portrait.screenshot({path:'master-visual-results/ui-portrait.png'});
+            await portrait.setViewportSize({width:932,height:430});
+            await portrait.waitForTimeout(200);
+            await portrait.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+            await portrait.screenshot({path:'master-visual-results/ui-rotated.png'});
+            await portrait.close();
             assert.equal(errors.length,0);
             console.log('VISUAL_RESULT '+JSON.stringify(frames));
           }finally{fs.writeFileSync('master-visual-results/frames.json',JSON.stringify({frames,errors},null,2));await browser.close();}
