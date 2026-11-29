@@ -89,6 +89,6 @@ jobs:
           cd /tmp/teeter-status
           mkdir -p test-status
           python3 -c 'import json,os; e=os.environ; print(json.dumps(dict(run_id=e["GITHUB_RUN_ID"],run_attempt=e["GITHUB_RUN_ATTEMPT"],head_sha=e["GITHUB_SHA"],status=e["TEST_STATUS"],workflow=e["GITHUB_WORKFLOW"]),indent=2))' > test-status/integration-continuous.json
-          git add test-status/integration-next.json
+          git add test-status/integration-continuous.json
           git commit -m "Record integration test run [skip ci]"
           git push origin HEAD:main
