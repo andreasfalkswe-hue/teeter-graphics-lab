@@ -29,7 +29,7 @@ Senast bekräftad 2026-11-29. Detta avsnitt gäller före äldre checkpoints. Vi
 - Master Lab 0.07: visuellt godkänd reserv https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-007.html
 - Master Lab 0.08: tekniskt verifierad kandidat, användaren säger att det ser bra ut hittills https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-008.html
 - Arena 0.48: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-048.html
-- Master Lab 0.09: byggd separat kandidat https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-009.html med 14 ordinarie hopp + åtta kraschfall, verifieringsresultat inväntas; se senaste checkpoint. 0.08 och 0.07 bevarade.
+- Master Lab 0.09: byggd separat kandidat https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-009.html med 14 ordinarie hopp + åtta kraschfall, webbläsarverifierad och redo för visuellt test; se senaste checkpoint. 0.08 och 0.07 bevarade.
 - Förslag på enkel öppningsfras i ny chatt: "Fortsätt TEETER enligt projektloggen." Om loggen inte går att hitta, använd råtextlänken ovan. 
 
 ## Arbetsflöde
@@ -154,3 +154,8 @@ Användarens visuella feedback på 0.02: rörelserna är betydligt mer följsamm
 - Faktiskt utfört: JS-syntaxkontroll av modulen efter borttagna importdeklarationer, jämförelse av de 14 ursprungliga trickposterna, hår, reviewpose/timing och bräddimensioner. Numeriskt: alla 8 slutvinklar utanför 45° (60.2–97.4°); rotations- och skruvvinklar kontinuerliga modulo 2π mellan flygning och krasch. Ingen full browser-/kontakt- eller visuell verifiering ännu.
 - Workflow .github/workflows/master-lab-009.yml, commit e8aa4d89abd22523058a6e4b641d2ead21a44db6. Testar 22/14/8 val, övergång till första krasch, samtliga 8 individuella animerade flygningar och krascher inklusive återhämtning, lemlängder, JS-fel, skärmbilder/video. Publicerar test-status/master-lab-009.json och master-lab-009-results.json. Kontrollera live status. Vid skapandet ännu inga statusfiler.
 - Versionssäkring bekräftad mot Git-träd: 0.08 blob fb9b4bc922a85a3f030a77d1e9526731e7487627, 0.07 blob 3bf956c470c975a5b15facdbe739fd6a72461c73, Arena 0.48 blob 48d7a1a90d686bab3f4bf218fd560a887cb13a7c. Inga ändringar på dessa. Ingen extern Codex-granskning bekräftad.
+
+## Checkpoint – Master Lab 0.09 verifierad
+- Actions run 46298197660, första försöket, head e8aa4d89abd22523058a6e4b641d2ead21a44db6: success. Status och resultat publicerade i test-status/master-lab-009.json samt master-lab-009-results.json. Alla 8 individuella crashsekvenser completed:true, inga pageerrors. Testet validerar även 22/14/8 val och tidslinjeövergång till första krasch. Kontakter vid samplad tid: 0 i sex fall, 16 i ofullständig skruv, 88 i bakåtförskjuten felkontakt (solver-constraints, inte antal faktiska kroppskollisioner). Visuell kontaktrealism återstår.
+- Separat numeriskt test av faktiska demoCrashFrame med förenklad vektormiljö, 120 Hz, 456 steg per fall: alla värden ändliga, slutrotation och slutskruv noll, slutpositionsavvikelse noll. Förenklad golvbegränsning, inte full kontaktfysik. Ingen självständig visuell granskning av inspelningen. 0.09 överlämnad för visuellt godkännande. 0.08 reserv, 0.07 godkänd referens och Arena 0.48 orörda.
+- Test: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-009.html ; CI: https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/46298197660
