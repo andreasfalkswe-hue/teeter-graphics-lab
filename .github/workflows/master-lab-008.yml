@@ -6,7 +6,7 @@ on:
       - master-lab-008.html
       - .github/workflows/master-lab-008.yml
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -64,3 +64,20 @@ jobs:
         with:
           name: master-lab-008-review
           path: review-008/
+      - name: Publish verification locator
+        if: always()
+        env:
+          TEST_STATUS: ${{ job.status }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/teeter-008-status origin/main
+          cp review-008/results.json /tmp/teeter-008-results.json || true
+          cd /tmp/teeter-008-status
+          mkdir -p test-status
+          python3 -c 'import json,os; e=os.environ; print(json.dumps(dict(run_id=e["GITHUB_RUN_ID"],run_attempt=e["GITHUB_RUN_ATTEMPT"],head_sha=e["GITHUB_SHA"],status=e["TEST_STATUS"],workflow=e["GITHUB_WORKFLOW"]),indent=2))' > test-status/master-lab-008.json
+          if test -f /tmp/teeter-008-results.json; then cp /tmp/teeter-008-results.json test-status/master-lab-008-results.json; fi
+          git add test-status/master-lab-008*.json
+          git commit -m "Record Master Lab 008 test [skip ci]"
+          git push origin HEAD:main
