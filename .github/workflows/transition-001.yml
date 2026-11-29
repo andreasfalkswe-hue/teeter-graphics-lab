@@ -170,7 +170,12 @@ jobs:
               if(!slowOption)throw Error('No slow motion option');
               speed.value=String(slowOption);const slow=read();
               const afterSlowTime=elapsed;speed.value='1';const normal=read();
-              return {first,rows,frozenTime,slow,normal,slowOption,slowDelta:afterSlowTime-frozenTime,normalDelta:elapsed-afterSlowTime,dt};
+              const normalDelta=elapsed-afterSlowTime;
+              const target=prep+tricks[0][4]-.006;
+              const slider=$lab('labTime');slider.value=String(target/Math.max(0,total-.001));slider.dispatchEvent(new Event('input',{bubbles:true}));
+              const sought=read();
+              const seekFrames=Array.from({length:5},()=>read());
+              return {first,rows,frozenTime,slow,normal,slowOption,slowDelta:afterSlowTime-frozenTime,normalDelta,dt,sought,seekFrames};
             }finally{window.requestAnimationFrame=oldRAF;r.render=oldRender;tricks=oldTricks;elapsed=oldElapsed;start=oldStart;previous=oldPrevious;paused=oldPaused;repeat=oldRepeat;total=oldTotal;restAngle=oldAngle;speed.value=oldSpeed;transitionLab.setEnabled(true);}
           };
           window.testReady=()=>ready&&bodies.length===2&&bodies.every(b=>b.valid);
@@ -293,6 +298,8 @@ jobs:
               const smoothStep=x=>x*x*(3-2*x);
               assert.ok(Math.abs(hp.slow.alpha-smoothStep((hp.dt+hp.slowDelta)/.080))<1e-6,'slow motion blend clock');
               assert.ok(Math.abs(hp.normal.alpha-smoothStep((hp.dt+hp.slowDelta+hp.normalDelta)/.080))<1e-6,'normal blend clock');
+              assert.equal(hp.sought.role,'flight','seek did not cross contact boundary');
+              assert.ok([hp.sought,...hp.seekFrames].every(a=>a.alpha===1&&Object.keys(a.raw).every(k=>Math.abs(a.raw[k]-a.output[k])<1e-8)),'seek retained stale blend');
               console.log('HANDOFF_PAUSE '+JSON.stringify(hp));
               report.handoffs=[];
               for(const hz of [30,60,120]){
