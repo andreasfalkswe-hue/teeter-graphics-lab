@@ -11,7 +11,7 @@ permissions:
 jobs:
   full-showcase:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,6 +43,7 @@ jobs:
             previous=window.fullTime;
             Object.defineProperty(performance,'now',{configurable:true,value:()=>window.fullTime});
           };
+          window.fullCapture=()=>{r.render(scene,camera);return r.domElement.toDataURL('image/png').split(',')[1];};
           window.fullAdvance=(n)=>{
             const out=[];
             for(let i=0;i<n&&autoShow;i++){
@@ -81,9 +82,13 @@ jobs:
               if(last&&[6,7,8,9,12,15,19].includes(last.jump)&&last.u>.32&&last.u<.62&&!captured.has(last.jump)){
                 captured.add(last.jump);
                 const file='jump-'+last.jump+'.png';
-                await page.screenshot({path:'full-showcase-results/'+file});
+                const png=await page.evaluate(()=>window.fullCapture());
+                fs.writeFileSync('full-showcase-results/'+file,Buffer.from(png,'base64'));
                 captures.push({file,...last});
               }
+              if(batch%20===0)console.log('PROGRESS '+JSON.stringify({batch,count:state.count,phase:state.phase}));
+              report={rows:state.rows,samples,captures,errors,phase:state.phase};
+              fs.writeFileSync('full-showcase-results/report.json',JSON.stringify(report));
               if(!state.active)break;
             }
             report={rows:state?.rows,samples,captures,errors,phase:state?.phase};
