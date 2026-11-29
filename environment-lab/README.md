@@ -61,3 +61,6 @@ Kameraval är en global spelarinställning, oberoende av miljö: Arena, Shibuya 
 
 ## Island 0.02 – användarfeedback
 🟢 Godkänd visuellt. ⚪ Framtida förbättring: varierande riktning, rörelsebana, tempo och pauser för krabbor och papegoja; undvik identiska slingor. Ingen ny byggstart godkänd.
+
+## ⚪ Menu Design Lab – miljöval i huvudmenyn (2026-11-30)
+Användaren vill utveckla ett snyggt subtilt reglage/knappar för tre miljöer i huvudmenyn. Arena är alltid startmiljö; Shibuya och Castaway Island är alternativen. Förslag: diskreta vänster/höger-pilar, aktivt miljönamn, tre små lägesindikatorer, svep mellan miljöerna. Behåll stor TEETER-titel, Falkfire-identitet och separat startknapp. Vid miljöbyte ska menyns scenografi och ljussättning följa vald miljö. Börja med separat visuell menyprototyp baserad på Arena 0.50; visa användaren och få godkännande före integration i spelversion. Inga ändringar av Arena 0.50, Shibuya 0.04, Island 0.02 eller spelgeststyrning. Exakt placering och övergångar utvärderas visuellt. ⚖️ Balanserad för prototyp, 🧠 hög för integration. Ingen spelintegration godkänd nu.
