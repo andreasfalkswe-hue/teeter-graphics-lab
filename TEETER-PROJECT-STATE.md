@@ -42,3 +42,11 @@ Användarens visuella feedback på 0.02: rörelserna är betydligt mer följsamm
 - Framåtvolt kräver tydlig swipe; vertikal swipe bakåtvolt. Senast godkänd känslighet bevaras.
 - Mollis: bakåtvolt med framåtriktad förflyttning till motsatt brädände, där andra artisten lämnar plats.
 - Äldre 2D-spår: Firebase 5.19 Experience Stars-regeltillägg (TEETER-5.19-firebase-tillagg.txt) tidigare uppskjutet; kontrollera aktuell status innan ändring. Ersätt inte hela regelverket. Separat från Master Lab.
+
+## Projektcentral – historiska referenser
+- [Fem sidor projektkarta (textarkiv)](docs/PROJECT-MAP-2026-11-29.md), original TEETER_projektkarta_2026-11-29_v3.pdf i ChatGPT-filbiblioteket.
+- [21-punkters 3D-utvecklingsplan (textarkiv)](docs/3D-ROADMAP-0.47.md), original TEETER_3D_utvecklingsplan_0.47.pdf i filbiblioteket.
+- Läs båda vid ny chatt tillsammans med aktuell projektstatus. Bevara historiska uppgifter som referens, inte aktuell status.
+- Repositories: [Teeter](https://github.com/andreasfalkswe-hue/Teeter), [teeter-dev](https://github.com/andreasfalkswe-hue/teeter-dev), [teeter-graphics-lab](https://github.com/andreasfalkswe-hue/teeter-graphics-lab), [teeter-visual-reports](https://github.com/andreasfalkswe-hue/teeter-visual-reports).
+- Falkfire Agent Lab och virtuell AI-studio är framtida utvecklingsspår; inga självständiga agenter påstås vara etablerade.
+- GitHub-repot är publikt. Arkivera endast projektinformation avsedd för publicering; inga nycklar eller privata data.
