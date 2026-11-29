@@ -108,3 +108,5 @@ Fortsättning • Prioritering beslutas tillsammans
 
 
 Referens • 29 november 2026 • Arena 0.47                                                          2/2
+## ⚪ Medellång sikt – Replay & Cinematic Camera
+Användarens önskemål 2026-11-30: replay av spelarens egen hoppserie med möjlighet att själv styra kameran samt förinställda filmiska kameraanimationer/åkningar för snygga bilder. Kameran ska kunna ändras oberoende av inspelad prestation. Förslag från assistenten, ej beslutade detaljkrav: orbit, tracking, drone, slowmotion och automatiskt Director Mode. Exakt inspelningsformat, kamerakontroller, exportmöjligheter och prestandabudget utreds senare. Miljöspecifika kameravinklar kan övervägas. 🧠 Rekommenderad nivå hög vid implementation. Ingen ny kod eller byggstart godkänd.
