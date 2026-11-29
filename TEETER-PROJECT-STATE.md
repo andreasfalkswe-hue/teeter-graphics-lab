@@ -91,3 +91,8 @@ Användarens visuella feedback på 0.02: rörelserna är betydligt mer följsamm
 - Användaren vill minimera mellanliggande godkännanden; leverera sammanhängande visuellt sluttest efter eget tekniskt arbete.
 - Separat kandidat rotation-review-003.html, commit af62294b74405f12b8ccdcc9303bcdc0440a1c0f. Grupperad och piké, uppskattat masscentrum, viktad monoton rotationskurva, knapp som spelar båda dubbelvolterna i följd. Äldre artist.glb. Beräknad vinkelkurva testad numeriskt för båda stilar: två hela volter, monotont och ändliga värden. Inte visuellt webbläsarverifierad; inte faktisk exporterad film eller fullständig kontroll av masscentrumbana. Arena 0.48, Master Lab 0.06 och rotation-lab.html oförändrade. Kandidat endast för isolerad utvärdering.
 - Test: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/rotation-review-003.html
+
+## Checkpoint – Rotation Review 0.03 visuellt godkänd
+- Användaren bedömer dubbelgrupperad och dubbel piké bakåt som perfekta i isolerade Rotation Review 0.03. Bevara denna version som godkänd rotationsreferens.
+- Önskad detalj: piké ska öppna tidigare och mer explosivt. Befintligt open-reglage tidigarelägger öppningen men förlänger samtidigt öppningsfasen; separat öppningsduration behövs för oberoende explosivitet. Ingen kodändring ännu.
+- Arena 0.48 och Master Lab 0.06 fortsatt orörda. Isolerad visuell godkännande innebär inte automatiskt godkännande för Arena-integration.
