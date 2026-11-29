@@ -1,0 +1,70 @@
+name: Integration NEXT test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - integration-lab-002.html
+      - .github/workflows/integration-test.yml
+permissions:
+  contents: read
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 > /tmp/server.log 2>&1 &
+          mkdir -p integration-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const results=[];
+          try {
+            for(const scenario of ['valid','wrong-direction','vertical','short','too-low','no-swipe']){
+              const page=await browser.newPage({viewport:{width:430,height:932},hasTouch:true,isMobile:true});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(String(e)));
+              try {
+                await page.goto('http://127.0.0.1:8765/integration-lab-002.html');
+                await page.waitForFunction(()=>window.transferTest?.ready(),{},{timeout:60000});
+                await page.click('#play');
+                await page.waitForFunction(s=>window.integrationTest.state().t>(s==='too-low'?.36:.95),scenario,{timeout:90000});
+                const before=await page.evaluate(()=>window.integrationTest.state());
+                const box=await page.locator('#stage').boundingBox();
+                const dx=scenario==='wrong-direction'?-250:scenario==='short'?30:250;
+                const dy=scenario==='vertical'?180:0;
+                if(scenario!=='no-swipe'){
+                  const x=box.x+(dx<0?340:40),y=box.y+60;
+                  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y+dy);await page.mouse.up();
+                }
+                const after=await page.evaluate(()=>window.integrationTest.state());
+                assert.equal(after.queued,scenario==='valid');
+                assert.equal(after.mode,'normal');
+                await page.screenshot({path:'integration-results/'+scenario+'-command.png'});
+                if(scenario==='valid'){
+                  await page.waitForFunction(()=>window.integrationTest.state().mode==='transfer',{},{timeout:90000});
+                  await page.screenshot({path:'integration-results/transfer.png'});
+                }else{
+                  await page.waitForFunction(()=>!window.integrationTest.state().running,{},{timeout:90000});
+                  assert.equal(await page.evaluate(()=>window.integrationTest.state().mode),'normal');
+                }
+                assert.equal(errors.length,0);
+                results.push({scenario,before,after,passed:true});
+              }catch(e){results.push({scenario,error:String(e),errors,passed:false});process.exitCode=1;}
+              finally{await page.close();}
+            }
+          }finally{await browser.close();fs.writeFileSync('integration-results/results.json',JSON.stringify(results,null,2));}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-next-results
+          path: integration-results/
