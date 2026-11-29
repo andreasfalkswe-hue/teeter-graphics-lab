@@ -76,3 +76,8 @@ Användarens visuella feedback på 0.02: rörelserna är betydligt mer följsamm
 - Viktigt: jämför automatisk sekvens i Master Lab med manuell Arena-rotation innan fler kompensationer införs. Undersök rotationscentrum, flygbana och vinkelkurvor var för sig. 0.06-korrigeringen är en kandidat, inte godkänd för Arena. Den gäller naturlig tuck, inte piké.
 - Skydda Arena 0.48: inga överföringar av hela rörelsemotorn eller enskilda ändringar utan isolerade jämförelsetester och användarens godkännande. Bevara 0.05, 0.06 och Arena 0.48. Rapportera alltid föregående reservversion och kopierbar Safari-URL vid nya byggen.
 - Ingen ny spelkod ändrad i detta feedbackpass. Nästa steg: jämförande teknisk undersökning; hårfeedback återstår.
+
+## Checkpoint – godkända visuella delar i Master Lab 0.06
+- Användaren godkänner båda frisyrerna och hästsvansens tjocklek och rörelse; behåll dessa. Landningarna ser bra ut, inklusive tidigare godkända landningsarmar. Bevara godkända förbättringar i kommande labbkandidater.
+- 0.06 är visuell referens för hår och landningar, inte ett fullständigt godkännande av rotationsmotorn. Hammareffekt kvar enligt tidigare checkpoint. Arena 0.48 fortsatt skyddad; ingen automatisk integration.
+- Ingen spelkod ändrad i detta feedbackpass. Nästa tekniska fokus är jämförelse av labbets automatiska rotation med Arena. Brädmått uppskjutna, svikt och kläder kvar som separata utvecklingspunkter.
