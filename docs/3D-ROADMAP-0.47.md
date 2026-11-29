@@ -119,3 +119,6 @@ Kameraval är en global spelarinställning, oberoende av miljö: Arena, Shibuya 
 
 ## ⚪ Individuell artistmotorik – Master Lab (punkt 01/12)
 Kvinnlig artist: aktivt samla lår, knän och fötter under flykt för elegant kroppslinje. Manlig artist: behåll nuvarande luftposition, diskret vänster knälyft som balansgest på brädan ungefär vart femte hopp. Testa separat med skyddad Master Lab 0.13, utan fysikförändring eller försämrad fotkontakt. Föreslagen 0.14, ej bygggodkänd.
+
+## ⚪ Menu Design Lab – miljöval i huvudmenyn (2026-11-30)
+Användaren vill utveckla ett snyggt subtilt reglage/knappar för tre miljöer i huvudmenyn. Arena är alltid startmiljö; Shibuya och Castaway Island är alternativen. Förslag: diskreta vänster/höger-pilar, aktivt miljönamn, tre små lägesindikatorer, svep mellan miljöerna. Behåll stor TEETER-titel, Falkfire-identitet och separat startknapp. Vid miljöbyte ska menyns scenografi och ljussättning följa vald miljö. Börja med separat visuell menyprototyp baserad på Arena 0.50; visa användaren och få godkännande före integration i spelversion. Inga ändringar av Arena 0.50, Shibuya 0.04, Island 0.02 eller spelgeststyrning. Exakt placering och övergångar utvärderas visuellt. ⚖️ Balanserad för prototyp, 🧠 hög för integration. Ingen spelintegration godkänd nu.
