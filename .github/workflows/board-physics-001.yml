@@ -1,0 +1,90 @@
+name: Board Physics 0.01 asymmetry and ringdown
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, motorics-001]
+    paths:
+      - board-physics-001.html
+      - .github/workflows/board-physics-001.yml
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Controlled board mesh checks
+        run: |
+          python3 -m http.server 8765 >/tmp/board-server.log 2>&1 &
+          mkdir -p board-physics-001-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:932,height:430}});
+          const errors=[],report=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          const hook=`
+          window.testBoard=(side,strength,hz)=>{
+            if(!boardLab.start(side,strength))throw Error('Board not ready');
+            const oldBend=[...bend],rows=[];
+            for(let i=0;i<3*hz;i++){
+              const m=boardBenchStep(1/hz);benchGeometry(m);
+              const r=boardLab.report(),pos=plank.geometry.attributes.position;
+              let minY=Infinity,meshError=0;
+              const p=new T.Vector3();
+              for(let k=0;k<pos.count;k++){
+                p.fromBufferAttribute(pos,k);meshError=Math.max(meshError,Math.abs(p.y-(plankBase[k*3+1]+benchOffset(p.x,m))));
+                minY=Math.min(minY,plank.localToWorld(p).y);
+              }
+              rows.push({...r,minY,meshError,physicsUnchanged:bend.every((x,j)=>x===oldBend[j]),pivotAligned:Math.abs(board.position.x-baseGroup.position.x)<1e-8});
+            }
+            boardLab.stop();
+            return {rows,restored:board.position.x===0&&baseGroup.position.x===0&&a.visible&&b.visible};
+          };
+          `;
+          await page.route('**/board-physics-001.html',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('board-physics-001.html','utf8').replace('</script></html>',hook+'</script></html>')}));
+          try{
+            await page.goto('http://127.0.0.1:8765/board-physics-001.html');
+            await page.waitForFunction(()=>window.masterLab?.ready(),{},{timeout:90000});
+            for(const side of [0,1])for(const strength of [.25,.65,1])for(const hz of [30,60,120]){
+              const {rows,restored}=await page.evaluate(c=>window.testBoard(c.side,c.strength,c.hz),{side,strength,hz});
+              assert.ok(restored,'bench visibility or base not restored');
+              assert.ok(rows.every(r=>r.meshError<1e-6&&r.minY>=-.015&&r.physicsUnchanged&&r.pivotAligned&&Math.abs(r.base)<=.022001),'mesh, floor, base or game isolation');
+              for(const r of rows){
+                const y=r.points.map(p=>p[1]),d=y.slice(1,-1).map((v,i)=>y[i+2]-2*v+y[i]);
+                assert.ok(d.every(v=>v>=-1e-9)||d.every(v=>v<=1e-9),'S-curve');
+              }
+              const loaded=rows.filter(r=>r.t>.10&&r.t<.27);
+              assert.ok(loaded.every(r=>r.loadedDeflection<=r.freeDeflection*.06+1e-8),'loaded end not straight');
+              const ring=rows.filter(r=>r.t>.32&&r.t<1.2);
+              assert.ok(ring.every(r=>r.loads[1-side]===0),'free end still loaded');
+              assert.ok(ring.some(r=>r.curve>0)&&ring.some(r=>r.curve<0),'missing ringdown');
+              assert.ok(Math.max(...rows.filter(r=>r.t>2.5).map(r=>Math.abs(r.curve)))<.001,'ringdown not damped');
+              const baseMax=Math.max(...rows.map(r=>Math.abs(r.base)));
+              if(strength===.25)assert.ok(baseMax<.0001,'weak hit moves base');
+              report.push({side,strength,hz,baseMax,peakFree:Math.max(...rows.map(r=>r.freeDeflection)),minFloor:Math.min(...rows.map(r=>r.minY)),rows});
+            }
+            await page.evaluate(()=>boardLab.start(0,1));
+            await page.waitForTimeout(170);
+            await page.screenshot({path:'board-physics-001-results/loaded.png'});
+            await page.waitForTimeout(220);
+            await page.screenshot({path:'board-physics-001-results/released.png'});
+            await page.evaluate(()=>boardLab.stop());
+            assert.equal(errors.length,0);
+            console.log('BOARD_RESULT '+JSON.stringify(report.map(({rows,...r})=>r)));
+          }finally{fs.writeFileSync('board-physics-001-results/report.json',JSON.stringify({report,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: board-physics-001-results
+          path: board-physics-001-results/
+          retention-days: 7
