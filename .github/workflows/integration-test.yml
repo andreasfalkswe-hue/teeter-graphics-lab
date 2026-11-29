@@ -6,7 +6,7 @@ on:
       - integration-lab-002.html
       - .github/workflows/integration-test.yml
 permissions:
-  contents: read
+  contents: write
 jobs:
   next:
     runs-on: ubuntu-latest
@@ -68,3 +68,18 @@ jobs:
         with:
           name: integration-next-results
           path: integration-results/
+      - name: Publish run locator
+        if: always()
+        env:
+          TEST_STATUS: ${{ job.status }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/teeter-status origin/main
+          cd /tmp/teeter-status
+          mkdir -p test-status
+          python3 -c 'import json,os; e=os.environ; print(json.dumps(dict(run_id=e["GITHUB_RUN_ID"],run_attempt=e["GITHUB_RUN_ATTEMPT"],head_sha=e["GITHUB_SHA"],status=e["TEST_STATUS"],workflow=e["GITHUB_WORKFLOW"]),indent=2))' > test-status/integration-next.json
+          git add test-status/integration-next.json
+          git commit -m "Record integration test run [skip ci]"
+          git push origin HEAD:main
