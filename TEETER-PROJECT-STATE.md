@@ -276,3 +276,10 @@ TEETER-START-HERE.md skapad (commit bc6bbfb600fb57f56ee12c6cee22820391217775). N
 - Användaren godkänner det självständiga treiterationsarbetet, stora visuella förbättringar, perfekt upplevd prestanda och spelkänsla motsvarande Arena. Exakt FPS för 0.04 eller separat Heavy-mätning uppgavs inte. Shibuya 0.04 behålls i Environment Lab som fungerande, tekniskt och visuellt godkänd miljöprototyp. Miljön är inte slutpolerad; även ursprungliga Arena behöver framtida miljöförbättringar.
 - Ny generell designpunkt: varje ny miljö måste få en egen anpassad huvudmeny, belysning, komposition och entré. Återanvänd inte manegens spotlights i Shibuya; undvik rörig titelbakgrund. Bevara gemensam TEETER/Falkfire-identitet; exakt menydesign återstår att besluta. Förslag (inte godkänt bygge): neon/stadskamera för Shibuya. Lägg detta i miljölabbets framtida checklista. Ingen ny kod eller version godkänd i detta steg.
 - 🔒 Shibuya 0.04 och tidigare referenser sparade. 🟢 Trepasspaket avslutat. ⚪ Miljöspecifika menyer och ytterligare grafisk förfining planerade, ej påbörjade.
+
+## Checkpoint – huvudmenyns miljöval
+
+## Framtida huvudmeny – tre tydligt olika miljöstilar (2026-11-30)
+- Användarens designbeslut: sikta på tre miljöstilar som är mycket olika varandra. Den befintliga Arena/manegen är alltid standardmiljön vid spelstart. Shibuya är en av testmiljöerna; tredje miljön är ännu inte vald.
+- Gemensamt miljövalsreglage: spelaren ska kunna svepa mellan miljöerna direkt i huvudmenyn. Vid val ska även hela huvudmenyn byta miljö, komposition, ljussättning och atmosfär, inte enbart bakgrund. Miljöspecifik entré, gemensam TEETER/Falkfire-identitet; ingen återanvändning av manegespotlights i Shibuya. Exakt reglage, övergångsanimation, kameraval och tredje miljö beslutas senare. Undvik att miljösvep stör spelgester; val sker i menyn. 
+- ⚪ Planerad funktion i Environment Lab/huvudmenyns utvecklingschecklista. 🔒 Arena 0.50 och Shibuya 0.04 bevaras. Ingen implementation godkänd eller utförd i detta steg.
