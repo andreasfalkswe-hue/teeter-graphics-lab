@@ -1,0 +1,206 @@
+{
+  "results": [
+    {
+      "artist": 1,
+      "index": 1,
+      "enabled": false,
+      "rows": []
+    },
+    {
+      "artist": 1,
+      "index": 1,
+      "enabled": true,
+      "rows": [
+        {
+          "artist": "female",
+          "index": 1,
+          "u": 0.42,
+          "weight": 1,
+          "before": {
+            "thigh": 0.2284831298449658,
+            "knee": 0.2408404072962153,
+            "ankle": 0.2542306969354483
+          },
+          "after": {
+            "thigh": 0.1466209104668394,
+            "knee": 0.09200000842689462,
+            "ankle": 0.08599998551910637
+          }
+        }
+      ]
+    },
+    {
+      "artist": 1,
+      "index": 5,
+      "enabled": false,
+      "rows": []
+    },
+    {
+      "artist": 1,
+      "index": 5,
+      "enabled": true,
+      "rows": [
+        {
+          "artist": "male",
+          "index": 5,
+          "u": 0.42000000000000093,
+          "weight": 1,
+          "leftBone": "thigh_l",
+          "leftLift": 0.054999757350813194,
+          "rightDrift": 0
+        },
+        {
+          "artist": "female",
+          "index": 5,
+          "u": 0.42000000000000093,
+          "weight": 1,
+          "before": {
+            "thigh": 0.22848312984496577,
+            "knee": 0.24084040729621536,
+            "ankle": 0.2542306969209829
+          },
+          "after": {
+            "thigh": 0.14662091046683945,
+            "knee": 0.09200000842689482,
+            "ankle": 0.08599998572151657
+          }
+        }
+      ]
+    },
+    {
+      "artist": 1,
+      "index": 7,
+      "enabled": false,
+      "rows": []
+    },
+    {
+      "artist": 1,
+      "index": 7,
+      "enabled": true,
+      "rows": [
+        {
+          "artist": "female",
+          "index": 7,
+          "u": 0.419999999999999,
+          "weight": 1,
+          "before": {
+            "thigh": 0.21337979073788269,
+            "knee": 0.21337979073788238,
+            "ankle": 0.21337979073788474
+          },
+          "after": {
+            "thigh": 0.14662090509837988,
+            "knee": 0.09199999866605912,
+            "ankle": 0.08599999559450243
+          }
+        }
+      ]
+    },
+    {
+      "artist": 1,
+      "index": 9,
+      "enabled": false,
+      "rows": []
+    },
+    {
+      "artist": 1,
+      "index": 9,
+      "enabled": true,
+      "rows": [
+        {
+          "artist": "male",
+          "index": 9,
+          "u": 0.41999999999999915,
+          "weight": 1,
+          "leftBone": "thigh_l",
+          "leftLift": 0.05499976898066783,
+          "rightDrift": 0
+        },
+        {
+          "artist": "female",
+          "index": 9,
+          "u": 0.41999999999999915,
+          "weight": 1,
+          "before": {
+            "thigh": 0.22848312973863563,
+            "knee": 0.24084040710288862,
+            "ankle": 0.2542307277362443
+          },
+          "after": {
+            "thigh": 0.14662090798367283,
+            "knee": 0.0920000039120472,
+            "ankle": 0.0860000409908883
+          }
+        }
+      ]
+    },
+    {
+      "artist": 1,
+      "index": 11,
+      "enabled": false,
+      "rows": []
+    },
+    {
+      "artist": 1,
+      "index": 11,
+      "enabled": true,
+      "rows": [
+        {
+          "artist": "female",
+          "index": 11,
+          "u": 0.419999999999996,
+          "weight": 1,
+          "before": {
+            "thigh": 0.21337979073788266,
+            "knee": 0.21337979073788235,
+            "ankle": 0.2133797907378609
+          },
+          "after": {
+            "thigh": 0.14662090586787932,
+            "knee": 0.09200000006514898,
+            "ankle": 0.08600003001292211
+          }
+        }
+      ]
+    },
+    {
+      "artist": 0,
+      "index": 5,
+      "enabled": false,
+      "rows": []
+    },
+    {
+      "artist": 0,
+      "index": 5,
+      "enabled": true,
+      "rows": [
+        {
+          "artist": "male",
+          "index": 5,
+          "u": 0.42000000000000093,
+          "weight": 1,
+          "leftBone": "thigh_l",
+          "leftLift": 0.054999757350813194,
+          "rightDrift": 0
+        },
+        {
+          "artist": "female",
+          "index": 5,
+          "u": 0.42000000000000093,
+          "weight": 1,
+          "before": {
+            "thigh": 0.22848312984496577,
+            "knee": 0.24084040729621536,
+            "ankle": 0.2542306969209829
+          },
+          "after": {
+            "thigh": 0.14662091046683945,
+            "knee": 0.09200000842689482,
+            "ankle": 0.08599998572151657
+          }
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
