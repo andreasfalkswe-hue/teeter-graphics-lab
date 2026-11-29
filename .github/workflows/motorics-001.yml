@@ -1,0 +1,305 @@
+name: Motorics 0.01 sole and airborne checks
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, landing-dynamics-001]
+    paths:
+      - motorics-001.html
+      - .github/workflows/motorics-001.yml
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Controlled swipes and skeleton poses
+        run: |
+          python3 -m http.server 8765 >/tmp/swipe-pose-server.log 2>&1 &
+          mkdir -p motorics-001-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const report={swipes:[],poses:[],errors:[]};
+          const swipeHook=`
+          window.testLightSeries=(dt,timing)=>{
+            const oldGame=game,oldBend=bend,oldHands=hands.map(h=>({...h}));
+            const oldNow=performance.now.bind(performance);let simNow=oldNow()+1000;
+            const ownNow=Object.getOwnPropertyDescriptor(performance,'now');
+            Object.defineProperty(performance,'now',{configurable:true,value:()=>simNow});
+            const rows=[];
+            try{
+              hands.forEach((h,i)=>Object.assign(h,{id:100+i,x:innerWidth*(i?.75:.25),cx:innerWidth*(i?.75:.25),y:200,cy:200,value:0,dx:0,kick:false,armed:false,gestureAt:0,gestureDelta:0,curveAt:0,curveUp:0,curveX:0,forwardAt:0,nextTravel:0}));
+              const swipe=(i,down)=>{const h=hands[i];touch({pointerId:h.id,clientX:h.cx,clientY:h.y+(down?110:-110)});};
+              const step=()=>{simNow+=dt*1000;playFrame(dt)};
+              game={j:0,phase:'wait',t:0,angle:limit,rot:0,count:0,quality:1,energy:.30,streak:0,window:false,nextSide:null,transfer:false};
+              swipe(1,true);swipe(0,false);
+              for(let n=0;n<100&&game.phase!=='air';n++)step();
+              if(game.phase!=='air')throw Error('initial launch failed');
+              for(let jump=0;jump<6;jump++){
+                const j=game.j,energy=game.energy,duration=game.duration;
+                const early=timing==='early'?Math.min(.48,duration*.38)*.9:.08;
+                let sent=false;
+                for(let n=0;n<Math.ceil(duration/dt)+5&&game.phase==='air';n++){
+                  if(timing!=='late'&&!sent&&game.duration-game.t<=early){swipe(j,true);swipe(1-j,false);sent=true;}
+                  step();
+                }
+                const row={jump:jump+1,energy,phase:game.phase,rot:game.rot,quality:game.quality,pressed:!!game.pressAt};
+                if(game.phase!=='press'){rows.push(row);break;}
+                for(let n=0;n<Math.ceil(.4/dt)&&game.phase==='press';n++){
+                  if(timing==='late'&&!sent&&game.t>=.16){swipe(j,true);swipe(1-j,false);sent=true;row.pressed=!!game.pressAt;}
+                  step();
+                }
+                row.nextPhase=game.phase;row.nextEnergy=game.energy;rows.push(row);
+                if(game.phase!=='air')break;
+              }
+              return rows;
+            }finally{game=oldGame;bend=oldBend;hands.forEach((h,i)=>Object.assign(h,oldHands[i]));if(ownNow)Object.defineProperty(performance,'now',ownNow);else delete performance.now;}
+          };
+          window.testTransfer=()=>{
+            const oldGame=game,oldBend=bend,oldHands=hands.map(h=>({...h})),oldA=a,oldB=b,oldBodies=bodies.slice(),oldRigs=rigs.slice();
+            try{
+              hands.forEach((h,i)=>Object.assign(h,{id:100+i,x:innerWidth*(i?.75:.25),cx:innerWidth*(i?.75:.25),y:200,cy:200,value:0,dx:0,kick:false,armed:false,gestureAt:0,gestureDelta:0,curveAt:0,curveUp:0,curveX:0,forwardAt:0,nextTravel:0}));
+              game={j:0,phase:'air',t:1,duration:2,angle:-limit,energy:.9,straightLock:true,spin:false,transfer:false,nextSide:null};
+              const h=hands[0];h.value=-1;h.y=265;
+              touch({pointerId:h.id,clientX:h.cx+Math.max(45,innerWidth*.05),clientY:h.cy});
+              const queued=game.nextSide===0;
+              Object.assign(game,{j:1,phase:'press',t:.28,angle:limit,landFlip:0,landTwist:0,quality:1,pressAt:performance.now(),launchAt:performance.now(),count:2});
+              playFrame(.01);
+              const launched=game.phase==='air'&&game.j===0&&game.transfer;
+              Object.assign(game,{t:game.duration-.005,rot:4*Math.PI,tw:0,twVel:0,twDir:0,flipVel:0,spin:true,tuck:0});
+              hands.forEach(h=>{h.value=0;h.dx=0});
+              playFrame(.01);
+              return {queued,launched,landed:game.phase==='press',swapped:game.j===1&&a===oldB&&b===oldA,turnSide:game.turnSide,energy:game.energy};
+            }finally{game=oldGame;bend=oldBend;hands.forEach((h,i)=>Object.assign(h,oldHands[i]));a=oldA;b=oldB;for(let i=0;i<2;i++){bodies[i]=oldBodies[i];rigs[i]=oldRigs[i];}}
+          };
+          window.testFemaleFlight=(hz,target)=>{
+            const index=library.findIndex(t=>t[0]===target);
+            if(index<0)throw Error('Unknown trick '+target);
+            const oldRAF=window.requestAnimationFrame,oldRender=r.render,oldTricks=tricks,oldElapsed=elapsed,oldStart=start,oldPrevious=previous,oldPaused=paused,oldRepeat=repeat,oldTotal=total,oldAngle=restAngle;
+            const rows=[];const dt=1/hz;let now=performance.now();
+            try{
+              window.requestAnimationFrame=()=>0;r.render=()=>{};
+              tricks=[library[0],library[index]];total=prep+tricks[0][4]+press+tricks[1][4]+settle;elapsed=0;start=now;previous=now;paused=false;repeat=false;restAngle=-limit;
+              const offset=prep+tricks[0][4]+press;
+              for(const h of hairStates.values())h.initialized=false;
+              for(let n=0;n<Math.ceil((offset+tricks[1][4]+.03)*hz);n++){
+                now+=dt*1000;frame(now);
+                const u=(elapsed-offset)/tricks[1][4];
+                if(u>=0&&u<1){
+                  const h=characterLab.report(),female=bodies[1];
+                  // Verify the actual rendered performer, not simply the expected sequence index.
+                  if(!h||female.profile.id!=='female-middle'||!h.femaleAirborne)throw Error('Female not airborne at '+u);
+                  rows.push({...h,artist:female.profile.id,u,flip:h.renderedFlip,twist:h.renderedTwist,airMotion:motoricsLab.air()});
+                }
+              }
+              return rows;
+            }finally{window.requestAnimationFrame=oldRAF;r.render=oldRender;tricks=oldTricks;elapsed=oldElapsed;start=oldStart;previous=oldPrevious;paused=oldPaused;repeat=oldRepeat;total=oldTotal;restAngle=oldAngle;}
+          };
+          window.testLandingTrial=(artist,height,profile,hz)=>{
+            const oldRAF=window.requestAnimationFrame,oldRender=r.render,oldTricks=tricks,oldElapsed=elapsed,oldStart=start,oldPrevious=previous,oldPaused=paused,oldRepeat=repeat,oldTotal=total,oldAngle=restAngle,oldSpeed=speed.value,oldProfile=landingProfile;
+            const rows=[];const dt=1/hz;let now=performance.now();
+            try{
+              window.requestAnimationFrame=()=>0;r.render=()=>{};
+              landingLab.setProfile(profile);if(!landingLab.start(artist,height))throw Error('Trial start failed');
+              speed.value='1';start=now;previous=now;
+              for(const h of hairStates.values())h.initialized=false;
+              const targetId=characterProfiles[artist].id;
+              for(let n=0;n<Math.ceil((total+.025)*hz);n++){
+                now+=dt*1000;frame(now);
+                const m=landingLab.report();
+                if(m&&m.artist===targetId)rows.push({...m,sole:motoricsLab.report()});
+              }
+              return rows;
+            }finally{window.requestAnimationFrame=oldRAF;r.render=oldRender;tricks=oldTricks;elapsed=oldElapsed;start=oldStart;previous=oldPrevious;paused=oldPaused;repeat=oldRepeat;total=oldTotal;restAngle=oldAngle;speed.value=oldSpeed;landingLab.setProfile(oldProfile);}
+          };
+          window.testReady=()=>ready&&bodies.length===2&&bodies.every(b=>b.valid);
+          `;
+          const poseHook=`
+          window.testReady=()=>ready&&bodies.length===2&&bodies.every(b=>b.valid);
+          function poseFixture(){
+            const c=window.testPose;if(!c||!window.testReady())return;
+            const body=bodies[0];rigs[0].quaternion.identity();
+            pose(body,c.twist?.30:1.8,.035,c.twist?.035:.14,c.twist?.325:.60,c.tuck,false,1,!!c.twist,false,0,0,!c.twist,c.twist?1:0);
+            body.model.updateWorldMatrix(true,true);
+            const local=b=>body.pivot.worldToLocal(b.getWorldPosition(new T.Vector3()));
+            window.poseMeasurement=body.limbs.map((l,i)=>{
+              const S=local(l.arm),K=local(l.shin),F=local(l.foot),W=local(l.hand);
+              const goal=c.twist?S.clone().add(new T.Vector3((i===0?-1:1)*.055,-.31,.09)):K.clone().lerp(F,.14).add(new T.Vector3((i===0?1:-1)*.025,.005,.025));
+              return {targetDistance:W.distanceTo(goal),wristToKnee:W.distanceTo(K),wristToTorsoAxis:Math.abs(W.x)};
+            });
+            const center=body.pivot.getWorldPosition(new T.Vector3());camera.position.set(center.x+2.7,center.y+.30,center.z+3.1);camera.lookAt(center);r.toneMappingExposure=1;scene.traverse(o=>{if(o.isLight&&!o.userData.prelude&&o.userData.fullIntensity!=null)o.intensity=o.userData.fullIntensity;});
+          }
+          `;
+          async function open(path,hook,viewport,pose=false){
+            const page=await browser.newPage({viewport});
+            page.on('pageerror',e=>report.errors.push(path+': '+String(e)));
+            await page.route('**/'+path,route=>{
+              let html=fs.readFileSync(path,'utf8');
+              if(pose)html=html.replace('r.render(scene,camera);','poseFixture();r.render(scene,camera);');
+              return route.fulfill({contentType:'text/html',body:html.replace('</script></html>',hook+'</script></html>')});
+            });
+            await page.goto('http://127.0.0.1:8765/'+path);
+            await page.waitForFunction(()=>window.testReady?.(),{},{timeout:90000});
+            return page;
+          }
+          try{
+            for(const viewport of [{width:932,height:430},{width:430,height:932}]){
+              const page=await open('motorics-001.html',swipeHook,viewport);
+              try{
+                for(const hz of [30,60,120])for(const timing of ['early','normal','late']){
+                  const rows=await page.evaluate(({hz,timing})=>window.testLightSeries(1/hz,timing),{hz,timing});
+                  const result={viewport,hz,timing,rows};report.swipes.push(result);
+                  console.log('SWIPE_RESULT '+JSON.stringify(result));
+                  assert.equal(rows.length,6);
+                  assert.ok(rows.every(r=>r.phase==='press'&&r.nextPhase==='air'&&Math.abs(r.rot)<1e-8&&r.quality===1&&r.pressed&&r.nextEnergy>r.energy));
+                }
+                const transfer=await page.evaluate(()=>window.testTransfer());
+                (report.transfers??=[]).push({viewport,...transfer});
+                console.log('TRANSFER_RESULT '+JSON.stringify({viewport,...transfer}));
+                assert.ok(transfer.queued&&transfer.launched&&transfer.landed&&transfer.swapped);
+              }finally{await page.close();}
+            }
+            for(const path of ['landing-candidate-002.html','master-lab-001.html']){
+              const page=await open(path,poseHook,{width:932,height:430},true);
+              try{
+                for(const c of [{name:'tuck',tuck:.8,twist:false},{name:'layout-twist',tuck:0,twist:true}]){
+                  await page.evaluate(c=>{window.poseMeasurement=null;window.testPose=c;},c);
+                  await page.waitForFunction(()=>window.poseMeasurement?.length===2,{},{timeout:15000});
+                  const result={path,case:c.name,metrics:await page.evaluate(()=>window.poseMeasurement)};
+                  report.poses.push(result);console.log('POSE_RESULT '+JSON.stringify(result));
+                  assert.ok(result.metrics.every(m=>Object.values(m).every(Number.isFinite)));
+                  await page.screenshot({path:'motorics-001-results/'+path+'-'+c.name+'.png'});
+                }
+              }finally{await page.close();}
+            }
+            for(const name of ['tuck','layout-twist']){
+              const a=report.poses.find(p=>p.path==='landing-candidate-002.html'&&p.case===name).metrics;
+              const b=report.poses.find(p=>p.path==='master-lab-001.html'&&p.case===name).metrics;
+              for(let i=0;i<2;i++){
+                assert.ok(b[i].targetDistance<a[i].targetDistance*.65,'wrist target improvement '+name);
+                if(name==='tuck'){
+                  assert.ok(b[i].wristToKnee<=.06,'tuck wrist too far from knee');
+                  assert.ok(b[i].wristToKnee<a[i].wristToKnee*.7,'tuck regression');
+                }else{
+                  assert.ok(b[i].targetDistance<=.04,'layout wrist target unreachable');
+                  assert.ok(b[i].wristToTorsoAxis<a[i].wristToTorsoAxis*.8,'layout wrist spread regression');
+                }
+              }
+            }
+            const lab=await open('motorics-001.html',swipeHook,{width:932,height:430});
+            try{
+              await lab.waitForFunction(()=>window.characterLab?.report()?.hairSegments===6);
+              report.characters=await lab.evaluate(()=>window.characterLab.profiles());
+              assert.equal(report.characters.length,6);
+              assert.equal(report.characters.filter(c=>!c.reserved).length,2);
+              await lab.evaluate(()=>window.masterLab.setMode('pose'));
+              report.characterPoses=[];
+              for(const i of [0,1]){
+                await lab.evaluate(i=>window.characterLab.setArtist(i),i);
+                for(const name of Object.keys(await lab.evaluate(()=>window.masterLab.presets()))){
+                  await lab.evaluate(name=>window.masterLab.setPreset(name),name);
+                  await lab.waitForFunction(()=>window.masterLab.measure()?.length===2);
+                  const m=await lab.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return window.masterLab.measure();});
+                  assert.ok(m.every(v=>Object.values(v).every(x=>x===null||Number.isFinite(x))));
+                  report.characterPoses.push({i,name,metrics:m});
+                }
+                await lab.evaluate(()=>window.masterLab.setPreset('stand'));
+                await lab.click('#labFront');
+                await lab.screenshot({path:'motorics-001-results/artist-'+i+'.png'});
+              }
+              await lab.evaluate(()=>window.masterLab.setMode('sequence'));
+              // Two trick sequences: artist 0 warms up, artist 1 performs the target.
+              // Drive real frame() at fixed simulation steps instead of teleporting the scrubber.
+              report.hair=[];
+              for(const hz of [30,60,120]){
+                for(const target of ['Full full','Miller']){
+                  const samples=await lab.evaluate(({hz,target})=>window.testFemaleFlight(hz,target),{hz,target});
+                  assert.ok(samples.length>=hz,'insufficient female flight samples');
+                  assert.ok(samples.every(h=>h.artist==='female-middle'&&h.hairSegments===6&&h.rigs.every(Boolean)&&h.hairError<.005&&h.hairPoints.flat().every(Number.isFinite)));
+                  assert.ok(samples[0].u<.1&&samples.at(-1).u>.9,'incomplete flight');
+                  assert.ok(Math.max(...samples.map(h=>Math.abs(h.flip)))>3*Math.PI,'missing flip');
+                  assert.ok(Math.max(...samples.map(h=>Math.abs(h.twist)))>3*Math.PI,'missing twist');
+                  const relative=samples.map(h=>h.hairPoints.at(-1).map((v,i)=>v-h.hairPoints[0][i]));
+                  assert.ok(relative.some(p=>Math.hypot(...p.map((v,i)=>v-relative[0][i]))>.08),'no relative hair motion');
+                  report.hair.push({hz,target,count:samples.length,maxError:Math.max(...samples.map(h=>h.hairError)),samples});
+                }
+              }
+              await lab.screenshot({path:'motorics-001-results/female-miller.png'});
+              report.landings=[];
+              for(const artist of [0,1])for(const height of ['low','medium','high'])for(const hz of [30,60,120]){
+                const trials={};
+                for(const profile of ['original','natural','dynamic']){
+                  const rows=await lab.evaluate(c=>window.testLandingTrial(c.artist,c.height,c.profile,c.hz),{artist,height,profile,hz});
+                  assert.ok(rows.length>=Math.floor(hz*.5),'landing coverage');
+                  assert.ok(rows[0].q<.1&&rows.at(-1).q>.9,'incomplete contact');
+                  assert.ok(rows.every(m=>m.source==='demo'&&m.profile===profile&&m.footGaps.every(Number.isFinite)&&m.jointAngles.every(Number.isFinite)&&Math.abs(m.correction)<=.450001));
+                  if(profile!=='original'){
+                    const peaks=['ankle','knee','hip','spine','arm','head'].map(key=>rows.reduce((a,b)=>a.channels[key]>b.channels[key]?a:b).q);
+                    assert.ok(peaks.every((q,i)=>i===0||q>peaks[i-1]),'joint timing order '+JSON.stringify(peaks));
+                    const active=rows.filter(m=>m.q<.84);
+                    assert.ok(active.every(m=>Math.abs(Math.min(...m.footGaps))<.015),'ankle reference error');
+                  }else assert.ok(rows.every(m=>Object.values(m.channels).every(x=>x===0)&&m.correction===0),'original altered');
+                  trials[profile]=rows;
+                }
+                for(const name of ['natural','dynamic']){
+                  assert.equal(trials[name].length,trials.original.length);
+                  assert.ok(trials[name].every((m,i)=>Math.abs(m.boardAngle-trials.original[i].boardAngle)<.00001&&m.boardFlex.every((v,k)=>Math.abs(v-trials.original[i].boardFlex[k])<.00001)),'board physics changed');
+                  assert.ok(trials[name].some((m,i)=>Math.abs(m.jointAngles[0]-trials.original[i].jointAngles[0])>.02),'joint motion unchanged');
+                }
+                report.landings.push({artist,height,hz,trials});
+              }
+              report.soleCounts=await lab.evaluate(()=>motoricsLab.counts());
+              assert.ok(report.soleCounts.every(s=>s.length===2&&s.every(n=>n>=4)),'missing foot geometry');
+              report.soleSummary=[];
+              for(const trial of report.landings){
+                for(const profile of ['natural','dynamic']){
+                  const rows=trial.trials[profile].filter(m=>m.q<.84);
+                  const valid=rows.filter(m=>m.sole?.after.some(s=>s.inside>0));
+                  assert.ok(valid.length>=rows.length*.85,'too few on-board sole samples');
+                  const gap=s=>Math.min(...s.map(x=>x.min).filter(Number.isFinite));
+                  const before=valid.map(m=>Math.abs(gap(m.sole.before))),after=valid.map(m=>Math.abs(gap(m.sole.after)));
+                  const mean=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
+                  assert.ok(valid.every(m=>Math.abs(m.sole.correction)<=.180001&&Number.isFinite(gap(m.sole.after))));
+                  assert.ok(mean(after)<=mean(before)+.003,'sole correction worsens contact');
+                  report.soleSummary.push({artist:trial.artist,height:trial.height,hz:trial.hz,profile,samples:valid.length,before:mean(before),after:mean(after),worst:Math.max(...after)});
+                }
+              }
+              console.log('SOLE_RESULT '+JSON.stringify(report.soleSummary));
+              // Actual time-stepped airborne samples, using the existing controlled female flight.
+              const flight=await lab.evaluate(()=>window.testFemaleFlight(60,'Miller'));
+              assert.ok(flight.every(m=>m.airMotion?.artist==='female-middle'&&Object.values(m.airMotion.channels).every(Number.isFinite)));
+              assert.ok(flight.some(m=>Math.abs(m.airMotion.channels.head)>.001),'no head response');
+              assert.ok(flight.every(m=>Math.abs(m.airMotion.channels.spine)<=.0851),'unbounded spinal motion');
+              report.airMotion=flight.map(m=>m.airMotion);
+              console.log('LANDING_RESULT '+JSON.stringify(report.landings.map(t=>({artist:t.artist,height:t.height,hz:t.hz,frames:t.trials.natural.length,maxReferenceError:Math.max(...t.trials.natural.filter(m=>m.q<.84).map(m=>Math.abs(Math.min(...m.footGaps))))}))));
+              await lab.evaluate(()=>{landingLab.setProfile('natural');landingLab.start(1,'high');});
+              await lab.locator('#labTime').evaluate(e=>{e.value=String((.48+.92+.21+2.24+.55*.45)/(.48+.92+.21+2.24+.55));e.dispatchEvent(new Event('input',{bubbles:true}));});
+              await lab.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+              await lab.evaluate(()=>motoricsLab.camera(1));
+              await lab.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+              await lab.screenshot({path:'motorics-001-results/landing-natural-close.png'});
+              for(const profile of ['original','dynamic']){
+                await lab.evaluate(p=>landingLab.setProfile(p),profile);
+                await lab.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+                await lab.screenshot({path:'motorics-001-results/landing-'+profile+'-close.png'});
+              }
+              console.log('CHARACTER_RESULT '+JSON.stringify({profiles:report.characters,poses:report.characterPoses,hair:report.hair}));
+            }finally{await lab.close();}
+            assert.equal(report.errors.length,0);
+          }finally{fs.writeFileSync('motorics-001-results/report.json',JSON.stringify(report,null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: motorics-001-results
+          path: motorics-001-results/
+          retention-days: 7
