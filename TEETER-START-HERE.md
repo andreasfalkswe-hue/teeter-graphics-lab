@@ -8,7 +8,7 @@ Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte his
 4. Vid planering: [21-punkters roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md). Äldre versionsstatus där ersätts av denna fil och nyare verifierade resultat.
 
 ## Senaste avslut
-- 🟡 Senaste arbetsuppgift: Castaway Island 0.02 tekniskt verifierad (CI 46322936881 success), väntar på visuellt användartest. 0.01 sparad. Ingen ändring av huvudversionen.
+- 🟢 Senaste arbetsuppgift: Castaway Island 0.02 visuellt godkänd; framtida varierade djurbanor samt individuell artistmotorik i Master Lab planerade. Ingen ny kod ändrad.
 - 🟢 Senaste bygge i huvudspåret: Arena 0.50, commit 7fc90ac53ff86c65d483efe0294a9ae9a9d0b294, blob 21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9.
 - 🟢 Huvudspårets senaste CI: Arena 0.50, run 46311711633, success, workflow head 4b391e4100d17e04ffea5985cd8b35062ebff557. Menykamera låst, titel/logga/credit, extra entréväntan, spelregression, tre krascher, porträttvy, inga pageerrors. Numeriska svikttester godkända. Se test-status/arena-050.json och test-status/arena-050-results.json.
 - 🟡 Arena 0.50: användaren uttryckt stor nöjdhet med utvecklingen, men separat uttryckligt visuellt slutbesked för 0.50 saknas i loggen. Kontrollera endast kvarvarande meny, T-animation och brädsvikt vid behov. Ingen anledning att återtesta redan godkänd motorik från början.
@@ -23,7 +23,7 @@ Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte his
 - Reserv: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/shibuya-001.html
 - Launcher: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/
 
-- Castaway Island 0.02: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/island-002.html (🟡 CI klar, användartest kvar)
+- Castaway Island 0.02: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/island-002.html (🟢 CI och användartest godkända)
 - Island 0.01 reserv: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/island-001.html
 
 ## Testlänkar (Safari)
@@ -67,3 +67,8 @@ Användaren vill behålla nuvarande stabila spelkamera med små rörelser som st
 
 ## ⚪ Global Camera Modes – medellång sikt (beslut 2026-11-30)
 Kameraval är en global spelarinställning, oberoende av miljö: Arena, Shibuya och Castaway Island ska alla erbjuda Classic (stabil vy med små följerörelser, standard) samt Cinematic Orbit (långsam 360°-rotation snett ovanifrån med filmisk vidvinkel). Användaren har provat rotationen i Island 0.01 och uppskattar spelkänslan; den är en prototyp, inte exklusiv för ön. Eventuell tredje Dynamic-kamera återstår att besluta. Live Camera och Replay Camera är separata funktioner med gemensamma kamerabanor där lämpligt; replay ska även erbjuda fri styrning. Skydda spelmekanik och touchstyrning vid visuell sidväxling. Ingen ny implementation godkänd nu.
+
+
+## Checkpoint – Island 0.02 godkänd / individuell artistmotorik (2026-11-30)
+- Användaren godkänner Castaway Island 0.02 visuellt: mycket snyggt, annars väldigt bra. Önskar framtida variation i djurens rörelsemönster: krabbor och papegoja ska inte alltid gå/flyga åt samma håll. Förslag: varierande banor, riktning, tempo och pauser. Ingen ny kod godkänd i detta steg. Exakta mobil-FPS ej uppgivna. 🔒 Island 0.02 (blob 923ada94e537c890baef7bc162eeb8924e7fe177), 0.01 och övriga miljöer bevaras. CI 46322936881 success.
+- ⚪ Nästa möjliga Master Lab-test (föreslaget versionsnummer 0.14, ej bygggodkänt): individuell artistmotorik. Kvinnlig artist ska aktivt samla/spänna benen under flykt så att mellanrum mellan fötter, knän och lår försvinner eller minimeras; elegantare kroppslinje. Manlig artist behåller nuvarande benposition i luften, men gör ibland ett diskret lyft av vänster knä för balans på brädan, cirka vart femte hopp. Balansgest, inte trick; återställ fotkontakt före belastning. Testa utan att ändra hoppfysik, befintliga godkända trick, kroppspositioner eller landningar. Skydda Master Lab 0.13 som referens. Exakt timing, rörelseamplitud och säkert övergångsfönster utreds vid bygge. Användarens godkännande behövs före implementation.
