@@ -50,3 +50,10 @@ Användarens visuella feedback på 0.02: rörelserna är betydligt mer följsamm
 - Repositories: [Teeter](https://github.com/andreasfalkswe-hue/Teeter), [teeter-dev](https://github.com/andreasfalkswe-hue/teeter-dev), [teeter-graphics-lab](https://github.com/andreasfalkswe-hue/teeter-graphics-lab), [teeter-visual-reports](https://github.com/andreasfalkswe-hue/teeter-visual-reports).
 - Falkfire Agent Lab och virtuell AI-studio är framtida utvecklingsspår; inga självständiga agenter påstås vara etablerade.
 - GitHub-repot är publikt. Arkivera endast projektinformation avsedd för publicering; inga nycklar eller privata data.
+
+## Senaste checkpoint – Master Lab 0.04
+- Användaren bad före visuellt test om större text och större tryckytor, eftersom små knappar är svåra att läsa och trycka på. Infällbar panel kvar.
+- Ny separat fil master-lab-004.html, commit 2bbcd2b099f8d32baea1e9300aa7dbabfe16133c. 0.03 bevarad. Paneltext 16 px, rubrik 19 px, knappar/select minst 44 px höga, större kryssrutor och reglage, responsiv panelbredd. Endast CSS och versionsetikett ändrade; modulens text jämförd oförändrad bortsett från versionen. Ingen visuell iPhone-verifiering eller full regression ännu.
+- Aktuell testlänk: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-004.html. Ersätter 0.03 som nästa visuella test, inte som godkänd version.
+- Nästa steg: användarens visuella test av läsbarhet, tryckytor, kameran och panelen; därefter hästsvans och övrig Character Dynamics enligt tidigare plan.
+- Återkommande dokumentationsrutin: efter varje bygge, visuell feedback och större beslut; sammanfattning efter cirka 5–10 utvecklingsmoment, vid sessionsslut och inför chattbyte. Vid ny chatt läs loggen och kontrollera GitHub. Ingen exakt mätare för chattgräns eller automatisk uppdatering vid stängning.
