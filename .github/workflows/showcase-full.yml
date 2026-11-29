@@ -1,0 +1,111 @@
+name: Full rendered Showcase 0.08
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths:
+      - showcase-008.html
+      - .github/workflows/showcase-full.yml
+permissions:
+  contents: read
+jobs:
+  full-showcase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Render entire routine at controlled 60 Hz simulation
+        run: |
+          python3 -m http.server 8765 >/tmp/showcase-server.log 2>&1 &
+          mkdir -p full-showcase-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:932,height:430}});
+          const errors=[],samples=[],captures=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          const hook=`
+          window.fullReady=()=>ready&&bodies.length===2&&bodies.every(b=>b.valid);
+          window.fullStart=()=>{
+            playButton.click();
+            introStart=-1;
+            clearHands();
+            game.startPress=false;
+            game.pressAt=game.launchAt=0;
+            window.fullTime=performance.now()+1000;
+            previous=window.fullTime;
+            Object.defineProperty(performance,'now',{configurable:true,value:()=>window.fullTime});
+          };
+          window.fullCapture=()=>{r.render(scene,camera);return r.domElement.toDataURL('image/png').split(',')[1];};
+          window.fullAdvance=(n)=>{
+            const out=[];
+            for(let i=0;i<n&&autoShow;i++){
+              window.fullTime+=1000/60;
+              frame(window.fullTime);
+              if(game.phase==='air'){
+                const j=game.j,body=bodies[j];
+                body.model.updateWorldMatrix(true,true);
+                const local=b=>body.pivot.worldToLocal(b.getWorldPosition(new T.Vector3()));
+                const wrists=body.limbs.map(l=>({knee:local(l.hand).distanceTo(local(l.shin)),axis:Math.abs(local(l.hand).x)}));
+                out.push({jump:game.count+1,u:game.t/game.duration,tuck:game.tuck,twistSpeed:game.twVel,wrists});
+              }
+            }
+            return {active:autoShow,count:game.count,phase:game.phase,rows:window.showcaseResults,samples:out};
+          };
+          `;
+          let report={};
+          try{
+            await page.route('**/showcase-008.html',route=>{
+              let html=fs.readFileSync('showcase-008.html','utf8');
+              // Disable automatic RAF recursion during the controlled render loop only.
+              html=html.replace('function frame(now){requestAnimationFrame(frame);','function frame(now){if(!window.fullManual)requestAnimationFrame(frame);');
+              return route.fulfill({contentType:'text/html',body:html.replace('</script></html>',hook+'</script></html>')});
+            });
+            await page.goto('http://127.0.0.1:8765/showcase-008.html');
+            await page.waitForFunction(()=>window.fullReady?.(),{},{timeout:90000});
+            await page.evaluate(()=>{window.fullManual=true;});
+            await page.waitForTimeout(100);
+            await page.evaluate(()=>window.fullStart());
+            let state;
+            const captured=new Set();
+            for(let batch=0;batch<1000;batch++){
+              state=await page.evaluate(()=>window.fullAdvance(6));
+              samples.push(...state.samples);
+              const last=state.samples.at(-1);
+              if(last&&[6,7,8,9,12,15,19].includes(last.jump)&&last.u>.32&&last.u<.62&&!captured.has(last.jump)){
+                captured.add(last.jump);
+                const file='jump-'+last.jump+'.png';
+                const png=await page.evaluate(()=>window.fullCapture());
+                fs.writeFileSync('full-showcase-results/'+file,Buffer.from(png,'base64'));
+                captures.push({file,...last});
+              }
+              if(batch%20===0)console.log('PROGRESS '+JSON.stringify({batch,count:state.count,phase:state.phase}));
+              report={rows:state.rows,samples,captures,errors,phase:state.phase};
+              fs.writeFileSync('full-showcase-results/report.json',JSON.stringify(report));
+              if(!state.active)break;
+            }
+            report={rows:state?.rows,samples,captures,errors,phase:state?.phase};
+            console.log('FULL_SHOWCASE '+JSON.stringify({rows:report.rows,captures,errors,sampleCount:samples.length,phase:report.phase}));
+            assert.equal(report.rows?.length,19);
+            assert.ok(report.rows.every(x=>x.landed&&Math.abs(x.flips-x.target[0])<=.125&&Math.abs(x.twists-x.target[1])<=.125&&x.transfer===!!x.target[2]));
+            assert.ok(samples.every(x=>x.wrists.every(w=>Number.isFinite(w.knee)&&Number.isFinite(w.axis))));
+            assert.ok(captures.length>=5);
+            assert.equal(errors.length,0);
+          }finally{
+            fs.writeFileSync('full-showcase-results/report.json',JSON.stringify(report,null,2));
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-showcase-008
+          path: full-showcase-results/
+          retention-days: 7
