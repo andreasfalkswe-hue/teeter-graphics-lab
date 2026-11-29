@@ -259,7 +259,7 @@ jobs:
               }
               console.log('LANDING_RESULT '+JSON.stringify(report.landings.map(t=>({artist:t.artist,height:t.height,hz:t.hz,frames:t.trials.natural.length,maxReferenceError:Math.max(...t.trials.natural.filter(m=>m.q<.84).map(m=>Math.abs(Math.min(...m.footGaps))))}))));
               await lab.evaluate(()=>{landingLab.setProfile('natural');landingLab.start(1,'high');});
-              await lab.evaluate(()=>{paused=true;elapsed=total-settle+settle*.45;});
+              await lab.locator('#labTime').evaluate(e=>{e.value=String((.48+.92+.21+2.24+.55*.45)/(.48+.92+.21+2.24+.55));e.dispatchEvent(new Event('input',{bubbles:true}));});
               await lab.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
               await lab.screenshot({path:'landing-dynamics-001-results/landing-natural.png'});
               console.log('CHARACTER_RESULT '+JSON.stringify({profiles:report.characters,poses:report.characterPoses,hair:report.hair}));
