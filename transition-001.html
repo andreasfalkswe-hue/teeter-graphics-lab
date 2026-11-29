@@ -199,7 +199,7 @@ $lab('labRun').onclick=()=>{pick.value=$lab('labTrick').value;speed.value=$lab('
 $lab('labPause').onclick=()=>{paused=!paused;$lab('labPause').textContent=paused?'Fortsätt':'Paus';};
 $lab('labRepeat').onclick=()=>{repeat=!repeat;$lab('labRepeat').textContent='Repetera: '+(repeat?'på':'av');};
 $lab('labSpeed').onchange=e=>speed.value=e.target.value;
-$lab('labTime').oninput=e=>{if(!ready)return;if(start<0){pick.value=$lab('labTrick').value;begin();}paused=true;elapsed=Number(e.target.value)*Math.max(0,total-.001);$lab('labPause').textContent='Fortsätt';};
+$lab('labTime').oninput=e=>{if(!ready)return;if(start<0){pick.value=$lab('labTrick').value;begin();}paused=true;elapsed=Number(e.target.value)*Math.max(0,total-.001);resetTransitions();$lab('labPause').textContent='Fortsätt';};
 $lab('labFront').onclick=()=>labCamera(false);$lab('labSide').onclick=()=>labCamera(true);
 $lab('labExport').onclick=()=>{const blob=new Blob([JSON.stringify({schema:1,source:'Arena 0.48',artist:labArtist,preset:$lab('labPreset').value,pose:labPose,head:labHead},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='teeter-pose.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
 function labMeasure(body,angle,applyBoard){body.model.updateWorldMatrix(true,true);const local=b=>body.pivot.worldToLocal(b.getWorldPosition(new T.Vector3()));return body.limbs.map(l=>{const W=local(l.hand),K=local(l.shin),F=l.foot.getWorldPosition(new T.Vector3());return {wristToKnee:W.distanceTo(K),wristToTorsoAxis:Math.abs(W.x),footY:F.y,footReferenceGap:applyBoard?F.y-(H+F.x*Math.tan(angle)+(.042+deflect(F.x/Math.cos(angle)))/Math.cos(angle)+.065):null};});}
