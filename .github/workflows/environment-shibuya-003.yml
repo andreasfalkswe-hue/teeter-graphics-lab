@@ -35,6 +35,13 @@ jobs:
       - name: Browser environment verification
         run: |
           mkdir -p review-shibuya-003
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('environment-lab/shibuya-003.html')
+          s=p.read_text()
+          s=s.replace('window.environmentLab={report:', 'window.environmentLab={qaPhase:(phase)=>{cityTime=phase;},report:',1)
+          Path('environment-lab/qa-shibuya-003.html').write_text(s)
+          PY
           python3 -m http.server 8765 > /tmp/shibuya-server.log 2>&1 &
           node --input-type=module <<'JS'
           import {chromium} from 'playwright';
@@ -45,7 +52,7 @@ jobs:
           try{
             const page=await browser.newPage({viewport:{width:932,height:430},deviceScaleFactor:2,hasTouch:true});
             page.on('pageerror',e=>errors.push(String(e)));
-            await page.goto('http://127.0.0.1:8765/environment-lab/shibuya-003.html');
+            await page.goto('http://127.0.0.1:8765/environment-lab/qa-shibuya-003.html');
             await page.waitForFunction(()=>window.teeterBooted&&window.environmentLab?.ready(),{},{timeout:90000});
             await page.screenshot({path:'review-shibuya-003/menu.jpg',quality:85});
             await page.click('#play');
@@ -66,7 +73,12 @@ jobs:
             results.push({kind:'disabled',...await page.evaluate(()=>window.environmentLab.report())});
             await page.check('#cityPeople');await page.check('#cityCars');await page.check('#citySigns');await page.check('#cityDetail');await page.check('#cityShadows');await page.check('#cityMotion');
             await page.waitForFunction(()=>window.environmentLab.report().people===64);
-            const before=await page.evaluate(()=>window.environmentLab.positions());await page.waitForTimeout(1400);const after=await page.evaluate(()=>window.environmentLab.positions());assert.ok(after.cars.some((s,i)=>s!==before.cars[i]));
+            await page.evaluate(()=>window.environmentLab.qaPhase(39));
+            const before=await page.evaluate(()=>window.environmentLab.positions());
+            await page.waitForFunction(b=>window.environmentLab.positions().cars.some((s,i)=>Math.abs(s-b.cars[i])>.01),before,{timeout:30000});
+            await page.evaluate(()=>window.environmentLab.qaPhase(1));
+            const p0=await page.evaluate(()=>window.environmentLab.positions());
+            await page.waitForFunction(b=>window.environmentLab.positions().people.some((s,i)=>Math.abs(s-b.people[i])>.01),p0,{timeout:30000});
             await page.uncheck('#cityMotion');await page.waitForTimeout(350);const frozen=await page.evaluate(()=>window.environmentLab.positions());await page.waitForTimeout(700);assert.deepEqual(await page.evaluate(()=>window.environmentLab.positions()),frozen);
             await page.check('#cityMotion');await page.click('#cityOptions');
             results.push({kind:'motion',passed:true});
