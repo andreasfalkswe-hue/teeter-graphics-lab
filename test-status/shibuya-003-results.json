@@ -1,0 +1,64 @@
+{
+  "results": [
+    {
+      "kind": "preset",
+      "fps": 1.983635011157947,
+      "p95": 1149.9000000000015,
+      "drawCalls": 149,
+      "triangles": 88730,
+      "people": 20,
+      "cars": 8,
+      "objects": 962,
+      "samples": 4,
+      "level": "lite",
+      "phase": 2.378484000000001,
+      "pixelRatio": 0.85
+    },
+    {
+      "kind": "preset",
+      "fps": 2.752394583287451,
+      "p95": 850,
+      "drawCalls": 198,
+      "triangles": 152760,
+      "people": 64,
+      "cars": 16,
+      "objects": 1690,
+      "samples": 5,
+      "level": "medium",
+      "phase": 4.778484000000007,
+      "pixelRatio": 1.15
+    },
+    {
+      "kind": "preset",
+      "fps": 1.5465033559122832,
+      "p95": 1566.5,
+      "drawCalls": 198,
+      "triangles": 315160,
+      "people": 180,
+      "cars": 32,
+      "objects": 3286,
+      "samples": 5,
+      "level": "heavy",
+      "phase": 6.745083999999999,
+      "pixelRatio": 1.7
+    },
+    {
+      "kind": "disabled",
+      "fps": 0.6122573930080195,
+      "p95": 1633.300000000003,
+      "drawCalls": 133,
+      "triangles": 55726,
+      "people": 0,
+      "cars": 0,
+      "objects": 518,
+      "samples": 1,
+      "level": "medium",
+      "phase": 9.811683999999989,
+      "pixelRatio": 1.15
+    },
+    {
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(after.cars.some((s,i)=>s!==before.cars[i]))\n"
+    }
+  ],
+  "errors": []
+}
