@@ -2,7 +2,7 @@ name: Character Lab 0.01 model and dynamics checks
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: [main]
+    branches: [main, master-lab-001]
     paths:
       - character-lab-001.html
       - characters/**
@@ -169,7 +169,7 @@ jobs:
                 for(const name of Object.keys(await lab.evaluate(()=>window.masterLab.presets()))){
                   await lab.evaluate(name=>window.masterLab.setPreset(name),name);
                   await lab.waitForFunction(()=>window.masterLab.measure()?.length===2);
-                  const m=await lab.evaluate(()=>window.masterLab.measure());
+                  const m=await lab.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return window.masterLab.measure();});
                   assert.ok(m.every(v=>Object.values(v).every(x=>x===null||Number.isFinite(x))));
                   report.characterPoses.push({i,name,metrics:m});
                 }
