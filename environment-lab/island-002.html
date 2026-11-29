@@ -29,7 +29,7 @@ function animalOval(p,m,x,y,z,sx,sy,sz){const o=new T.Mesh(wildlifeSphere,m);o.p
 function animalRod(p,m,a,b,rad){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A);const o=new T.Mesh(wildlifeLimb,m);o.position.copy(A).add(B).multiplyScalar(.5);o.scale.set(rad,d.length(),rad);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());p.add(o);return o;}
 const crabs=[];
 for(let i=0;i<2;i++){
- const root=new T.Group();wildlifeRoot.add(root);root.scale.setScalar(i?0.83:1);
+ const root=new T.Group();wildlifeRoot.add(root);root.scale.setScalar(i?.56:.69);
  animalOval(root,crabRed,0,.15,0,.21,.115,.145);animalOval(root,crabOrange,0,.194,.035,.16,.065,.11);
  const legs=[],claws=[];
  for(const q of [-1,1]){
@@ -40,7 +40,7 @@ for(let i=0;i<2;i++){
   const pinc=new T.Group();pinc.position.set(q*.12,.028,.208);arm.add(pinc);
   const jaws=[];for(const sign of [-1,1]){const jaw=new T.Group();jaw.position.x=sign*.025;pinc.add(jaw);animalOval(jaw,crabRed,sign*.015,0,.037,.03,.032,.069);jaws.push({jaw,sign});}claws.push({arm,q,jaws});
  }
- const shadow=new T.Mesh(new T.CircleGeometry(.33,18),new T.MeshBasicMaterial({color:0x5d3925,transparent:true,opacity:.18,depthWrite:false}));shadow.rotation.x=-Math.PI/2;wildlifeRoot.add(shadow);crabs.push({root,legs,claws,shadow});
+ const shadow=new T.Mesh(new T.CircleGeometry(.24,18),new T.MeshBasicMaterial({color:0x5d3925,transparent:true,opacity:.18,depthWrite:false}));shadow.rotation.x=-Math.PI/2;wildlifeRoot.add(shadow);crabs.push({root,legs,claws,shadow});
 }
 const macaw=new T.Group();wildlifeRoot.add(macaw);const scarlet=mat(0xe83e27),goldWing=mat(0xffcb35),blueWing=mat(0x175cbd),beak=mat(0xe8c799),birdDark=mat(0x292831);
 animalOval(macaw,scarlet,0,0,0,.115,.17,.15);
@@ -52,10 +52,10 @@ const macawWings=[];for(const q of [-1,1]){const wing=new T.Group();wing.positio
 const birdFeet=[];for(const q of [-1,1]){const foot=new T.Group();foot.position.set(q*.045,-.15,.025);macaw.add(foot);animalRod(foot,birdDark,[0,0,0],[0,-.05,0],.014);for(let j=-1;j<=1;j++)animalRod(foot,birdDark,[0,-.05,0],[j*.017,-.052,.048],.009);birdFeet.push(foot);}
 const perchA=new T.Vector3(),perchB=new T.Vector3(),birdPrev=new T.Vector3(),birdNext=new T.Vector3();let birdState='perched',wildlifeT=0;
 function sandHeight(x,z){const a=Math.atan2(z/.84,x),f=Math.hypot(x,z/.84)/shoreRadius(a);return -.67*T.MathUtils.smoothstep(f,.57,1);}
-function crabPath(t){const a=t*.59+.65;return new T.Vector3(3.75*Math.cos(a),0,3.05*Math.sin(a));}
+function crabPath(t){const a=t*.44+.65;return new T.Vector3(3.75*Math.cos(a),0,3.05*Math.sin(a));}
 function updateWildlife(t){
  wildlifeT=t;
- for(let i=0;i<crabs.length;i++){const c=crabs[i],ct=t-(i?0.58:0),p=crabPath(ct),n=crabPath(ct+.025),gait=ct*17;
+ for(let i=0;i<crabs.length;i++){const c=crabs[i],ct=t-(i?.83:0),p=crabPath(ct),n=crabPath(ct+.025),gait=ct*17;
  c.root.position.set(p.x,sandHeight(p.x,p.z)+.018,p.z);c.root.rotation.y=Math.atan2(n.x-p.x,n.z-p.z)-Math.PI/2;c.root.rotation.z=.025*Math.sin(gait);
  c.shadow.position.set(p.x,sandHeight(p.x,p.z)+.014,p.z);
  for(const l of c.legs){const ph=gait+l.j*1.35+(l.q>0?Math.PI:0);l.h.rotation.y=.23*Math.sin(ph)*l.q;l.h.rotation.z=l.q*.20*Math.max(0,Math.cos(ph));}
@@ -88,7 +88,7 @@ function islandUpdate(now,dt){
  sunLight.visible=islandFill.visible=true;sunLight.intensity=2.2;islandFill.intensity=2.0;sunLight.color.set(0xffc28c);islandFill.color.set(0xb9dbff);wood.color.copy(preludeWood);
  scene.background.set(0xd79c7c);scene.fog.density=0;r.toneMappingExposure=1.05;
  for(const e of islandLabels)e.style.display=playing&&islandMode()==='orbit'?'block':'none';if(playing&&introStart<0){const orbit=islandMode()==='orbit';islandBlend=T.MathUtils.lerp(islandBlend,orbit?1:0,1-Math.exp(-dt*3));if(orbit)islandAngle=(islandAngle+dt*.105)%(Math.PI*2);const land=innerWidth>innerHeight,fov=land?65:55;camera.fov=T.MathUtils.lerp(land?48:42,fov,islandBlend);camera.updateProjectionMatrix();const target=controls.target.y,dist=Math.max(land?10.3:12.5,camDistance*.91),lift=4.8;const dest=new T.Vector3(Math.sin(islandAngle)*dist,target+lift,Math.cos(islandAngle)*dist);camera.position.lerp(dest,islandBlend);camera.lookAt(camSlide*.38*(1-islandBlend),target,0);}
- else {islandBlend=0;islandAngle=.16;if(!playing){camera.fov=52;camera.updateProjectionMatrix();const land=innerWidth>innerHeight;camera.position.set(land?14:10,land?9.0:10.4,land?17:18);camera.lookAt(land?-4.1:-1.6,land?4.7:5.0,land?2.3:1.0);}}
+ else {islandBlend=0;islandAngle=.16;if(!playing){camera.fov=52;camera.updateProjectionMatrix();const land=innerWidth>innerHeight;camera.position.set(land?14:12,land?14.0:16.0,land?17:22);camera.lookAt(land?-3.3:-1.4,land?4.2:4.7,land?2.0:1.0);}}
  if(!document.hidden){if(islandLast)islandFrames.push(now-islandLast);islandLast=now;if(islandFrames.length>180)islandFrames.shift();}else islandLast=0;
 }
 function islandAfter(now){if(now-islandReportAt<700)return;islandReportAt=now;const n=islandFrames.length,avg=n?islandFrames.reduce((a,b)=>a+b,0)/n:0,sorted=islandFrames.slice().sort((a,b)=>a-b);islandMetrics={fps:avg?1000/avg:0,p95:n?sorted[Math.ceil(n*.95)-1]:0,triangles:r.info.render.triangles,drawCalls:r.info.render.calls,camera:islandMode(),angle:islandAngle,waterTime:islandClock.value,frameSamples:n};document.getElementById('islandStats').textContent=(avg?islandMetrics.fps.toFixed(1):'–')+' FPS · '+islandMetrics.p95.toFixed(1)+' ms · '+Math.round(islandMetrics.triangles/1000)+'k tris';}
