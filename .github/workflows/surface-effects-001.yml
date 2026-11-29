@@ -1,0 +1,91 @@
+name: Surface Effects 0.01 pool and contact checks
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, motorics-001]
+    paths:
+      - surface-effects-001.html
+      - .github/workflows/surface-effects-001.yml
+permissions:
+  contents: read
+jobs:
+  traces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Controlled contact trace checks
+        run: |
+          python3 -m http.server 8765 >/tmp/surface-server.log 2>&1 &
+          mkdir -p surface-effects-001-results
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:932,height:430}});
+          const errors=[];const report={};
+          page.on('pageerror',e=>errors.push(String(e)));
+          const hook=`
+          window.testSurfacePool=()=>{
+            labSetMode('sequence');surfaceMode=labMode+'|'+playing;surfaceAge=0;clearSurfaces();
+            const oldBend=[...bend],oldAngle=board.rotation.z;
+            for(let i=0;i<60;i++){surfaceAge+=.01;stampPad(i%2,-.20+(i%6)*.07,0,.18,'test');}
+            surfaceFrame(0,-1);const initial=surfaceLab.report();
+            updateBoard(.16);surfaceFrame(0,-1);
+            const attached=surfacePool.filter(r=>r.mesh.visible).every(r=>{const p=r.mesh.getWorldPosition(new T.Vector3());r.mesh.parent.worldToLocal(p);return p.distanceTo(r.mesh.position)<1e-8;});
+            updateBoard(oldAngle);surfaceFrame(1,-1);const faded=surfaceLab.report();
+            paused=true;surfaceFrame(1,-1);const frozen=surfaceLab.report();paused=false;
+            surfaceFrame(6,-1);const expired=surfaceLab.report();
+            return {initial,faded,frozen,expired,attached,physicsUnchanged:bend.every((x,i)=>x===oldBend[i]),capacity:surfaceLab.capacity()};
+          };
+          window.testSurfaceLanding=(artist,hz)=>{
+            const oldRAF=window.requestAnimationFrame,oldRender=r.render,oldTricks=tricks,oldElapsed=elapsed,oldStart=start,oldPrevious=previous,oldPaused=paused,oldRepeat=repeat,oldTotal=total,oldAngle=restAngle,oldSpeed=speed.value;
+            let now=performance.now(),dt=1/hz;const rows=[];
+            try{
+              window.requestAnimationFrame=()=>0;r.render=()=>{};
+              landingLab.setProfile('natural');surfaceLab.setEnabled(true);
+              if(!landingLab.start(artist,'medium'))throw Error('Trial start failed');
+              speed.value='1';start=now;previous=now;surfaceMode=labMode+'|'+playing;
+              for(let i=0;i<Math.ceil((total+.025)*hz);i++){now+=dt*1000;frame(now);const m=surfaceLab.report();if(m.length)rows.push({elapsed,marks:m,angle:board.rotation.z});}
+              return rows;
+            }finally{window.requestAnimationFrame=oldRAF;r.render=oldRender;tricks=oldTricks;elapsed=oldElapsed;start=oldStart;previous=oldPrevious;paused=oldPaused;repeat=oldRepeat;total=oldTotal;restAngle=oldAngle;speed.value=oldSpeed;clearSurfaces();}
+          };
+          `;
+          await page.route('**/surface-effects-001.html',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('surface-effects-001.html','utf8').replace('</script></html>',hook+'</script></html>')}));
+          try{
+            await page.goto('http://127.0.0.1:8765/surface-effects-001.html');
+            await page.waitForFunction(()=>window.masterLab?.ready(),{},{timeout:90000});
+            report.pool=await page.evaluate(()=>window.testSurfacePool());
+            const p=report.pool;
+            assert.equal(p.initial.length,24);assert.equal(p.capacity,24);
+            assert.ok(p.attached&&p.physicsUnchanged&&p.initial.every(m=>m.attached&&m.opacity<=.24&&m.age>=0));
+            assert.ok(p.faded.every((m,i)=>m.opacity<p.initial[i].opacity));
+            assert.deepEqual(p.faded,p.frozen);
+            assert.equal(p.expired.length,0);
+            report.contacts=[];
+            for(const artist of [0,1])for(const hz of [30,60,120]){
+              const rows=await page.evaluate(c=>window.testSurfaceLanding(c.artist,c.hz),{artist,hz});
+              assert.ok(rows.some(r=>r.marks.some(m=>m.source==='actual-sole')),'no measured sole traces');
+              assert.ok(rows.every(r=>r.marks.length<=24&&r.marks.every(m=>m.attached&&Math.abs(m.x)<=.30&&Math.abs(m.z)<=.17&&m.opacity<=.24)));
+              report.contacts.push({artist,hz,frames:rows.length,maxMarks:Math.max(...rows.map(r=>r.marks.length))});
+            }
+            await page.click('#surfaceDemo');await page.waitForTimeout(100);
+            await page.screenshot({path:'surface-effects-001-results/preview.png'});
+            await page.evaluate(()=>surfaceLab.setEnabled(false));
+            assert.equal(await page.evaluate(()=>surfaceLab.report().length),0);
+            assert.equal(errors.length,0);
+            console.log('SURFACE_RESULT '+JSON.stringify(report.contacts));
+          }finally{fs.writeFileSync('surface-effects-001-results/report.json',JSON.stringify({report,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surface-effects-001-results
+          path: surface-effects-001-results/
+          retention-days: 7
