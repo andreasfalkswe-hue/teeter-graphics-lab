@@ -1,0 +1,63 @@
+{
+  "results": [
+    {
+      "kind": "orbit",
+      "first": {
+        "fps": 7.118966834513261,
+        "p95": 416.6999999999998,
+        "triangles": 79786,
+        "drawCalls": 120,
+        "camera": "orbit",
+        "angle": 0.16,
+        "waterTime": 3.1186900000000057,
+        "frameSamples": 56
+      },
+      "orbit": {
+        "fps": 6.794956990225628,
+        "p95": 416.6999999999998,
+        "triangles": 79794,
+        "drawCalls": 124,
+        "camera": "orbit",
+        "angle": 0.19150000000000003,
+        "waterTime": 3.418690000000006,
+        "frameSamples": 59
+      }
+    },
+    {
+      "kind": "pointer",
+      "state": {
+        "playing": true,
+        "intro": false,
+        "phase": "air",
+        "t": 0.1,
+        "j": 0,
+        "energy": 0.3,
+        "count": 0,
+        "rot": 0,
+        "tw": 0,
+        "forward": false,
+        "transfer": false,
+        "queued": null,
+        "artists": [
+          "male-middle",
+          "female-middle"
+        ],
+        "bend": [
+          0,
+          0
+        ],
+        "angle": -0.2535576042669514,
+        "camera": [
+          1.3608235161283284,
+          5.038580991039295,
+          9.082491091622039
+        ]
+      }
+    },
+    {
+      "kind": "portrait",
+      "passed": true
+    }
+  ],
+  "errors": []
+}
