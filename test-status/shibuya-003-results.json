@@ -2,36 +2,36 @@
   "results": [
     {
       "kind": "preset",
-      "fps": 1.983635011157947,
-      "p95": 1149.9000000000015,
+      "fps": 2.6089225150013053,
+      "p95": 849.9000000000015,
       "drawCalls": 149,
       "triangles": 88730,
       "people": 20,
       "cars": 8,
       "objects": 962,
-      "samples": 4,
+      "samples": 6,
       "level": "lite",
-      "phase": 2.378484000000001,
+      "phase": 2.9241559999999933,
       "pixelRatio": 0.85
     },
     {
       "kind": "preset",
-      "fps": 2.752394583287451,
-      "p95": 850,
+      "fps": 4.235194466012563,
+      "p95": 566.7000000000007,
       "drawCalls": 198,
       "triangles": 152760,
       "people": 64,
       "cars": 16,
       "objects": 1690,
-      "samples": 5,
+      "samples": 6,
       "level": "medium",
-      "phase": 4.778484000000007,
+      "phase": 5.257455999999983,
       "pixelRatio": 1.15
     },
     {
       "kind": "preset",
-      "fps": 1.5465033559122832,
-      "p95": 1566.5,
+      "fps": 2.238839385662477,
+      "p95": 966.5999999999985,
       "drawCalls": 198,
       "triangles": 315160,
       "people": 180,
@@ -39,13 +39,13 @@
       "objects": 3286,
       "samples": 5,
       "level": "heavy",
-      "phase": 6.745083999999999,
+      "phase": 7.590855999999971,
       "pixelRatio": 1.7
     },
     {
       "kind": "disabled",
-      "fps": 0.6122573930080195,
-      "p95": 1633.300000000003,
+      "fps": 0.2575262032911845,
+      "p95": 3883.100000000006,
       "drawCalls": 133,
       "triangles": 55726,
       "people": 0,
@@ -53,11 +53,47 @@
       "objects": 518,
       "samples": 1,
       "level": "medium",
-      "phase": 9.811683999999989,
+      "phase": 10.774355999999969,
       "pixelRatio": 1.15
     },
     {
-      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(after.cars.some((s,i)=>s!==before.cars[i]))\n"
+      "kind": "motion",
+      "passed": true
+    },
+    {
+      "kind": "pointer",
+      "state": {
+        "playing": true,
+        "intro": false,
+        "phase": "air",
+        "t": 0.1166999999999971,
+        "j": 0,
+        "energy": 0.3,
+        "count": 0,
+        "rot": 0,
+        "tw": 0,
+        "forward": false,
+        "transfer": false,
+        "queued": null,
+        "artists": [
+          "male-middle",
+          "female-middle"
+        ],
+        "bend": [
+          0,
+          0
+        ],
+        "angle": -0.25355682242505867,
+        "camera": [
+          1.341409456225175,
+          5.034524941037658,
+          9.082491007055767
+        ]
+      }
+    },
+    {
+      "kind": "portrait",
+      "passed": true
     }
   ],
   "errors": []

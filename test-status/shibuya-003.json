@@ -1,7 +1,7 @@
 {
-  "run_id": "46320029623",
+  "run_id": "46320136234",
   "run_attempt": "1",
-  "head_sha": "5869701b93c6f6f19b1af7318fbe03a59cd9eb3a",
-  "status": "failure",
+  "head_sha": "ffdeaa34128a72330fc0cb18537234d283b095d6",
+  "status": "success",
   "workflow": "Environment Lab Shibuya 003"
 }
