@@ -1,0 +1,43 @@
+# TEETER – arbetsmanual / obligatorisk kom-ihåg-lista
+Uppdaterad 2026-11-29. Gäller TEETER:s samtliga delprojekt och nya chattar. Läs ihop med TEETER-PROJECT-STATE.md, senaste checkpoint och aktuell användarfeedback.
+
+## 1. Intelligensnivå och visuellt statussystem
+- ⚡ Direkt: status, länkar, enkel feedback, små textändringar.
+- ⚖️ Balanserad: normal kodning, menyer, grafik, ljud, avgränsad felsökning.
+- 🧠 Hög/Tung: komplex fysik, motorik, ragdoll, säkerhet, större integrationer och svåra regressioner. Rekommendera innan större bygguppdrag; användaren väljer tillgänglig nivå. För redan godkänt uppdrag, be inte om upprepad bekräftelse enbart pga nivå. Ändra inte modellinställning på egen hand.
+- ⚪ Planerat; 🔵 under utveckling; 🟣 teknisk verifiering/kodgranskning (ange väntar/passerat); 🟡 väntar på användarens visuella godkännande; 🟢 färdigverifierat och godkänt; 🟠 fungerar men behöver förbättras eller begränsad åtkomst (förklara); 🔴 fel/blockerare; 🔒 sparad skyddad referens. Grönt för en hel version först när både tekniskt och visuellt godkännande finns. Enskilda tekniska testpunkter kan vara gröna med tydlig avgränsning.
+- Håll rapporterna visuellt överskådliga med symboler, versionsnummer och tydliga skillnader mellan status för bygg, tester, visuell bedömning och referenser.
+
+## 2. Verktyg: faktisk åtkomst och ordning
+1. GitHub först: hämta aktuell projektlogg, senaste fil och blob-SHA, bekräfta åtkomst genom faktiskt anrop. Bevisat stöd: läsa råfiler/träd, skapa nya versionsfiler, uppdatera befintliga dokument och workflows, hämta Actions-jobb och artifact-metadata. Använd dessa möjligheter proaktivt. GitHub Pages för kandidat- och reservlänkar. En nekad endpoint är inte bevis på att hela anslutningen saknas.
+2. Egen kodanalys: källkodsdiff, syntaxkontroll, beräkningar/simuleringar. Sök webbreferenser vid tekniskt behov, särskilt nya modeller, licenser, API:er eller ändrad funktionalitet. Skilj faktiska externa referenser från egen slutsats.
+3. Codex: användaren uppger att tidigare agentbehörigheter är godkända. Kontrollera faktiskt tillgänglig agentfunktion vid varje större koduppgift och inför påstående om saknad åtkomst. Föredra separat Codex-granskning av risker, patch/diff, regressioner och fysik före överlämning när verklig agentåtkomst finns. Överlämna logg, versionsfil, commit, skyddade funktioner, testkriterier. I aktuell chatt hittades ingen direkt delegeringsfunktion vid kontroll. Det är inte bevis för att auktorisering upphört. Om separat agent inte kan startas, redovisa det, fortsätt med egna analyser och automatiska tester; kalla inte dessa Codex-verifiering. Begär inte återanslutning i onödan; inga behörighetskoder eller tokens i repo.
+4. GitHub Actions + Playwright: verifierat genom lyckade körningar. Automatiska regressioner, riktig pointer/touch-input där möjligt, desktop/mobile viewport, JavaScript-/assetfel, numerisk fysik och inspelning. Ange exakta tester, status, run_id och begränsningar. Läs faktiskt resultat och matcha head_sha. Hämta bilder/inspelningar när stödda verktyg medger det. En producerad bild är inte en granskad bild.
+5. Firebase: tidigare konfigurerat av användaren; direktåtkomst och produktionsbehörighet inte verifierade i denna session. Påminn innan ändringar som påverkar highscore, chat, autentisering, säkerhetsregler och databas. Läs nuvarande regler först, gör avgränsat tillägg; ändra inte allt eller gör datamigrering utan överenskommelse. Kvarstående TEETER 5.19 Experience Stars-tillägg TEETER-5.19-firebase-tillagg.txt ska placeras exakt i befintliga regler, inte ersätta dem. Separat från Arena.
+6. Användaren: visuell kvalitetsansvarig, expertbedömning av akrobatik och spelkänsla på iPhone/Safari. Användaren ska inte behöva sköta tekniska mellanverifieringar som assistenten kan utföra. Begär endast nödvändig åtkomst, beslut om större risk/ändring eller slutlig visuell återkoppling.
+
+## 3. Arbetsordning från lätt till tung
+### ⚡ Direkt
+- Läs relevant senaste status om uppgiften rör tidigare arbete. Svara direkt. Ge rätt befintlig länk, version och tydlig faktisk status; ingen onödig byggprocess. Vid enkel godkänd ändring: spara föregående, skapa ny fil, grundkontroll och relevant test. Ingen kodändring när användaren endast diskuterar eller frågar.
+### ⚖️ Balanserad
+- Läs logg och källkod; definiera avgränsad ändring och skyddad baslinje. Säkerställ föregående versions SHA. Genomför godkänd ändring i separat kandidat. Syntax/diff + relevanta automatiska tester. Vid fel, felsök och kör om. Rapportera ny/reservlänk, teststatus, specifikt visuellt test och logga.
+### 🧠 Hög/Tung
+- Följ balanserad ordning plus tydlig integrations-/riskplan. Kontrollera Codex-agentåtkomst, använd oberoende granskning när möjligt. Använd tidigare godkända modeller/sekvenser som referens. Sök relevanta tekniska referenser vid behov. Dela upp större arbete i oberoende paket, kör teknisk verifiering parallellt där det går. Testa både nya funktioner och skyddad spelmekanik med jämförelse mot tidigare version, riktiga webbläsartester, numeriska tester, visuella inspelningar och granskning om möjligt. Gör korrigeringar och omtester inom godkänt uppdrag. Överlämna sammanhållet, inte varje teknisk mellanfas. Om blockerad, redovisa konkret vad som saknas, vad som faktiskt gjorts och varför användarens insats behövs. Ingen påstådd bakgrundsexekvering efter avslutat svar utan aktivt tillgänglig funktion.
+
+## 4. Påminnelser i varje byggpass
+- Före bygge: rekommenderad nivå med ⚡/⚖️/🧠, exakt vad som ska ändras, vad som bevaras, större risker och om Firebase/behörigheter behöver användarbeslut.
+- Under bygge: korta faktiska lägesrapporter med färgprick. Fortsätt med nästa oberoende godkända uppgift när CI väntar. Ett uttryckligt bygggodkännande räcker för hela avtalade fasen. Be inte om nytt "varsågod och bygg" för varje mellanpunkt. Inga extra funktioner utan stöd i godkänd plan.
+- Efter bygge: 🔒 tidigare godkänd version sparad (bekräfta SHA); kopierbara Safari-länkar till ny kandidat och reserv; 🟣/🟢 faktisk teknisk teststatus inklusive eventuell Codex-medverkan eller avsaknad; 🟡 en kort visuell checklista som fokuserar på de nya ändringarna, inte gamla regressionsuppgifter; öppna fel, begränsningar och självvalda beslut; uppdaterad projektlogg.
+- Efter användarens test: spara positiv och negativ feedback exakt, uppdatera färgstatus, frys godkända delar, åtgärda endast det som godkänts. Versionsgrönt först när båda grindar passerats.
+- Inför chattbyte eller avslut: skriv checkpoint med senaste versioner, commit/SHA, faktisk teststatus, kvarstående uppgifter, användarens beslut, nästa rekommenderade nivå. Läs alltid denna manual och loggen vid nästa arbetspass.
+- Kostnadsram 0 EUR. Säkerhetskritiska ändringar, större ändringar av godkänd design eller produktionsdata kräver tydlig förvarning och överenskommelse. Lägg inte känsliga uppgifter i publikt repo.
+
+## 5. Standard för kort byggrapport
+🧠/⚖️/⚡ Rekommenderad nivå: …
+🔒 Skyddad referens: version + reservlänk
+🔵 Bygg: version + avgränsade ändringar
+🟣 Teknisk verifiering: faktiskt utfall, CI-länk, Codex-status
+🟡 Ditt visuella test: endast förändrade delar
+🟢 Helt klar först efter teknisk verifiering och visuellt godkännande
+🟠/🔴 Kvarstående förbättringar eller hinder: konkret
+Kandidat- och reservlänkar ska vara direkt kopierbara till Safari.
