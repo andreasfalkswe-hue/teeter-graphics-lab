@@ -1,4 +1,6 @@
 # TEETER – projektstatus och överlämning
+
+**Obligatorisk ingång:** [TEETER-START-HERE.md](TEETER-START-HERE.md) läses först vid varje nytt arbetspass. Den pekar på senaste faktiska uppgift, senaste kodbygge, verifiering och nästa beslut; håll den uppdaterad ihop med manual och projektlogg.
 Uppdaterad 2026-11-29. Läs denna fil först när en ny TEETER-chatt startas. Kontrollera därefter senaste commits, tester och användarens senaste feedback. Denna logg är en levande källa, inte bevis på att senare arbete är slutfört.
 
 ## OBLIGATORISK STARTPROCEDUR – läs före varje nytt arbetspass eller chatt
@@ -250,3 +252,6 @@ Användaren vill få tidig varning inför kontextgräns och slippa återberätta
 - Ge användaren en kort kopierbar startfras: "Fortsätt TEETER-projektet. Läs TEETER-PROJECT-STATE.md och docs/TEETER-ARBETSMANUAL.md i andreasfalkswe-hue/teeter-graphics-lab, main. Läs senaste checkpoint och fortsätt enligt den." Användaren behöver själv öppna ny chatt; påstå inte att chatten automatiskt öppnats.
 - Så fort användaren anger TEETER som projekt i en ny chatt: identifiera projektet, kontrollera faktisk GitHub-åtkomst, läs den aktuella projektloggen, arbetsmanualen och senaste checkpoint före statusbesked eller bygge. Hämta relevanta aktuella versionsfiler/testresultat. Använd tidigare kontext vid behov. Verifiera tillgängliga verktyg (inklusive Codex vid tung kodning) på nytt; anta inte att de saknas och begär inte nya behörigheter utan konkret hinder. Ge en kort färgkodad status med skyddad referens, senaste kandidat, teknisk/visuell status, kvarvarande uppgifter och nästa rekommenderade steg. Fortsätt redan godkänt arbete inom dess omfattning. Be inte användaren återberätta sådant som går att hämta från loggen; om information saknas efter kontroll, fråga endast efter det specifika som saknas.
 - Prioritera en komplett, verifierad överlämning framför ett extra bygge när chattbyte verkar nära. Ingen garanti om att en ny chatt har samma verktyg eller läser hela den gamla konversationen automatiskt; projektloggen är därför den gemensamma beständiga källan. Inga känsliga uppgifter i repo.
+
+## Checkpoint – separat startfil
+TEETER-START-HERE.md skapad (commit bc6bbfb600fb57f56ee12c6cee22820391217775). Ny obligatorisk ingång för nya chattar. Senaste bygge Arena 0.50, CI success, visuellt slutbesked ej uttryckligt dokumenterat. Senaste uppgift dokumentation. Inget nytt bygge godkänt och ingen spelkod ändrad.
