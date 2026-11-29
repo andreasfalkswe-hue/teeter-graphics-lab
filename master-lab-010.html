@@ -558,7 +558,7 @@ function crashBoardHeight(x,z,angle,padCenters=null){
  return H+bx*s+(.042+deflect(bx))*c;
 }
 function crashMeshGaps(body,angle){
- body.model.updateWorldMatrix(true,true);board.updateWorldMatrix(true,true);
+ body.model.updateWorldMatrix(true,true);body.model.updateMatrixWorld(true);board.updateWorldMatrix(true,true);
  const padCenters=pads.map(p=>p.getWorldPosition(new T.Vector3()));let boardGap=Infinity,floorGap=Infinity,count=0;
  for(const {mesh,v} of crashMeshSamples.get(body)||[]){mesh.getVertexPosition(v,crashMeshPoint);mesh.localToWorld(crashMeshPoint);const p=crashMeshPoint;floorGap=Math.min(floorGap,p.y);const top=crashBoardHeight(p.x,p.z,angle,padCenters);if(top!==null){count++;boardGap=Math.min(boardGap,p.y-top);}}
  return {boardGap:Number.isFinite(boardGap)?boardGap:null,floorGap:Number.isFinite(floorGap)?floorGap:null,count,samples:(crashMeshSamples.get(body)||[]).length};
@@ -568,18 +568,20 @@ function crashHeadResponse(body,game,angle){
  if(!head)return {pitch:0,yaw:0,overhang:false};
  const t=game.t,front=game.fallDir>0,side=Math.abs(game.fallYaw||0)>.5,point=head.getWorldPosition(new T.Vector3()),overhang=crashBoardHeight(point.x,point.z,angle)===null;
  const hit=smooth(t/.075)*(1-smooth((t-.10)/.22)),rebound=t>.10?Math.sin((t-.10)*14)*Math.exp(-(t-.10)*5.5):0,tail=smooth((t-.12)/.18)*(1-smooth((t-.55)/.50));
- const pitch=(front?-.26:overhang?-.38:-.19)*hit+(front?.17:.21)*rebound+(overhang&&!front?-.15*tail:0);
+ const pitch=(front?.22:overhang?-.38:-.19)*hit+(front?-.19:.21)*rebound+(overhang&&!front?-.15*tail:0);
  const yaw=(side?Math.sign(game.fallYaw)*.22:game.fallDir*.04)*(hit+.42*rebound);
  for(const [bone,weight] of [[neck,.35],[head,.65]])if(bone){const parent=bone.parent.getWorldQuaternion(new T.Quaternion()),pivot=body.pivot.getWorldQuaternion(new T.Quaternion());for(const [axis,value] of [[new T.Vector3(1,0,0),pitch],[new T.Vector3(0,1,0),yaw]]){axis.applyQuaternion(pivot);bone.quaternion.premultiply(parent.clone().invert().multiply(new T.Quaternion().setFromAxisAngle(axis,value*weight)).multiply(parent));}}
  body.model.updateWorldMatrix(true,true);return {pitch,yaw,overhang};
 }
 function alignCrashContact(body,g,dt,angle,game){
  const t=game.t,head=crashHeadResponse(body,game,angle),before=crashMeshGaps(body,angle);
- let correction=0;const weight=smooth(t/.09)*(1-smooth((t-.52)/.42));
- if(t<.94&&before.boardGap!==null&&before.floorGap!==null){
-   correction=T.MathUtils.clamp(-before.boardGap/1,-.48,.48)*weight;
+ let correction=0;const weight=smooth(t/.09)*(1-smooth((t-.65)/.40));
+ if(t<1.05&&before.boardGap!==null&&before.floorGap!==null){
+   correction=T.MathUtils.clamp(-before.boardGap,-.75,.75)*weight;
    correction=Math.max(correction,-before.floorGap);
-   g.position.y+=correction;g.updateWorldMatrix(true,true);game.fallY=g.position.y;if(weight>.85)game.fallV=0;
+   g.position.y+=correction;g.updateWorldMatrix(true,true);
+   if(weight>.85){const check=crashMeshGaps(body,angle);if(check.boardGap!==null&&check.floorGap!==null){const refine=Math.max(T.MathUtils.clamp(-check.boardGap,-.22,.22),-check.floorGap);g.position.y+=refine;g.updateWorldMatrix(true,true);correction+=refine;}game.fallV=0;}
+   game.fallY=g.position.y;
  }
  const after=crashMeshGaps(body,angle);
  if(crashTelemetry){crashTelemetry.surface={before,after,correction,weight};crashTelemetry.head=head;}
