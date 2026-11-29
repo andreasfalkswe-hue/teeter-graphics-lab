@@ -151,6 +151,28 @@ jobs:
               return rows;
             }finally{window.requestAnimationFrame=oldRAF;r.render=oldRender;tricks=oldTricks;elapsed=oldElapsed;start=oldStart;previous=oldPrevious;paused=oldPaused;repeat=oldRepeat;total=oldTotal;restAngle=oldAngle;speed.value=oldSpeed;transitionLab.setEnabled(true);}
           };
+          window.testHandoffPause=()=>{
+            const oldRAF=window.requestAnimationFrame,oldRender=r.render,oldTricks=tricks,oldElapsed=elapsed,oldStart=start,oldPrevious=previous,oldPaused=paused,oldRepeat=repeat,oldTotal=total,oldAngle=restAngle,oldSpeed=speed.value;
+            let now=performance.now();const dt=1/120,rows=[];
+            const step=()=>{now+=dt*1000;frame(now);return transitionLab.report();};
+            try{
+              window.requestAnimationFrame=()=>0;r.render=()=>{};
+              labSetMode('sequence');landingLab.setProfile('natural');transitionLab.setEnabled(true);
+              tricks=[library[0],library[0],library[0],library[0]];total=prep+tricks.reduce((n,k,i)=>n+k[4]+(i<tricks.length-1?press:0),0)+settle;
+              speed.value='1';elapsed=0;start=now;previous=now;paused=false;repeat=false;restAngle=-limit;
+              let first=null;
+              for(let n=0;n<Math.ceil(total*120);n++){first=step().find(a=>a.boundary&&a.role==='contact'&&a.alpha>0&&a.alpha<.5);if(first)break;}
+              if(!first)throw Error('No active contact handoff');
+              const artist=first.artist,read=()=>step().find(a=>a.artist===artist);
+              paused=true;const frozenTime=elapsed;
+              for(let n=0;n<10;n++){const m=read();rows.push({alpha:m.alpha,output:m.output,elapsed});}
+              paused=false;const slowOption=Array.from(speed.options).map(o=>Number(o.value)).find(v=>v>0&&v<1);
+              if(!slowOption)throw Error('No slow motion option');
+              speed.value=String(slowOption);const slow=read();
+              const afterSlowTime=elapsed;speed.value='1';const normal=read();
+              return {first,rows,frozenTime,slow,normal,slowOption,slowDelta:afterSlowTime-frozenTime,normalDelta:elapsed-afterSlowTime,dt};
+            }finally{window.requestAnimationFrame=oldRAF;r.render=oldRender;tricks=oldTricks;elapsed=oldElapsed;start=oldStart;previous=oldPrevious;paused=oldPaused;repeat=oldRepeat;total=oldTotal;restAngle=oldAngle;speed.value=oldSpeed;transitionLab.setEnabled(true);}
+          };
           window.testReady=()=>ready&&bodies.length===2&&bodies.every(b=>b.valid);
           `;
           const poseHook=`
@@ -264,6 +286,14 @@ jobs:
                 }
               }
               await lab.screenshot({path:'transition-001-results/female-miller.png'});
+              report.handoffPause=await lab.evaluate(()=>window.testHandoffPause());
+              const hp=report.handoffPause;
+              assert.ok(hp.rows.every(r=>Math.abs(r.alpha-hp.first.alpha)<1e-8&&Math.abs(r.elapsed-hp.frozenTime)<1e-8),'paused handoff advances');
+              assert.ok(hp.rows.every(r=>Object.keys(r.output).every(k=>Math.abs(r.output[k]-hp.first.output[k])<1e-8)),'paused pose commands change');
+              const smoothStep=x=>x*x*(3-2*x);
+              assert.ok(Math.abs(hp.slow.alpha-smoothStep((hp.dt+hp.slowDelta)/.080))<1e-6,'slow motion blend clock');
+              assert.ok(Math.abs(hp.normal.alpha-smoothStep((hp.dt+hp.slowDelta+hp.normalDelta)/.080))<1e-6,'normal blend clock');
+              console.log('HANDOFF_PAUSE '+JSON.stringify(hp));
               report.handoffs=[];
               for(const hz of [30,60,120]){
                 const baseline=await lab.evaluate(hz=>window.testHandoffs(hz,false),hz);
