@@ -1,0 +1,69 @@
+name: Menu Design Lab 001
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - menu-lab/index.html
+      - .github/workflows/menu-lab-001.yml
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Live scene transitions
+        run: |
+          mkdir -p review-menu-001
+          python3 -m http.server 8765 >/tmp/menu-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:932,height:430},hasTouch:true});
+          const errors=[],results=[];page.on('pageerror',e=>errors.push(String(e)));
+          const url='http://127.0.0.1:8765/menu-lab/';
+          const wait=i=>page.waitForFunction(i=>{const s=window.menuLab?.state();return s?.index===i&&s.ready&&!s.busy&&s.frames===1},i,{timeout:90000});
+          async function capture(i,name){await wait(i);const s=await page.evaluate(()=>window.menuLab.state());assert.ok(!s.lastError);const frame=page.frames().find(f=>f.parentFrame()===page.mainFrame());assert.ok(await frame.evaluate(()=>window.teeterBooted&&window.arena49.ready()));assert.equal(await frame.evaluate(()=>getComputedStyle(document.querySelector('footer')).display),'none');results.push(s);await page.screenshot({path:'review-menu-001/'+name+'.jpg',quality:88});}
+          try{
+            await page.goto(url);await capture(0,'arena');
+            await page.click('#next');await capture(1,'shibuya');
+            await page.click('#next');await capture(2,'island');
+            await page.click('#prev');await capture(1,'back');
+            await page.mouse.move(180,170);await page.mouse.down();await page.mouse.move(650,170,{steps:10});await page.mouse.up();await capture(0,'swipe');
+            await page.locator('#dots button').nth(2).click();await capture(2,'dot');
+            await page.reload();await wait(0);
+            await page.setViewportSize({width:430,height:932});await capture(0,'portrait');
+            assert.deepEqual(errors,[]);
+          }finally{fs.writeFileSync('review-menu-001/results.json',JSON.stringify({results,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: menu-lab-001-review
+          path: review-menu-001/
+      - name: Publish review
+        if: always()
+        env:
+          TEST_STATUS: ${{ job.status }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/menu-001-status origin/main
+          mkdir -p /tmp/menu-001-status/test-status/menu-lab-001
+          cp review-menu-001/results.json /tmp/menu-001-status/test-status/menu-lab-001-results.json || true
+          for name in arena shibuya island back swipe dot portrait; do if test -f review-menu-001/$name.jpg; then base64 -w0 review-menu-001/$name.jpg > /tmp/menu-001-status/test-status/menu-lab-001/$name.b64; fi; done
+          cd /tmp/menu-001-status
+          python3 -c 'import json,os; e=os.environ; print(json.dumps(dict(run_id=e["GITHUB_RUN_ID"],head_sha=e["GITHUB_SHA"],status=e["TEST_STATUS"]),indent=2))' > test-status/menu-lab-001.json
+          git add test-status/menu-lab-001*
+          git commit -m "Record Menu Lab 001 review [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
