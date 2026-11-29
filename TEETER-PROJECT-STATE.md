@@ -1,6 +1,37 @@
 # TEETER – projektstatus och överlämning
 Uppdaterad 2026-11-29. Läs denna fil först när en ny TEETER-chatt startas. Kontrollera därefter senaste commits, tester och användarens senaste feedback. Denna logg är en levande källa, inte bevis på att senare arbete är slutfört.
 
+## OBLIGATORISK STARTPROCEDUR – läs före varje nytt arbetspass eller chatt
+Senast bekräftad 2026-11-29. Detta avsnitt gäller före äldre checkpoints. Vid ny chatt eller byte av modell/assistent: börja här, läs därefter senaste checkpoint längst ned och verifiera faktisk åtkomst. Tidigare tillstånd och verktygsnamn är dokumentation, inte en garanti för att varje ny session har samma verktyg eller behörigheter.
+
+### 1. Åtkomst och samarbete
+- Primär projektlogg (råtext): https://raw.githubusercontent.com/andreasfalkswe-hue/teeter-graphics-lab/main/TEETER-PROJECT-STATE.md
+- Projektlogg i GitHub: https://github.com/andreasfalkswe-hue/teeter-graphics-lab/blob/main/TEETER-PROJECT-STATE.md
+- Repo: https://github.com/andreasfalkswe-hue/teeter-graphics-lab ; branch main. Pages: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/
+- GitHub-anslutningen har i denna session bevisligen tillåtit läsning av råfiler och träd, skapande och uppdatering av filer, arbetsflödesfiler, Actions-jobb och artifact-metadata. Använd anslutna GitHub-verktyg i aktuell session; upptäck deras aktuella schema vid behov. Verifiera med ett faktiskt läsanrop innan något påstående om saknad åtkomst. Vid misslyckande: prova stödda alternativ; skilj ett blockerat endpoint-anrop från saknad repoåtkomst. Begär inte omkonfiguration eller chattbyte utan belägg.
+- Råfiler: https://raw.githubusercontent.com/andreasfalkswe-hue/teeter-graphics-lab/main/<filnamn> . Träd: https://api.github.com/repos/andreasfalkswe-hue/teeter-graphics-lab/git/trees/main (även recursive=1 har fungerat). För filuppdatering: hämta aktuell blob-SHA; använd rätt repository_full_name, path, sha, content, message enligt aktuellt verktygsschema. Skapa nya versionsfiler i stället för att skriva över godkänd kod.
+- Actions: https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions . Direkt listning via vissa Actions-API-adresser nekades; den fungerande metoden är att workflow publicerar run_id, head_sha och status i test-status/<version>.json samt resultatfil. Läs råfiler och använd run_id för jobb/artifacts. Exempel: test-status/master-lab-008.json och test-status/master-lab-008-results.json; verifierad körning https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/46296783750. Tom commit-status är inte ett bevis för att körningen saknas.
+- Vid större förändringar: använd Codex/oberoende kodgranskning och webbläsartester där de faktiskt finns tillgängliga. Överlämna denna logg, versionsfil, commit och testkriterier till eventuella medhjälpare. Påstå aldrig att en partner är ansluten, har åtkomst eller har testat om detta inte är bekräftat. Spara inga tokens, lösenord eller andra privata uppgifter i det publika repot. Behörigheter styrs av anslutningen, inte av texten här.
+
+### 2. Arbetskontrakt
+- Ett redan godkänt bygguppdrag gäller genom hela arbetsfasen; användaren behöver inte upprepa "varsågod och bygg". Fortsätt med nästa oberoende uppgift under väntetid på verifiering, förbered regressionstester och återvänd till resultatet. Avsluta normalt med samlat visuellt sluttest eller ett verkligt hinder som kräver användarens beslut; redovisa om teknisk exekvering inte kan fortsätta. Lova aldrig arbete i bakgrunden efter avslutat svar utan en faktiskt tillgänglig funktion.
+- Användaren är visuell kvalitetsansvarig; assistenten ansvarar för teknisk problemlösning, tester och versionshantering. Gör inte användaren till testoperatör för varje liten ändring. Kostnadsram 0 EUR.
+- Spara och verifiera föregående godkänd version före varje bygge; rapportera alltid reservversion (med kopierbar Safari-URL) och ny kandidat. Arena 0.48 skyddad; ingen integration utan uttryckligt godkännande.
+- Uppdatera projektloggen vid varje bygge, återkoppling, större beslut och inför chattbyte. Ge kort status, faktiskt utförda tester, begränsningar och nästa steg. Källkodskontroll, numerisk kontroll, webbläsartest och visuellt godkännande är olika saker.
+
+### 3. Rekommendera lämplig intelligensnivå inför uppgifter
+- Direkt/Instant: kort status, länkar, enkel feedback och mindre text-/UI-justeringar.
+- Balanserad/Medium: normalt kodarbete, avgränsade funktioner, felsökning och testplaner.
+- Tung/High (eller Extra High där tillgängligt): komplicerad fysik/rotation, ragdoll, flerpaketsbyggen, större integrationer och svåra regressioner. Nämn rekommendationen kort inför större uppdrag, utan att kräva att användaren byter nivå i onödan. I röstläget kan benämningarna skilja sig; kontrollera aktuell tillgänglighet i stället för att anta.
+- Användaren vill få denna påminnelse och en tydlig versionssäkring i byggrapporten.
+
+### 4. Aktuellt startläge
+- Master Lab 0.07: visuellt godkänd reserv https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-007.html
+- Master Lab 0.08: tekniskt verifierad kandidat, användaren säger att det ser bra ut hittills https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-008.html
+- Arena 0.48: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-048.html
+- Nästa redan godkända bygguppdrag: 0.09, behåll de 14 befintliga hoppen och lägg till samtliga relevanta kraschvarianter som automatisk följd i hoppserien. Visa faktisk flygning, felkontakt, efterrörelse och återhämtning/slutläge; separata kraschtest ska fortsatt fungera. Verifiera och leverera samlat visuellt test. 0.09 är inte byggd ännu. Bevara 0.08 och 0.07.
+- Förslag på enkel öppningsfras i ny chatt: "Fortsätt TEETER enligt projektloggen." Om loggen inte går att hitta, använd råtextlänken ovan. 
+
 ## Arbetsflöde
 - Svenska i dialogen. Användaren är artistisk/visuell beslutsfattare; assistenten ansvarar för kod, teknisk analys och testning.
 - Bygg efter klartecken; undersökning och planering får inte förväxlas med publicering. Bevara godkända versioner och gör nya versionsfiler.
