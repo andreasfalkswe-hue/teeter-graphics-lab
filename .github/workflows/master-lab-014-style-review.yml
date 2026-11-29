@@ -24,7 +24,7 @@ jobs:
           s=Path('master-lab-014.html').read_text()
           target='r.render(scene,camera);window.teeterBooted=true;'
           assert target in s
-          hook="""if(window.__styleView&&ready){const v=window.__styleView,body=bodies[v.artist];body.model.updateWorldMatrix(true,true);const center=body.pivot.localToWorld(new T.Vector3(0,.82,0));const rotation=body.pivot.getWorldQuaternion(new T.Quaternion());const dir=new T.Vector3(Math.sin(v.yaw),.08,Math.cos(v.yaw)).applyQuaternion(rotation);camera.position.copy(center).addScaledVector(dir,3.0);camera.up.set(0,1,0).applyQuaternion(rotation);camera.lookAt(center);}"""
+          hook="""if(window.__styleView&&ready){const v=window.__styleView,body=bodies[v.artist];body.model.updateWorldMatrix(true,true);const head=body.rest.find(([b])=>/^head$/i.test(b.name))?.[0],feet=body.limbs.map(l=>l.foot.getWorldPosition(new T.Vector3())),center=feet[0].clone().add(feet[1]).multiplyScalar(.5).lerp(head.getWorldPosition(new T.Vector3()),.52);const rotation=body.pivot.getWorldQuaternion(new T.Quaternion());const dir=new T.Vector3(Math.sin(v.yaw),.08,Math.cos(v.yaw)).applyQuaternion(rotation);camera.position.copy(center).addScaledVector(dir,3.6);camera.up.set(0,1,0).applyQuaternion(rotation);camera.lookAt(center);}"""
           Path('review-014-style.html').write_text(s.replace(target,hook+target))
           PY
           python3 -m http.server 8766 >/tmp/server.log 2>&1 &
