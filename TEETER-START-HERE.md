@@ -1,5 +1,5 @@
 # TEETER – START HÄR / senaste arbetsläge
-Uppdaterad 2026-11-29. Detta är den korta levande överlämningsfilen, inte historikarkivet. Läs denna först i varje ny TEETER-chatt och varje nytt arbetspass. Kontrollera sedan faktisk åtkomst, aktuella filer och testresultat; fortsätt inte från gamla statusuppgifter om senare arbete finns.
+Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte historikarkivet. Läs denna först i varje ny TEETER-chatt och varje nytt arbetspass. Kontrollera sedan faktisk åtkomst, aktuella filer och testresultat; fortsätt inte från gamla statusuppgifter om senare arbete finns.
 
 ## Obligatorisk läsordning
 1. Denna fil (TEETER-START-HERE.md).
@@ -8,12 +8,17 @@ Uppdaterad 2026-11-29. Detta är den korta levande överlämningsfilen, inte his
 4. Vid planering: [21-punkters roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md). Äldre versionsstatus där ersätts av denna fil och nyare verifierade resultat.
 
 ## Senaste avslut
-- 🟢 Dokumentationsarbete: arbetsmanual, självständiga arbetspaket/parallella projekt och kontinuitetsrutin sparade. Senaste dokumentationsuppgift: skapa denna startfil och länka den från manual och logg. Ingen spelkod ändrad i detta steg.
-- 🟢 Senaste kodbygge: Arena 0.50, commit 7fc90ac53ff86c65d483efe0294a9ae9a9d0b294, blob 21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9.
-- 🟢 Senaste CI: Arena 0.50, run 46311711633, success, workflow head 4b391e4100d17e04ffea5985cd8b35062ebff557. Menykamera låst, titel/logga/credit, extra entréväntan, spelregression, tre krascher, porträttvy, inga pageerrors. Numeriska svikttester godkända. Se test-status/arena-050.json och test-status/arena-050-results.json.
+- 🟢 Senaste avslut: separat Environment Lab Shibuya 0.01 byggt och dokumenterat; tekniskt funktionstest på första revisionen godkänt, slutlig CI för senaste finjustering inväntas. Arena oförändrad.
+- 🟢 Senaste bygge i huvudspåret: Arena 0.50, commit 7fc90ac53ff86c65d483efe0294a9ae9a9d0b294, blob 21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9.
+- 🟢 Huvudspårets senaste CI: Arena 0.50, run 46311711633, success, workflow head 4b391e4100d17e04ffea5985cd8b35062ebff557. Menykamera låst, titel/logga/credit, extra entréväntan, spelregression, tre krascher, porträttvy, inga pageerrors. Numeriska svikttester godkända. Se test-status/arena-050.json och test-status/arena-050-results.json.
 - 🟡 Arena 0.50: användaren uttryckt stor nöjdhet med utvecklingen, men separat uttryckligt visuellt slutbesked för 0.50 saknas i loggen. Kontrollera endast kvarvarande meny, T-animation och brädsvikt vid behov. Ingen anledning att återtesta redan godkänd motorik från början.
 - 🔒 Arena 0.49: godkänd spelmotorik, kontroll inklusive framåtrotation, krascher, kläder och hår. Svikt var knappt synlig; 0.50 adresserar detta. Blob c2b2be576a5adaaa38e0ef0ee0b54addc5a26a0f.
 - 🔒 Master Lab 0.13: godkänd motorik/karaktärsreferens, 14 hopp och 8 krascher; blob c66747f57454a25eab23303294cbaaf7fea626c1.
+
+## Separat Environment Lab – senaste nya bygge
+- Shibuya 0.01: commit 2b4c61252dcb6f0a3c57fee3c78e61e1a4ba475a, blob 43f39c02a88ab352f2dbf9363e15a62e14d3392f. 🟣 Första CI 46317960000 success, slutlig revision inväntar CI. 🟡 Användarens iPhone-test kvar: Lite/Medium/Heavy, FPS och stadsatmosfär. Läs environment-lab/README.md. Spelkod i huvudversion orörd.
+- Test: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/shibuya-001.html
+- Launcher: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/
 
 ## Testlänkar (Safari)
 Kandidat: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-050.html
@@ -22,7 +27,7 @@ Master Lab: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/master-lab-
 CI: https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/46311711633
 
 ## Nästa steg / väntande beslut
-- ⚪ Användaren läser igenom roadmap och väljer nästa prioritering. Föreslagen ordning: tutorial (transparenta fingrar, ⚖️), trickidentifiering/poäng (🧠), träningsläge, Showcase/replay, progression och multiplayer. Inget nytt bygge godkänt ännu.
+- ⚪ Användaren läser igenom roadmap och väljer nästa prioritering. Föreslagen ordning: tutorial (transparenta fingrar, ⚖️), trickidentifiering/poäng (🧠), träningsläge, Showcase/replay, progression och multiplayer. Inget ytterligare Arena-bygge godkänt; separat Environment Lab godkänt och byggt enligt ovan.
 - 🔄 Föreslå längre sammanhängande arbetspaket och oberoende parallella delprojekt. Inom godkänt uppdrag: sköt tekniska tester och korrigeringar utan upprepade klartecken. Be om samlad visuell återkoppling, inte varje tekniskt steg. Inga påståenden om aktivt bakgrundsarbete utan faktisk funktion.
 - 🟠 Showcase 0.06 separat tidigare godkänd referens; nästa 0.07 planerad, ej godkänd för bygge. Original 5-serien separat; kontrollera aktuell DEV/Public Beta innan ändring. Firebase Experience Stars 5.19-regeltillägg kvar; läs befintliga regler och infoga exakt tillägg, ersätt inte regelverket. Ingen Firebase-ändring gjord här.
 - ⚪ Lång sikt: apprelease, VR Meta Quest, Falkfire AI Studio. Inget av dessa är ett pågående bygge.
