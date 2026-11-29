@@ -1,0 +1,110 @@
+# TEETER_3D_utvecklingsplan_0.47.pdf
+
+Historiskt källdokument, 29 november 2026. Textutdrag, inte original-PDF. Äldre statusuppgifter ersätts av aktuell projektlogg där de skiljer sig.
+
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+FALKFIRE / TEETER 3D
+
+
+Utvecklingsplan
+Föreslagen ordning • Godkänd utgångspunkt: Arena 0.47
+
+
+
+
+01 Kortsiktig utveckling – Arena 0.48 och framåt
+
+ 01   Naturligare artister
+      Blickriktning, huvudrörelser, balans, kroppshållning och mindre robotaktiga rörelser.
+
+ 02   Realistisk fotkontakt
+      Tåspetsar, fotleder, knäarbete och viktfördelning på brädan.
+
+ 03   Förfinad Mollis
+      Snabbare och naturligare steg för artisten som går under.
+
+ 04   Utökad trickrepertoar
+      Fler kombinationer av volter, skruvar och kroppspositioner.
+
+ 05   Förfinad brädfysik
+      Kraftöverföring, svikt och individuell timing.
+
+ 06   Kamerautveckling
+      Dynamiska kameravinklar och spektakulära drönarperspektiv.
+
+ 07   Grafiska effekter
+      Ljussättning, skuggor, rörelseeffekter och arenans atmosfär.
+
+02 Medellång utveckling – ett komplett spel
+
+ 08   Poängsystem och trickidentifiering
+      Svårighetsgrad, utförande, landningskvalitet och kombinationer.
+
+ 09   Träningsläge
+      Möjlighet att öva specifika trick.
+
+ 10   Interaktiv tutorial
+      Transparenta fingrar som demonstrerar swipetekniken.
+
+ 11   AI Showcase
+      Automatiska uppvisningar med varierande trickserier och kameravinklar.
+
+
+
+
+Referens • 29 november 2026 • Arena 0.47                                                      1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+FALKFIRE / TEETER 3D
+
+
+Utvecklingsplan
+Fortsättning • Prioritering beslutas tillsammans
+
+
+
+
+02 Medellång utveckling – fortsättning
+
+ 12   Artistdesign
+      Individuella utseenden, kläder och kroppstyper.
+
+ 13   Ljuddesign
+      Brädljud, landningar, musik och publikreaktioner.
+
+ 14   Menyer och spelarprogression
+      Upplåsbara arenor, artister och belöningar.
+
+ 15   Multiplayer och global highscore
+
+03 Parallell teknisk utveckling
+
+ 16   TEETER Master Lab
+      Samla alla våra rörelselabb i ett gemensamt gränssnitt.
+
+ 17   Falkfire Agent Lab
+      Vidareutveckla samarbetet med Codex.
+
+ 18   Prestandaoptimering
+      Stabil bildfrekvens, batteriförbrukning och laddningstider.
+
+ 19   Versionsarkiv
+      Permanent dokumentation och säker återställning.
+
+04 Långsiktig utveckling
+
+ 20   Officiell lansering på iOS och Android
+
+ 21   VR-version för Meta Quest
+
+
+  Rekommenderad start: punkt 1–4
+  Utvecklingsordningen är inte låst. Arena 0.47 bevaras som godkänd grund; nya idéer kan provas
+  separat. Nästa prioritering avgörs efter användarens feedback.
+
+
+
+
+Referens • 29 november 2026 • Arena 0.47                                                          2/2
