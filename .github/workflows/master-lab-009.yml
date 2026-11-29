@@ -1,0 +1,84 @@
+name: Master Lab 009 verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - master-lab-009.html
+      - .github/workflows/master-lab-009.yml
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/server.log 2>&1 &
+          mkdir -p review-009
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:932,height:430},hasTouch:true,recordVideo:{dir:'review-009',size:{width:932,height:430}}});
+          const errors=[],results=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          try{
+            await page.goto('http://127.0.0.1:8765/master-lab-009.html');
+            await page.waitForFunction(()=>window.integratedLab?.ready()&&window.sequenceLab,{},{timeout:90000});
+            const cases=await page.evaluate(()=>window.sequenceLab.cases());
+            assert.equal(cases.length,22);
+            assert.equal(cases.filter(c=>c.crash).length,8);
+            const full=await page.evaluate(()=>window.sequenceLab.start(-1));
+            const ordinary=await page.evaluate(()=>window.sequenceLab.start(-2));
+            const crashes=await page.evaluate(()=>window.sequenceLab.start(-3));
+            assert.ok(Math.abs(full-ordinary-crashes+.48)<1e-6);
+            const firstCrash=ordinary;
+            await page.evaluate(t=>window.sequenceLab.start(-1)&&window.sequenceLab.seek(t),firstCrash+.2);
+            await page.waitForFunction(()=>window.sequenceLab.report()?.index===14&&window.sequenceLab.report()?.stage==='flight');
+            for(let i=14;i<22;i++){
+              const c=cases[i];
+              await page.evaluate(i=>window.sequenceLab.start(i),i);
+              await page.waitForFunction(()=>window.sequenceLab.report()?.stage==='flight');
+              await page.waitForFunction(()=>window.sequenceLab.report()?.stage==='crash'&&window.sequenceLab.report()?.t>.3,{},{timeout:35000});
+              const sample=await page.evaluate(()=>({frame:window.sequenceLab.report(),limbs:window.crashLab.report()}));
+              assert.equal(sample.frame.name,c.name);
+              assert.ok(Number.isFinite(sample.frame.flip)&&Number.isFinite(sample.frame.twist));
+              assert.ok(sample.limbs?.chains?.length===4);
+              assert.ok(sample.limbs.chains.every(c=>Number.isFinite(c.upperError)&&Number.isFinite(c.lowerError)&&c.upperError<.04&&c.lowerError<.04));
+              await page.screenshot({path:'review-009/crash-'+i+'.png'});
+              await page.waitForFunction(()=>window.sequenceLab.report()?.stage==='crash'&&window.sequenceLab.report()?.t>2.9,{},{timeout:35000});
+              await page.waitForFunction(()=>window.sequenceLab.report()?.stage==='complete',{},{timeout:35000});
+              results.push({name:c.name,completed:true,sample});
+            }
+            assert.deepEqual(errors,[]);
+          }finally{fs.writeFileSync('review-009/results.json',JSON.stringify({results,errors},null,2));await page.close();await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-lab-009-review
+          path: review-009/
+      - name: Publish verification locator
+        if: always()
+        env:
+          TEST_STATUS: ${{ job.status }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/teeter-009-status origin/main
+          cp review-009/results.json /tmp/teeter-009-results.json || true
+          cd /tmp/teeter-009-status
+          mkdir -p test-status
+          python3 -c 'import json,os; e=os.environ; print(json.dumps(dict(run_id=e["GITHUB_RUN_ID"],run_attempt=e["GITHUB_RUN_ATTEMPT"],head_sha=e["GITHUB_SHA"],status=e["TEST_STATUS"],workflow=e["GITHUB_WORKFLOW"]),indent=2))' > test-status/master-lab-009.json
+          if test -f /tmp/teeter-009-results.json; then cp /tmp/teeter-009-results.json test-status/master-lab-009-results.json; fi
+          git add test-status/master-lab-009*.json
+          git commit -m "Record Master Lab 009 test [skip ci]"
+          git push origin HEAD:main
