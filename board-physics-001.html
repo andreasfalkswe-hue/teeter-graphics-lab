@@ -412,7 +412,7 @@ function boardBenchStep(dt){
   const hit=smooth(q/.09)*(1-smooth((q-.09)/.19))*z.strength;
   const landed=1+2.6*hit;
   z.loads[z.side]=landed;z.loads[other]=q<release?1:0;
-  if(q>=release&&!z.released){z.released=true;z.curveV-=z.strength*.55;z.baseV+=sgn*z.strength*.042;}
+  if(q>=release&&!z.released){z.released=true;z.curveV-=z.strength*.55;z.baseV+=sgn*Math.max(0,z.strength-.55)*.093;}
   const desired=q<release?.012+.12*hit:0;
   const damp=q<release?17:8.5;
   z.curveV+=(460*(desired-z.curve)-damp*z.curveV)*h;z.curve+=z.curveV*h;
