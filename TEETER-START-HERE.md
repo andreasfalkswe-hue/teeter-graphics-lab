@@ -9,6 +9,9 @@ Uppdaterad 2026-11-30. Detta är en kort aktuell överlämning, inte historik. E
 5. Läs relevanta öppna punkter i [backloggen](docs/TEETER-BACKLOG.md). Kontrollera senaste commits, aktuella filer och CI innan statusbesked. Vid planering: [roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md), [designbeslut](docs/DESIGN-DECISIONS-2026-11-30.md).
 6. Rapportera kort åtkomst, skyddade referenser, senaste kandidat, väntande tester och nästa steg. Påminn om 1–3 relevanta öppna uppgifter. Fråga inte efter information som finns i dokumenten.
 
+## Aktuella huvudprodukter
+Läs [huvudversionsregistret](docs/TEETER-HUVUDVERSIONER.md) för senaste färdiga huvudprodukter. Uppdatera registret vid slutgiltigt produktgodkännande; ersätt föregående rad, inga labb eller kandidater.
+
 ## Senaste dokumenterade läge
 - 🔒 Arena 0.61 skyddad; blob 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a. [Spel](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-061.html). Ingen ny speländring godkänd i senaste trailerpasset.
 - 🔒 Menu Lab 0.11 och Arena 0.52 tidigare visuellt godkända referenser; Menu 0.11 CI 46435794583 success.
