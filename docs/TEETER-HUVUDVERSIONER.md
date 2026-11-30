@@ -16,3 +16,6 @@ Vid slutgiltigt produktgodkännande: verifiera version, tekniska tester, direktl
 
 ## Produktidentitet vid namnbyte
 Produktens utvecklingslinje, inte filnamnet eller visningsnamnet, avgör vilken huvudversion som ersätts i registret. Vid godkänd efterföljare uppdateras samma produktrad med nytt namn, version och direktlänk; tidigare filer bevaras som reserver. Exempel: Hype 006 ersätter Hype 005 efter teknisk verifiering och användarens slutgodkännande även om den får ett helt nytt namn. Official Trailer är en separat produktlinje. Namnbyte i sig är inte bygg- eller publiceringsgodkännande.
+
+## Projektdokument (separat från huvudprodukter)
+- **TEETER – Projektkarta, revision 03 (2026-11-29)**, fem sidor. Originalfil: `TEETER_projektkarta_2026-11-29_v3.pdf` i ChatGPT-filbiblioteket, verifierad 14 081 byte, SHA-256 `83976428d737605dd8b91dfe5c69f6a34963fbb2a8d09b735a11107723e74f12`. [Arkiverad projektkarta i GitHub](PROJECT-MAP-2026-11-29.md). Historiskt dokument, inte aktuell byggstatus. PDF-originalet är ännu inte uppladdat till GitHub; denna post registrerar den verifierade biblioteksfilen.
