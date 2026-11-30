@@ -4,9 +4,10 @@ Uppdaterad 2026-11-30. Detta är en kort aktuell överlämning, inte historik. E
 ## Uppstart (obligatorisk)
 1. Kontrollera faktisk GitHub-åtkomst till andreasfalkswe-hue/teeter-graphics-lab, main.
 2. Läs [arbetsmanualen](docs/TEETER-ARBETSMANUAL.md) för permanenta regler.
-3. Läs senaste relevanta checkpoint i [projektloggen](TEETER-PROJECT-STATE.md) (slutet av filen; äldre avsnitt är historik).
-4. Läs relevanta öppna punkter i [backloggen](docs/TEETER-BACKLOG.md). Kontrollera senaste commits, aktuella filer och CI innan statusbesked. Vid planering: [roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md), [designbeslut](docs/DESIGN-DECISIONS-2026-11-30.md).
-5. Rapportera kort åtkomst, skyddade referenser, senaste kandidat, väntande tester och nästa steg. Påminn om 1–3 relevanta öppna uppgifter. Fråga inte efter information som finns i dokumenten.
+3. Läs [samarbetsprofilen](docs/TEETER-SAMARBETSPROFIL.md) och följ dess kontinuitetskontroll: sök tillgänglig tidigare TEETER-kontext efter pågående arbete och senaste feedback utan att be användaren kopiera chatten.
+4. Läs senaste relevanta checkpoint i [projektloggen](TEETER-PROJECT-STATE.md) (slutet av filen; äldre avsnitt är historik).
+5. Läs relevanta öppna punkter i [backloggen](docs/TEETER-BACKLOG.md). Kontrollera senaste commits, aktuella filer och CI innan statusbesked. Vid planering: [roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md), [designbeslut](docs/DESIGN-DECISIONS-2026-11-30.md).
+6. Rapportera kort åtkomst, skyddade referenser, senaste kandidat, väntande tester och nästa steg. Påminn om 1–3 relevanta öppna uppgifter. Fråga inte efter information som finns i dokumenten.
 
 ## Senaste dokumenterade läge
 - 🔒 Arena 0.61 skyddad; blob 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a. [Spel](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-061.html). Ingen ny speländring godkänd i senaste trailerpasset.
@@ -22,6 +23,6 @@ Uppdaterad 2026-11-30. Detta är en kort aktuell överlämning, inte historik. E
 0 EUR. Användaren styr vision och visuellt godkännande; AI ansvarar för teknik, tester och versionssäkring. ⚡ Direkt / ⚖️ Balanserad / 🧠 Hög. Skydda godkända versioner, ge kandidat- och reservlänkar, skilj tekniska tester från visuellt godkännande. Fortsätt redan godkänt oberoende arbete utan onödiga bekräftelser. Verifiera verktyg och behörigheter i varje session; tidigare åtkomst är inte garanti. Firebase-administration och direkt Codex-delegering ej verifierade. Ingen påstådd bakgrundsexekvering utan faktisk funktion.
 
 ## Underhåll
-Startfilen ska vara högst cirka 1–2 sidor. Ersätt föråldrad status, uppdatera efter större beslut, bygge, test och före chattbyte. Historik och tekniska detaljer hör i projektloggen; permanenta regler i manualen; öppna uppgifter i backloggen. Läs tillbaka och verifiera. Tidigare fullständig startfil finns i [säkerhetskopian](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/tree/backup/docs-before-cleanup-2026-11-30).
+Startfilen ska vara högst cirka 1–2 sidor. Ersätt föråldrad status, uppdatera efter större beslut, bygge, test och före chattbyte. Historik och tekniska detaljer hör i projektloggen; permanenta regler i manualen; samarbetsmönster i samarbetsprofilen; öppna uppgifter i backloggen. Läs tillbaka och verifiera. Tidigare fullständig startfil finns i [säkerhetskopian](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/tree/backup/docs-before-cleanup-2026-11-30).
 
 Startfras: ”Starta TEETER-projektet via GitHub. Läs TEETER-START-HERE.md i andreasfalkswe-hue/teeter-graphics-lab (main) och följ läsordningen.”
