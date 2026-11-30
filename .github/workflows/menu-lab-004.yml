@@ -1,0 +1,81 @@
+name: Menu and Artist Lab 004 verification
+on:
+  push:
+    branches: [main]
+    paths: ['menu-lab/004.html','menu-lab/artist-001.html','menu-lab/shape-004.js','arena-menu-004.html','environment-lab/*-menu-004.html','.github/workflows/menu-lab-004.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify protected versions, artist geometry, transactional settings and environments
+        run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 >/tmp/menu-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          for(const [path,sha] of Object.entries({'menu-lab/index.html':'58c76c638abc8a1efe42fa01b190b6403344742e','menu-lab/002.html':'094adca6ad2ceaaa881534865e0d6d397cddfd43','menu-lab/003.html':'c9a5ea48945bee1168c74cdc1d14236a41593303','arena-050.html':'21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9','environment-lab/shibuya-004.html':'8bd887c672ba35d0bca8303e4cb68edfdae30164','environment-lab/island-002.html':'923ada94e537c890baef7bc162eeb8924e7fe177','master-lab-014.html':'36db08413983abbc288272a2c0f54798f2183e78'})){
+            assert.equal(execFileSync('git',['hash-object',path],{encoding:'utf8'}).trim(),sha,path+' reference changed');
+          }
+          for(const path of ['menu-lab/004.html','menu-lab/artist-001.html','arena-menu-004.html','environment-lab/shibuya-menu-004.html','environment-lab/island-menu-004.html']){
+            const html=fs.readFileSync(path,'utf8');
+            for(const m of html.matchAll(/<script(.*?)>([\s\S]*?)<\/script>/g)){
+              if(m[1].includes('importmap'))continue;
+              if(m[1].includes('module')){fs.writeFileSync('/tmp/teeter-check.mjs',m[2]);execFileSync('node',['--check','/tmp/teeter-check.mjs']);}
+              else new Function(m[2]);
+            }
+          }
+          fs.copyFileSync('menu-lab/shape-004.js','/tmp/teeter-check.mjs');execFileSync('node',['--check','/tmp/teeter-check.mjs']);
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:852,height:393},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          const url='http://127.0.0.1:8765/menu-lab/004.html';
+          const state=()=>page.evaluate(()=>window.menuLab.state());
+          const ready=()=>page.waitForFunction(()=>window.menuLab?.state().ready&&!window.menuLab.state().busy&&window.menuLab.state().scene?.applied,{},{timeout:95000});
+          const frame=()=>page.frames().find(f=>f.url().includes('artist-001.html'));
+          const ast=()=>frame().evaluate(()=>window.artistLab.state());
+          try {
+            await page.goto(url);await ready();
+            let s=await state();assert.equal(s.intro,'done');assert.equal(s.scene.env,'arena');assert.equal(s.scene.shapes.length,2);assert.ok(s.scene.shapes.every(x=>x&&x.changed===0));
+            await page.screenshot({path:'evidence/arena.png'});
+            await page.locator('#settingsOpen').click();await page.locator('#quality').fill('87');await page.locator('#weather').fill('72');await page.locator('#night').click();await page.locator('#music').click();
+            s=await state();assert.equal(s.preferences.quality,33);assert.equal(s.draft.quality,87);assert.equal(s.scene.quality,33);assert.equal(s.scene.night,false);
+            await page.locator('#replayOpen').click();await page.locator('#replayCamera').selectOption('orbit');await page.locator('#replayBack').click();
+            await page.locator('#artistOpen').click();await page.waitForFunction(()=>document.querySelector('#artistFrame')?.contentWindow?.artistLab?.state().ready,{},{timeout:95000});
+            let a=await ast();assert.equal(a.models.length,2);assert.ok(a.models.every(m=>m.changed===0&&m.meshes>=3));
+            const af=page.frameLocator('#artistFrame');
+            await af.locator('#bodyShape').fill('0');a=await ast();assert.equal(a.models[0].value,0);assert.ok(a.models[0].changed>100&&a.models[0].maxZ>0&&a.models[0].maxY===0);assert.equal(a.models[1].value,50);
+            await af.locator('#bodyShape').fill('100');a=await ast();assert.equal(a.models[0].value,100);assert.ok(a.models[0].changed>100);
+            await af.locator('#style').fill('2');await af.locator('#next').click();
+            await af.locator('#c1').click();await af.locator('#bodyShape').fill('25');a=await ast();assert.equal(a.models[0].value,100);assert.equal(a.models[1].value,25);
+            const c=await af.locator('#c1').boundingBox();await page.mouse.move(c.x+c.width*.3,c.y+c.height*.5);await page.mouse.down();await page.mouse.move(c.x+c.width*.75,c.y+c.height*.5,{steps:10});await page.mouse.up();assert.ok(Math.abs((await ast()).models[1].rotation)>.1);
+            await page.screenshot({path:'evidence/artists.png'});
+            await page.waitForFunction(()=>window.menuLab.state().draft?.artists[1].body===25);
+            s=await state();assert.equal(s.scene.shapes[0].value,50);assert.equal(s.preferences.artists[0].body,50);
+            await page.locator('#done').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen&&window.menuLab.state().scene?.shapes[0]?.value===100);
+            s=await state();assert.equal(s.preferences.artists[1].body,25);assert.equal(s.scene.shapes[1].value,25);assert.equal(s.preferences.quality,87);assert.equal(s.scene.quality,87);assert.equal(s.scene.night,true);assert.equal(s.preferences.replayCamera,'orbit');assert.equal(s.applyCount,1);
+            await page.locator('#settingsOpen').click();await page.locator('#quality').fill('10');await page.locator('#closeSettings').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);assert.equal((await state()).preferences.quality,87);
+            await page.locator('#next').click();await ready();s=await state();assert.equal(s.scene.env,'city');assert.equal(s.scene.spotlights,0);assert.equal(s.scene.quality,87);const city=page.frames().find(f=>f.url().includes('shibuya-menu-004'));let p=await city.evaluate(()=>window.environmentLab.positions());await page.waitForTimeout(1200);let q=await city.evaluate(()=>window.environmentLab.positions());assert.notDeepEqual(p,q);await page.screenshot({path:'evidence/shibuya.png'});
+            await page.locator('#next').click();await ready();s=await state();assert.equal(s.scene.env,'island');assert.equal(s.scene.spotlights,0);const island=page.frames().find(f=>f.url().includes('island-menu-004'));let w=await island.evaluate(()=>window.islandLab.wildlife());await page.waitForTimeout(1200);assert.notDeepEqual(w,await island.evaluate(()=>window.islandLab.wildlife()));await page.screenshot({path:'evidence/island.png'});
+            await page.setViewportSize({width:393,height:852});await page.locator('#settingsOpen').click();await page.screenshot({path:'evidence/portrait-settings.png'});await page.locator('#closeSettings').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);
+            await page.reload();await ready();s=await state();assert.equal(s.preferences.artists[0].body,100);assert.equal(s.preferences.quality,87);assert.equal(s.scene.env,'arena');assert.equal(s.scene.shapes[1].value,25);
+            assert.deepEqual(errors,[]);fs.writeFileSync('evidence/result.json',JSON.stringify({status:'success',state:s,errors},null,2));
+          } finally {await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: menu-004-evidence
+          path: evidence/
