@@ -1,0 +1,9 @@
+{
+  "source": "Poly Haven CC0, build-time download",
+  "materials": {},
+  "errors": {
+    "wood": "'diff'",
+    "asphalt": "'diff'",
+    "sand": "'diff'"
+  }
+}
