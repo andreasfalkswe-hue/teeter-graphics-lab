@@ -1,0 +1,76 @@
+name: Ultra Lab 001 shared scene assets
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ultra-lab/author.js
+      - ultra-lab/author.html
+      - ultra-lab/capture-actors.js
+      - .github/workflows/ultra-assets-001.yml
+permissions:
+  contents: write
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Bake common GLB scenes and real choreography
+        run: |
+          mkdir -p ultra-lab/assets
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('master-lab-014.html').read_text()
+          s=s.replace('function frame(now){requestAnimationFrame(frame);','function frame(now){if(!window.ultraCapture)requestAnimationFrame(frame);',1)
+          s=s.replace('individualDisplay(now);r.render(scene,camera);','individualDisplay(now);if(!window.ultraCapture)r.render(scene,camera);',1)
+          assert 'if(!window.ultraCapture)requestAnimationFrame(frame)' in s
+          assert 'if(!window.ultraCapture)r.render(scene,camera)' in s
+          s=s.replace('</script></html>',Path('ultra-lab/capture-actors.js').read_text()+'</script></html>')
+          assert 'window.exportUltraActors=async' in s
+          Path('ultra-capture-temp.html').write_text(s)
+          PY
+          python3 -m http.server 8765 >/tmp/ultra-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:932,height:430}});
+          const errors=[],reports={};page.on('pageerror',e=>errors.push(String(e)));
+          function save(name,r){const b=Buffer.from(r.base64,'base64');assert.equal(b.toString('ascii',0,4),'glTF');assert.equal(b.readUInt32LE(4),2);assert.equal(b.readUInt32LE(8),b.length);const json=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));assert.ok(json.meshes.length>0);fs.writeFileSync('ultra-lab/assets/'+name+'.glb',b);delete r.base64;reports[name]={...r,bytes:b.length,meshes:json.meshes.length,skins:json.skins?.length||0,animations:json.animations?.map(a=>({name:a.name,channels:a.channels.length}))||[]};if(name==='actors'){assert.ok(json.skins.length>=2);assert.ok(json.animations[0].channels.length>=20);assert.equal(r.frames,241);}}
+          try{
+            await page.goto('http://127.0.0.1:8765/ultra-capture-temp.html');
+            await page.waitForFunction(()=>window.integratedLab?.ready()&&window.exportUltraActors,{},{timeout:90000});
+            save('actors',await page.evaluate(()=>window.exportUltraActors()));
+            await page.goto('http://127.0.0.1:8765/ultra-lab/author.html');
+            await page.waitForFunction(()=>window.exportUltraEnvironment,{},{timeout:90000});
+            for(const name of ['arena','city','island'])save(name,await page.evaluate(n=>window.exportUltraEnvironment(n),name));
+            assert.deepEqual(errors,[]);
+          }finally{fs.writeFileSync('ultra-lab/assets/report.json',JSON.stringify({reports,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultra-001-assets
+          path: ultra-lab/assets/
+      - name: Publish common scene assets
+        env:
+          BUILD_SHA: ${{ github.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/ultra-assets origin/main
+          mkdir -p /tmp/ultra-assets/ultra-lab/assets
+          cp ultra-lab/assets/* /tmp/ultra-assets/ultra-lab/assets/
+          cd /tmp/ultra-assets
+          python3 -c 'import json,os; print(json.dumps(dict(run_id=os.environ["GITHUB_RUN_ID"],head_sha=os.environ["BUILD_SHA"],status="success"),indent=2))' > ultra-lab/assets/status.json
+          git add ultra-lab/assets
+          git commit -m "Publish common Ultra Lab 001 assets [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
