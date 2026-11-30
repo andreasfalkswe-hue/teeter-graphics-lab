@@ -529,3 +529,6 @@ Användaren godkände säkerhetskopiering och renodling. Backup branch backup/do
 
 ## Checkpoint – samarbetsprofil och kontinuitet (2026-11-30)
 Användaren godkände en levande samarbetsprofil och uttryckligen automatisk kontroll av pågående uppdatering eller viktig tidigare konversation vid varje TEETER-uppstart, så att gamla kommentarer inte behöver kopieras manuellt. docs/TEETER-SAMARBETSPROFIL.md skapad (04e8ad002517117798e0706e1d521c041b2a2ee4), obligatorisk läsordning i START-HERE uppdaterad (574f98f6022cb931ce1399cf64c48df187f13a8c). Tidigare chattåtkomst kan vara ofullständig; använd tillgänglig kontext och GitHub-checkpoints, fråga bara om konkret lucka. Ingen speländring. Nästa tekniska uppgift oförändrad: Hype 006/Codex PR 18. Nästa processprov: uppstart i ny chatt.
+
+## Checkpoint – huvudversionsregister (2026-11-30)
+Användaren godkände separat register över aktuella huvudprodukter utan labb eller kandidater. docs/TEETER-HUVUDVERSIONER.md skapad (c4208fe212d1e895a452a9f65ef6d61ffccf3ee0), länkat från START-HERE. Arena 061 aktuell spelbar version, Hype 005 senaste tekniskt verifierade trailer (exakt visuellt godkännandedatum ej belagt). Slutlig logotyp inväntar godkännande. Ersätt rad vid godkänd ny huvudversion, bevara gamla filer. Ingen produktkod ändrad.
