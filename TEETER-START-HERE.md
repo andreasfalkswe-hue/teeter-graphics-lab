@@ -8,7 +8,7 @@ Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte his
 4. Vid planering: [21-punkters roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md). Äldre versionsstatus där ersätts av denna fil och nyare verifierade resultat.
 
 ## Senaste avslut
-- 🟣 Senaste arbete: Ultra Realism Lab 0.01 (9/9 WebGL2) och 0.02 separat förbättrad med verkliga CC0-material; slutligt 0.02 omtest och filmjobb inväntas. Master Lab 0.14 godkänd; menylabbets mjukare övergångar kvar. Ingen spelintegration.
+- 🟡 Senaste arbete: Ultra Realism Lab 0.01 och 0.02 båda 9/9 WebGL2 verifierade, 0.02 slutlig CI 46359877691 success och bilder granskade. MP4-jobb 46360320176 pågår; användarens visuella test återstår. Master Lab 0.14 godkänd; menylabbets mjukare övergångar kvar. Ingen spelintegration.
 - 🟢 Senaste bygge i huvudspåret: Arena 0.50, commit 7fc90ac53ff86c65d483efe0294a9ae9a9d0b294, blob 21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9.
 - 🟢 Huvudspårets senaste CI: Arena 0.50, run 46311711633, success, workflow head 4b391e4100d17e04ffea5985cd8b35062ebff557. Menykamera låst, titel/logga/credit, extra entréväntan, spelregression, tre krascher, porträttvy, inga pageerrors. Numeriska svikttester godkända. Se test-status/arena-050.json och test-status/arena-050-results.json.
 - 🟡 Arena 0.50: användaren uttryckt stor nöjdhet med utvecklingen, men separat uttryckligt visuellt slutbesked för 0.50 saknas i loggen. Kontrollera endast kvarvarande meny, T-animation och brädsvikt vid behov. Ingen anledning att återtesta redan godkänd motorik från början.
@@ -27,7 +27,7 @@ Uppdaterad 2026-11-30. Detta är den korta levande överlämningsfilen, inte his
 - Island 0.01 reserv: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/island-001.html
 
 ## Nya labbkandidater
-- Ultra Realism Lab 0.02: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/ultra-lab/002.html?backend=webgl (slutligt CI inväntas)
+- Ultra Realism Lab 0.02: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/ultra-lab/002.html?backend=webgl (9/9 WebGL2 verifierade, användartest kvar)
 - Ultra Realism Lab 0.01: https://andreasfalkswe-hue.github.io/teeter-graphics-lab/ultra-lab/?backend=webgl (9/9 WebGL2 verifierade)
 - Läs ultra-lab/README.md. WebGPU smoke inte visuellt godkänd; WebGL2 första test.
 - https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/ (Menu Design Lab 0.01, CI godkänd, mjukare övergångar återstår)
