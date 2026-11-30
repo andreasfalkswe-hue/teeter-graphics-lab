@@ -2,22 +2,34 @@
   "reports": {
     "arena": {
       "objects": 75,
-      "bytes": 1880100,
-      "scanned": [],
+      "bytes": 5260560,
+      "scanned": [
+        "sand",
+        "asphalt",
+        "wood"
+      ],
       "meshes": 75,
       "materials": 9
     },
     "city": {
       "objects": 499,
-      "bytes": 3561076,
-      "scanned": [],
+      "bytes": 11708716,
+      "scanned": [
+        "sand",
+        "asphalt",
+        "wood"
+      ],
       "meshes": 499,
       "materials": 56
     },
     "island": {
       "objects": 81,
-      "bytes": 2002420,
-      "scanned": [],
+      "bytes": 9565708,
+      "scanned": [
+        "sand",
+        "asphalt",
+        "wood"
+      ],
       "meshes": 81,
       "materials": 16
     }
