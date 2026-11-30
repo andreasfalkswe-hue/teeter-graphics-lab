@@ -11,3 +11,6 @@ Slutgiltig logotyp/animation läggs till först efter godkännande som huvudprod
 
 ## Underhåll
 Vid slutgiltigt produktgodkännande: verifiera version, tekniska tester, direktlänk och användarens godkännande. Ersätt föregående rad, lägg inte till versionshistorik. Spara gamla filer som skyddade reserver i GitHub; historik i TEETER-PROJECT-STATE.md. Hype 005 är nuvarande tekniska referens, inte ett påstående om dokumenterat slutligt visuellt godkännande. Byt inte till en ny trailer innan den är renderad, verifierad och godkänd. Registret är inte en byggorder.
+
+## Produktidentitet vid namnbyte
+Produktens utvecklingslinje, inte filnamnet eller visningsnamnet, avgör vilken huvudversion som ersätts i registret. Vid godkänd efterföljare uppdateras samma produktrad med nytt namn, version och direktlänk; tidigare filer bevaras som reserver. Exempel: Hype 006 ersätter Hype 005 efter teknisk verifiering och användarens slutgodkännande även om den får ett helt nytt namn. Official Trailer är en separat produktlinje. Namnbyte i sig är inte bygg- eller publiceringsgodkännande.
