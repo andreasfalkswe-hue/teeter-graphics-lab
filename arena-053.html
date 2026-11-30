@@ -241,7 +241,7 @@ function refreshSession(){
  $('gameMode').textContent=session.mode==='competition'?'COMPETITION · TRIAL':'FREE MODE';
  $('gameTime').textContent=session.mode==='competition'?(game.intro?'60':String(Math.max(0,Math.ceil(60-session.elapsed))))+' s':'';
  $('gameJumps').textContent=game.count+' JUMPS';
- $('gameFPS').textContent=active.contentDocument.querySelector('#fps')?.textContent??'';
+ $('gameFPS').textContent=game.fps??'';
  if(session.mode==='competition'&&session.elapsed>=60)void exitGame('time');
 }
 async function exitGame(reason='exit'){
@@ -257,14 +257,14 @@ document.addEventListener('visibilitychange',()=>{if(session){session.last=perfo
 enter.addEventListener('click',()=>{
  if(busy||dialog.open||!active)return;
  const i=index;lastLaunch={environment:envs[i].name,...structuredClone(prefs)};launchCount++;
- try{if(!active.contentWindow.integratedGame.start(scenePrefs(i,true)))throw Error('Game not ready');
+ try{if(!active.contentWindow.integratedGame.start({...scenePrefs(i,true),sfx:prefs.sfx&&window.teeterMenuAudio.state().wantsSound}))throw Error('Game not ready');
   setBusy(true);$('settingsOpen').inert=true;launchPhase='playing';document.body.dataset.session='playing';
   session={mode:prefs.mode,elapsed:0,last:performance.now()};refreshSession();sessionTimer=setInterval(refreshSession,100);
  }catch(e){lastError=String(e);state.textContent='Game unavailable · try again';active?.contentWindow?.integratedGame?.stop?.();active?.contentWindow?.menuScene?.apply(scenePrefs(i));}
 });
 function updateSoundButton(){const a=window.teeterMenuAudio.state(),needed=prefs.sfx||(prefs.music&&prefs.musicVolume>0);$('audioUnlock').hidden=!needed||(a.started&&a.context==='running'&&a.schedulerRunning&&!a.recoveryNeeded&&!a.returnOffer);$('audioUnlock').textContent=a.started?'♪ RESTORE SOUND':'♪ ENABLE SOUND';}
 window.addEventListener('teeter-audio-state',updateSoundButton);
-$('audioUnlock').onclick=async()=>{if(await window.teeterMenuAudio.restore()){window.teeterMenuAudio.setPhase('done');window.teeterMenuAudio.start();updateSoundButton();}};
+$('audioUnlock').onclick=async()=>{if(launchPhase==='playing')active?.contentWindow?.integratedGame?.setSfx(prefs.sfx);if(await window.teeterMenuAudio.restore()){window.teeterMenuAudio.setPhase('done');window.teeterMenuAudio.start();updateSoundButton();}};
 refresh();save();apply();
 document.addEventListener('pointerdown',e=>{if(document.body.dataset.intro!=='done'||busy||dialog.open||e.target.closest('button,a,input,dialog'))return;gesture={x:e.clientX,y:e.clientY,id:e.pointerId};},{passive:true});
 document.addEventListener('pointerup',e=>{if(dialog.open||!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)select(index+(dx<0?1:-1),dx<0?1:-1);});
