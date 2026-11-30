@@ -44,7 +44,7 @@ jobs:
           const ready=()=>page.waitForFunction(()=>{const s=window.weatherLab?.state();return s&&!s.busy&&s.scene?.ready&&s.scene?.applied;},{},{timeout:100000});
           async function settle(level,night){
             await page.locator('#levels button[data-level="'+level+'"]').click();await page.locator('#timeButtons button[data-night="'+night+'"]').click();
-            await page.waitForFunction(({level,night})=>{const s=window.weatherLab.state().scene;return s&&s.level===level&&s.night===night&&Math.abs(s.cloud-[0,.66,1][level])<.025&&Math.abs(s.storm-(level===2?1:0))<.025&&Math.abs(s.nightBlend-Number(night))<.025;},{level,night},{timeout:45000});
+            await page.waitForFunction(({level,night})=>{const s=window.weatherLab.state().scene;return s&&s.level===level&&s.night===night&&Math.abs(s.cloud-[0,.66,1][level])<.025&&Math.abs(s.storm-(level===2?1:0))<.01&&s.rain.visible===(level===2)&&Math.abs(s.nightBlend-Number(night))<.025;},{level,night},{timeout:45000});
             const s=(await state()).scene;assert.equal(s.rain.visible,level===2);if(level===2)assert.ok(s.rain.count>=900);else assert.equal(s.rain.count,0);assert.ok(s.sky);assert.ok(s.triangles>1000);
             results.push(s);await page.locator('#hidePanel').click();await page.screenshot({path:'evidence/'+s.env+'-'+level+'-'+(night?'night':'day')+'.png'});await page.locator('#hidePanel').click();return s;
           }
