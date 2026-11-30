@@ -1,0 +1,257 @@
+{
+  "engine": "three",
+  "results": [
+    {
+      "env": "arena",
+      "passed": true,
+      "boot": {
+        "ready": true,
+        "engine": "three",
+        "env": "arena",
+        "backend": "WebGL 2 fallback",
+        "time": 0,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 1,
+        "loadMs": 323.30000000001746,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 133,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ]
+      },
+      "menu": {
+        "ready": true,
+        "engine": "three",
+        "env": "arena",
+        "backend": "WebGL 2 fallback",
+        "time": 0,
+        "playing": false,
+        "fps": 3.33350000833375,
+        "frameCount": 35,
+        "loadMs": 323.30000000001746,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 133,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ],
+        "colors": 137
+      },
+      "first": {
+        "ready": true,
+        "engine": "three",
+        "env": "arena",
+        "backend": "WebGL 2 fallback",
+        "time": 3.55,
+        "playing": false,
+        "fps": 2.873219202681671,
+        "frameCount": 68,
+        "loadMs": 323.30000000001746,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 133,
+        "pose": [
+          -2.110961675643921,
+          1.634496716221841,
+          0
+        ],
+        "colors": 190
+      },
+      "flight": {
+        "ready": true,
+        "engine": "three",
+        "env": "arena",
+        "backend": "WebGL 2 fallback",
+        "time": 4,
+        "playing": false,
+        "fps": 2.9528663473633863,
+        "frameCount": 103,
+        "loadMs": 323.30000000001746,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 133,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ],
+        "colors": 182
+      },
+      "errors": []
+    },
+    {
+      "env": "city",
+      "passed": true,
+      "boot": {
+        "ready": true,
+        "engine": "three",
+        "env": "city",
+        "backend": "WebGL 2 fallback",
+        "time": 0,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 1,
+        "loadMs": 393.20000000001164,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 537,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ]
+      },
+      "menu": {
+        "ready": true,
+        "engine": "three",
+        "env": "city",
+        "backend": "WebGL 2 fallback",
+        "time": 0,
+        "playing": false,
+        "fps": 3.809668939769135,
+        "frameCount": 37,
+        "loadMs": 393.20000000001164,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 537,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ],
+        "colors": 256
+      },
+      "first": {
+        "ready": true,
+        "engine": "three",
+        "env": "city",
+        "backend": "WebGL 2 fallback",
+        "time": 3.55,
+        "playing": false,
+        "fps": 3.2433834976647637,
+        "frameCount": 72,
+        "loadMs": 393.20000000001164,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 537,
+        "pose": [
+          -2.110961675643921,
+          1.634496716221841,
+          0
+        ],
+        "colors": 290
+      },
+      "flight": {
+        "ready": true,
+        "engine": "three",
+        "env": "city",
+        "backend": "WebGL 2 fallback",
+        "time": 4,
+        "playing": false,
+        "fps": 2.9807503144691583,
+        "frameCount": 107,
+        "loadMs": 393.20000000001164,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 537,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ],
+        "colors": 292
+      },
+      "errors": []
+    },
+    {
+      "env": "island",
+      "passed": true,
+      "boot": {
+        "ready": true,
+        "engine": "three",
+        "env": "island",
+        "backend": "WebGL 2 fallback",
+        "time": 0,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 1,
+        "loadMs": 332.20000000001164,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 140,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ]
+      },
+      "menu": {
+        "ready": true,
+        "engine": "three",
+        "env": "island",
+        "backend": "WebGL 2 fallback",
+        "time": 0,
+        "playing": false,
+        "fps": 3.375669859487742,
+        "frameCount": 41,
+        "loadMs": 332.20000000001164,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 140,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ],
+        "colors": 152
+      },
+      "first": {
+        "ready": true,
+        "engine": "three",
+        "env": "island",
+        "backend": "WebGL 2 fallback",
+        "time": 3.55,
+        "playing": false,
+        "fps": 3.0849597926907015,
+        "frameCount": 75,
+        "loadMs": 332.20000000001164,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 140,
+        "pose": [
+          -2.110961675643921,
+          1.634496716221841,
+          0
+        ],
+        "colors": 451
+      },
+      "flight": {
+        "ready": true,
+        "engine": "three",
+        "env": "island",
+        "backend": "WebGL 2 fallback",
+        "time": 4,
+        "playing": false,
+        "fps": 2.8437124096765842,
+        "frameCount": 110,
+        "loadMs": 332.20000000001164,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 140,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ],
+        "colors": 446
+      },
+      "errors": []
+    }
+  ]
+}
