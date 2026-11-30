@@ -26,3 +26,13 @@ Uppdaterad 2026-11-30. Sammanfattning av dokumenterade öppna uppgifter, inte ny
 - 🟢 Arena 0.49 framåtgest fungerar enligt användaren, ska inte ändras. Arena 0.50 ökade synlig brädsvikt och tekniska tester passerade 46311711633; punktvis visuellt slutbesked ej dokumenterat. 🔒 Arena 0.50, 0.49, Master Lab 0.13/0.14, Shibuya 0.04, Island 0.02, Menu 0.01 bevaras.
 ## Påminnelserutin
 Vid varje nytt TEETER-arbetspass och efter större bygge/feedback: läs denna lista, jämför med senaste projektlogg, och ge kort påminnelse om 1–3 relevanta öppna punkter när det passar (särskilt labbklart men ej integrerat). Gör samlad översikt efter cirka 5–10 utvecklingsmoment eller före chattbyte. Lägg till nya önskemål med status och nästa verifieringspunkt; stäng först med bevis i rätt version. Påminn inte om alla punkter i varje svar. Ingen bakgrundsbevakning eller schemalagd notis påstås. Ingen ny spelkod godkänd i detta dokumentationspass.
+
+
+## Obligatorisk byggöversikt vid VARJE byggbegäran (2026-11-30)
+Gäller alla TEETER-labb, spelbara versioner och separata delprojekt, oavsett storlek eller intelligensnivå. Varje gång användaren ber om ett bygge, läs aktuell TEETER-BACKLOG.md och relevant projektstatus och visa före kodändring en tydlig, kompakt statusöversikt med:
+- 🔵 Byggs nu: exakt version/delprojekt och avgränsade funktioner i det godkända uppdraget.
+- 🔒 Skyddas: tidigare godkänd version och funktioner som inte får ändras.
+- 🟣/🟡 Pågående: tekniska tester, väntande visuella godkännanden och beroenden, med verklig status.
+- 🟠/⚪ Kom ihåg: relevanta tidigare önskemål som är vilande, delvis utvecklade eller godkända i labb men ej integrerade. Ange nästa steg och varför punkten är relevant för det aktuella bygget. Visa normalt 1–3 relevanta punkter; länka hela backloggen.
+- 🟢 Klart: relevanta tidigare godkända funktioner, med tydlig skillnad mellan labb och spelintegration.
+Föreslå konkret vid behov: ”Vi har också pratat om X, som fortfarande är på Y-nivå. Vill du lägga till den i detta bygge, granska vidare eller låta den vila?” Lägg inte till nya uppgifter utan användarens godkännande. Fortsätt redan godkänt och oberoende arbete utan onödiga bekräftelsepauser. Om en ytterligare punkt måste beslutas innan ett beroende steg, fråga specifikt om den. Efter varje bygge uppdatera samma översikt med faktisk status, resultat och kvarstående punkter, och spara backlog/projektcheckpoint. Samlad genomgång efter cirka 5–10 moment är ett komplement, inte en ersättning för checklistan vid varje bygge. Påminnelser sker i aktiva arbetspass, inte som oannonserad bakgrundsbevakning.
