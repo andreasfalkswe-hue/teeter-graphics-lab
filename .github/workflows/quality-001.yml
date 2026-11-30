@@ -1,0 +1,81 @@
+name: Three.js Quality Lab 001 verification
+on:
+  push:
+    branches: [main]
+    paths: ['ultra-lab/quality-001.html', '.github/workflows/quality-001.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [arena, city, island]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright pngjs
+      - run: npx playwright install --with-deps chromium
+      - name: Protected sources and quality changes in real browser
+        env:
+          ENVIRONMENT: ${{ matrix.env }}
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          for p,sha in [["arena-054.html","e1608e5ccf0228a2090e7f8e4798ce8d6f9ab6ce"],["arena-play-054.html","f7b06262ed6c73c595558b6573d7e583391afab8"],["environment-lab/shibuya-play-054.html","ddede0ce6d4b202e8b79cd68db345378aaa812f2"],["environment-lab/island-play-054.html","7295b525a431e5a2b1cd124974b76decf0aaa957"],["menu-lab/audio-054.js","830f662297623ccbad13f59e35ccdc946c92869a"]]:
+            b=Path(p).read_bytes()
+            assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==sha,p
+          PY
+          python3 -m http.server 8765 >/tmp/quality-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import {PNG} from 'pngjs';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:854,height:480},deviceScaleFactor:2,hasTouch:true});
+          const errors=[],results=[];page.on('pageerror',e=>errors.push(String(e)));
+          try {
+            await page.goto('http://127.0.0.1:8765/ultra-lab/quality-001.html?env='+process.env.ENVIRONMENT+'&backend=webgl&autoplay=0&quality=0');
+            await page.waitForFunction(()=>window.ultraLab?.state().ready||window.ultraLab?.state().error,{},{timeout:90000});
+            assert.ok(await page.evaluate(()=>window.ultraLab.state().ready));
+            async function seek(t){const n=await page.evaluate(t=>{window.ultraLab.seek(t);return window.ultraLab.state().frameCount},t);await page.waitForFunction(n=>window.ultraLab.state().frameCount>n+2,n,{timeout:45000});return page.evaluate(()=>window.ultraLab.state());}
+            let base=null,lowImage=null;
+            for(const q of [0,25,50,75,100,0]){
+              await page.locator('#quality').fill(String(q));
+              const s=await seek(4);
+              assert.equal(s.quality,q);assert.equal(s.backend,'WebGL 2');
+              assert.equal(s.graphics.shadow,q>=25);
+              assert.equal(s.graphics.environmentEnabled,q>=50);
+              assert.equal(s.graphics.pixelRatio,[.75,1,1.25,1.5,2][Math.floor(q/25)]);
+              assert.equal(s.graphics.environmentIntensity,[0,0,.22,.42,.65][Math.floor(q/25)]);
+              if(q>=25){assert.equal(s.graphics.shadowSize,[0,512,1024,1536,2048][Math.floor(q/25)]);assert.equal(s.graphics.actualShadowSize,s.graphics.shadowSize);}
+              if(!base)base=s.pose;else assert.ok(s.pose.every((x,i)=>Math.abs(x-base[i])<.001),'quality altered motion');
+              const png=PNG.sync.read(await page.locator('#view').screenshot({path:'evidence/q'+q+'.png'}));
+              const distinct=new Set();for(let i=0;i<png.data.length;i+=64)distinct.add(png.data.readUInt32BE(i));
+              assert.ok(distinct.size>50,'canvas blank or flat');
+              if(q===0&&!lowImage)lowImage=png;
+              if(q===100){let changed=0;for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-lowImage.data[i])+Math.abs(png.data[i+1]-lowImage.data[i+1])+Math.abs(png.data[i+2]-lowImage.data[i+2])>12)changed++;assert.ok(changed>png.width*png.height*.02,'quality changes not visible');}
+              results.push(s);
+            }
+            await page.locator('#quality').fill('75');
+            await page.setViewportSize({width:390,height:844});
+            const a=await seek(4),b=await seek(14.5),c=await seek(5);
+            assert.ok(a.pose.every((x,i)=>Math.abs(x-b.pose[i])<.015));assert.ok(a.pose.some((x,i)=>Math.abs(x-c.pose[i])>.001));
+            await page.screenshot({path:'evidence/portrait.png'});
+            await seek(27.8);await page.locator('#play').click();await page.waitForFunction(()=>{const s=window.ultraLab.state();return s.playing&&s.time<10;},{},{timeout:30000});
+            assert.deepEqual(errors,[]);
+          } finally {fs.writeFileSync('evidence/results.json',JSON.stringify({results,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-001-${{ matrix.env }}
+          path: evidence/
