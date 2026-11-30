@@ -103,7 +103,7 @@ jobs:
             assert 'premium.frame(menuConfig.quality,playing,weather.report());' in s and 'r.render(scene,camera);}' in s
             s=s.replace('function frame(now){requestAnimationFrame(frame);','function frame(now){if(!window.__qaFast)requestAnimationFrame(frame);',1)
             s=s.replace('r.render(scene,camera);}','if(!window.__qaFast)r.render(scene,camera);}',1)
-            q=p.with_name('qa-'+p.name);q.write_text(s.replace('</script></html>',hook+'</script></html>'))
+            q=p.with_name('qa-'+p.name);q.write_text(s.replace('</script></html>',hook+"\nwindow.qaClimateCycle=()=>{const out=[];for(let i=0;i<122;i++){weatherFrame(1);const c=window.weatherLabScene.report();out.push({phase:c.phase,dusk:c.duskBlend,mode:c.timeMode});}return out;};\n"+'</script></html>'))
             parent=parent.replace(p.name,q.name)
           Path('qa-arena-057.html').write_text(parent)
           PY
@@ -259,7 +259,7 @@ jobs:
               await page.locator('#mode button[data-mode="free"]').click();await page.locator('#enter').click();await active();
               const f=child();
               if(time==='dynamic'){
-                const phases=await f.evaluate(()=>{const out=[];for(let i=0;i<122;i++){weatherFrame(1);const c=window.weatherLabScene.report();out.push({phase:c.phase,dusk:c.duskBlend,mode:c.timeMode});}return out;});
+                const phases=await f.evaluate(()=>window.qaClimateCycle());
                 assert.ok(phases.some(p=>p.phase==='dusk'&&p.dusk>.98));assert.ok(phases.some(p=>p.phase==='day'&&p.dusk<.02));assert.ok(phases.every(p=>p.phase!=='night'&&p.mode==='dynamic'));
               }else{
                 await f.waitForFunction(t=>{const c=window.weatherLabScene.report();return c.timeMode===t&&(t==='dusk'?c.duskBlend>.985:c.duskBlend<.015);},time,{timeout:35000});
