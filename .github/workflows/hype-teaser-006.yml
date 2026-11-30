@@ -165,15 +165,25 @@ jobs:
           v=next(s for s in p['streams'] if s['codec_type']=='video');assert (v['width'],v['height'])==(540,960);assert v['r_frame_rate']=='30/1';assert any(s['codec_type']=='audio' for s in p['streams']);assert 37.7<float(p['format']['duration'])<38.3
           PY
           ffmpeg -hide_banner -i teeter-hype-006.mp4 -af volumedetect -vn -f null - 2>&1 | tail -n 8
+      - name: Record verified render provenance
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          paths=['logo-lab/007.html','environment-lab/hype-shibuya-006.html','hype-arena-005.html','environment-lab/hype-island-005.html','.github/workflows/hype-teaser-006.yml']
+          result={'run_id':os.environ['GITHUB_RUN_ID'],'run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'source_commit':os.environ['GITHUB_SHA'],'video_sha256':hashlib.sha256(pathlib.Path('teeter-hype-006.mp4').read_bytes()).hexdigest(),'sources':{p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in paths},'checks':{p.stem:json.loads(p.read_text()) for p in pathlib.Path('shots').glob('*.json')}}
+          pathlib.Path('teeter-hype-006-render.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: TEETER-Hype-006-MP4
-          path: teeter-hype-006.mp4
+          path: |
+            teeter-hype-006.mp4
+            teeter-hype-006-render.json
       - name: Publish only the verified video
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add teeter-hype-006.mp4
+          git add teeter-hype-006.mp4 teeter-hype-006-render.json
           git commit -m "Publish rendered TEETER Hype 006 cinematic video"
           git pull --rebase origin main
           git push origin HEAD:main
