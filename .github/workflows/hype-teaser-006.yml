@@ -1,0 +1,176 @@
+name: Hype Teaser 006 integrated logo and Falkfire billboard
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - teeter-hype-006.html
+      - logo-lab/007.html
+      - environment-lab/hype-shibuya-006.html
+      - .github/workflows/hype-teaser-006.yml
+permissions:
+  contents: read
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shot: intro
+            path: logo-lab/007.html
+            frames: 459
+          - shot: arena
+            path: hype-arena-005.html
+            frames: 237
+          - shot: city
+            path: environment-lab/hype-shibuya-006.html
+            frames: 156
+          - shot: island
+            path: environment-lab/hype-island-005.html
+            frames: 324
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Install video encoder
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Check protected 061 master
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib
+          for p,sha in [('arena-061.html','6111d66579c94e6b7d3065b7c35df9fc6aa5be9a'),('arena-play-061.html','8aa5beae1f26961af14b0f6a48bf2c505a0b3790'),('environment-lab/shibuya-play-061.html','140eb25a142fde95794795206cbcebc242a119cc'),('environment-lab/island-play-061.html','4f14d90972196c3d96535ca1644b2f6d71baf7f8')]:
+            b=pathlib.Path(p).read_bytes()
+            assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==sha,p
+          PY
+      - name: Render shot one frame at a time
+        env:
+          SHOT: ${{ matrix.shot }}
+          PAGE: ${{ matrix.path }}
+          FRAMES: ${{ matrix.frames }}
+        run: |
+          mkdir -p frames shot
+          python3 -m http.server 8765 >/tmp/hype-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:540,height:960},deviceScaleFactor:1});
+          const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});
+          try{
+            await (async()=>{
+            await page.goto('http://127.0.0.1:8765/'+process.env.PAGE,{timeout:90000});
+            if(process.env.SHOT==='intro'){
+              await page.waitForFunction(()=>!!window.logoLab,{},{timeout:120000});
+              await page.evaluate(()=>logoLab.filmMode());
+              for(let i=0;i<Number(process.env.FRAMES);i++){
+                await page.evaluate(t=>logoLab.seek(t),i/30);
+                await page.screenshot({path:'frames/'+String(i).padStart(4,'0')+'.jpg',type:'jpeg',quality:94,timeout:60000});
+              }
+              const state=await page.evaluate(()=>logoLab.state());
+              assert.equal(state.blocks,21);assert.equal(state.assembled,21);assert.equal(state.morph,1);
+              assert.equal(state.pile.nonFinite,0);assert.ok(state.pile.contactSteps>500);assert.deepEqual(errors,[]);
+              fs.writeFileSync('shot/intro.json',JSON.stringify(state,null,2));
+              return;
+            }
+            await page.waitForFunction(()=>window.hypeScene?.ready(),{},{timeout:120000});
+            assert.equal(await page.evaluate(()=>window.hypeScene.start(true)),true);
+            for(let i=0;i<Number(process.env.FRAMES);i++){
+              await page.evaluate(()=>window.hypeScene.step());
+              await page.screenshot({path:'frames/'+String(i).padStart(4,'0')+'.jpg',type:'jpeg',quality:94,timeout:60000});
+              if(i%30===0)console.log('FRAME',i,JSON.stringify(await page.evaluate(()=>window.hypeScene.state())));
+            }
+            const result=await page.evaluate(()=>window.hypeScene.state());
+            fs.writeFileSync('shot/'+process.env.SHOT+'.json',JSON.stringify({result,errors},null,2));
+            assert.equal(result.quality,100);assert.deepEqual(errors,[]);
+            if(process.env.SHOT==='arena'){assert.equal(result.count,3);assert.equal(result.failures,0);assert.ok(result.landings.some(l=>l.flips>.85&&l.flips<1.15&&l.forward),'late forward single');assert.ok(result.landings.some(l=>l.flips>1.8&&!l.forward),'male double');assert.ok(result.landings.some(l=>l.transfer&&l.flips>1.8&&l.flips<2.2&&l.twists>1.8&&l.twists<2.2),'Mollis full full');}
+            if(process.env.SHOT==='city'){assert.equal(result.billboardSelected,true);console.log('BILLBOARD_ESTIMATED_VISIBLE_SECONDS',result.billboardEstimatedVisibleSeconds);assert.equal(result.failures,0);assert.ok(result.landings.some(l=>l.flips>1.8&&l.twists>1.8),'full full');assert.ok(result.stretchPeak<.035,'full full straight pose');assert.ok(result.landings.some(l=>l.flips>2.8),'triple');}
+            if(process.env.SHOT==='island'){assert.equal(result.climate.timeMode,'dusk');assert.equal(result.climate.weatherMode,'clear');assert.equal(result.failures,0);assert.ok(result.landings.some(l=>l.flips>2.8&&l.twists>2.8),'full full full');assert.equal(result.apexHeld,true);assert.ok(result.airProgress>=.499&&result.airProgress<=.501);assert.ok(result.colorReveal>.999);assert.ok(result.riseClock>=3.25);}
+            })();
+          }finally{await browser.close();}
+          JS
+      - name: Encode shot
+        if: always()
+        env:
+          SHOT: ${{ matrix.shot }}
+        run: |
+          if [ -f frames/0000.jpg ]; then ffmpeg -hide_banner -loglevel error -y -framerate 30 -i frames/%04d.jpg -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p shot/$SHOT.mp4; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hype-shot-${{ matrix.shot }}
+          path: shot/
+  edit:
+    needs: shots
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hype-shot-*
+          path: shots
+          merge-multiple: true
+      - name: Install video encoder
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python3 -m pip install numpy scipy pillow
+      - name: Original theme and title frames
+        run: |
+          python3 - <<'PY'
+          import numpy as np, wave, math, re, base64, pathlib
+          from scipy.signal import butter,sosfilt
+          from PIL import Image
+          import io
+          html=pathlib.Path('logo-lab/007.html').read_text()
+          payload=re.search(r'<img alt="" src="data:image/[^;]+;base64,([^"]+)"',html).group(1)
+          icon=Image.open(io.BytesIO(base64.b64decode(payload))).convert('RGBA')
+          icon.resize((round(icon.width*30/icon.height),30),Image.Resampling.LANCZOS).save('falkfire.png')
+          sr=44100; duration=38.0; audio=np.zeros(int(sr*duration),dtype=np.float64)
+          chords=[[38,50,53,57,62],[34,46,50,53,58],[41,53,57,60,65],[36,48,52,55,60]]
+          def note(m,when,d,amp,kind,cut):
+            N=int(d*sr);t=np.arange(N)/sr;f=440*2**((m-69)/12);ph=(t*f)%1
+            y=(2*ph-1) if kind=='saw' else (1-4*np.abs(ph-.5))
+            y=sosfilt(butter(2,cut,fs=sr,output='sos'),y)
+            env=np.interp(t,[0,min(.1,d*.2),max(.11,d*.70),d],[0,amp,amp,0]);j=int(when*sr);k=min(N,len(audio)-j)
+            if k>0:audio[j:j+k]+=y[:k]*env[:k]
+          def drum(when,amp,impact=False):
+            d=.65 if impact else .38;t=np.arange(int(d*sr))/sr;f=(150 if impact else 100)*np.exp(-t*4);y=np.sin(2*np.pi*np.cumsum(f)/sr)*amp*np.minimum(t/.009,1)*np.exp(-t*(6 if impact else 12));j=int(when*sr);k=min(len(y),len(audio)-j)
+            if k>0:audio[j:j+k]+=y[:k]
+          for b in range(int(duration/.46)+1):
+            t=.04+b*.46;step=b%8;ch=chords[(b//8)%4];power=.38 if t<13.05 else .75
+            if step==0:
+              for i,m in enumerate(ch):note(m,t,3.55,.009*power,'saw',420 if i<2 else 1100);note(m+12,t,3.55,.005*power,'tri',1800)
+            note(ch[step%4+1]+12,t,.39,.010*power,'tri',2200)
+            if step%4==0 or step==6:drum(t,.055*power*(.35 if t>33.3 else 1))
+            if t>29.3 and step in (0,4):note(ch[4]+12,t,1.7,.009,'tri',2100);note(ch[2]+12,t,1.7,.006,'saw',1200)
+          drum(13.05,.3072,True)
+          audio=sosfilt(butter(2,3500,fs=sr,output='sos'),audio);audio*=np.minimum(1,np.maximum(0,(duration-np.arange(len(audio))/sr)/2.0));audio*=.8/max(.001,np.max(np.abs(audio)))
+          with wave.open('score.wav','wb') as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(sr);f.writeframes((audio*32767).astype('<i2').tobytes())
+          PY
+      - name: Edit and mix cinematic video
+        run: |
+          ffmpeg -hide_banner -loglevel error -y -filter_complex_threads 1 -i shots/intro.mp4 -i shots/arena.mp4 -i shots/city.mp4 -i shots/island.mp4 -i score.wav -i falkfire.png -filter_complex "[0:v]settb=AVTB,format=yuv444p[a];[1:v]settb=AVTB,format=yuv444p[b];[2:v]hue=s=0,eq=brightness=0.07:contrast=1.04,settb=AVTB,format=yuv444p[c];[3:v]fade=t=out:st=9.35:d=1.45,settb=AVTB,format=yuv444p[d];[a][b]xfade=transition=fade:duration=0.4:offset=14.9[ab];[ab][c]xfade=transition=fade:duration=0.4:offset=22.4[abc];[abc][d]xfade=transition=fade:duration=0.4:offset=27.2[base];[base][5:v]overlay=x=12:y=10:enable='gte(t,15.3)':format=auto,format=yuv420p[v]" -map "[v]" -map 4:a -c:v libx264 -preset medium -crf 17 -c:a aac -b:a 192k -movflags +faststart -shortest teeter-hype-006.mp4
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -show_entries format=duration,size teeter-hype-006.mp4
+          python3 - <<'PY'
+          import json,subprocess
+          p=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json','teeter-hype-006.mp4']))
+          v=next(s for s in p['streams'] if s['codec_type']=='video');assert (v['width'],v['height'])==(540,960);assert v['r_frame_rate']=='30/1';assert any(s['codec_type']=='audio' for s in p['streams']);assert 37.7<float(p['format']['duration'])<38.3
+          PY
+          ffmpeg -hide_banner -i teeter-hype-006.mp4 -af volumedetect -vn -f null - 2>&1 | tail -n 8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEETER-Hype-006-MP4
+          path: teeter-hype-006.mp4
+      - name: Publish only the verified video
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teeter-hype-006.mp4
+          git commit -m "Publish rendered TEETER Hype 006 cinematic video"
+          git pull --rebase origin main
+          git push origin HEAD:main
