@@ -1,0 +1,78 @@
+name: Arena 052 pike and hand-grip review
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/arena-052-pike-review.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p review-052-pike
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          b=Path('arena-052.html').read_bytes()
+          assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()=='0063099cba9dc69a24762a1eb258fa3a6e0ef9b8'
+          s=b.decode()
+          before='const before=individualGaps(body);closeFemaleLegs(body,w);individualRows.push({artist:kind,index,u,weight:w,before,after:individualGaps(body),'
+          after='const before=individualGaps(body),gripBefore=qaGrip(body);closeFemaleLegs(body,w);individualRows.push({artist:kind,index,u,weight:w,before,after:individualGaps(body),gripBefore,gripAfter:qaGrip(body),'
+          assert before in s
+          s=s.replace(before,after)
+          hook=r"""
+          function qaGrip(body){return body.limbs.map(l=>{const h=l.hand.getWorldPosition(new T.Vector3()),k=l.shin.getWorldPosition(new T.Vector3()),f=l.foot.getWorldPosition(new T.Vector3()),d=f.clone().sub(k);return h.distanceTo(k.clone().addScaledVector(d,T.MathUtils.clamp(h.clone().sub(k).dot(d)/d.lengthSq(),0,1)));});}
+          window.qaPoseView=(index)=>{window.__qaView=index;};
+          """
+          target='</script></html>'
+          assert target in s
+          s=s.replace(target,hook+target)
+          render='try{r.render(scene,camera);}finally{restoreIndividual();}'
+          capture='try{if(window.__qaView!=null&&ready){const b=bodies[window.__qaView],feet=b.limbs.map(l=>l.foot.getWorldPosition(new T.Vector3())),head=b.rest.find(([x])=>/^head$/i.test(x.name))[0].getWorldPosition(new T.Vector3()),center=feet[0].clone().add(feet[1]).multiplyScalar(.5).lerp(head,.55),rotation=b.pivot.getWorldQuaternion(new T.Quaternion());camera.position.copy(center).add(new T.Vector3(0,.15,3.8).applyQuaternion(rotation));camera.up.set(0,1,0).applyQuaternion(rotation);camera.lookAt(center);}r.render(scene,camera);}finally{restoreIndividual();}'
+          assert render in s
+          Path('qa-arena-052-pike.html').write_text(s.replace(render,capture))
+          PY
+          python3 -m http.server 8765 >/tmp/pike-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:520,height:700}});
+          const errors=[],results=[];page.on('pageerror',e=>errors.push(String(e)));
+          try{
+            await page.goto('http://127.0.0.1:8765/qa-arena-052-pike.html');
+            await page.waitForFunction(()=>window.teeterBooted&&window.arena49?.ready(),{},{timeout:90000});
+            await page.addStyleTag({content:'#lab,footer,header,#status,#touchLayer,#arenaWordmark,#play{visibility:hidden!important}'});
+            const cases=await page.evaluate(()=>window.sequenceLab.cases()),starts=[];let t=.48;for(let i=0;i<14;i++){starts.push(t);t+=cases[i].d+.21;}
+            await page.evaluate(()=>{window.sequenceLab.start(-2);window.qaPoseView(1);});
+            for(const i of [1,3,5,7,9,11,13]){
+              for(const u of [.35,.58,.82]){
+                await page.evaluate(t=>window.sequenceLab.seek(t),starts[i]+cases[i].d*u);
+                await page.waitForFunction(i=>window.individualLab.report().some(r=>r.artist==='female'&&r.index===i),i,{timeout:15000});
+                const row=(await page.evaluate(()=>window.individualLab.report())).find(r=>r.artist==='female');
+                assert.ok(row.after.knee<=row.before.knee+1e-5&&row.after.ankle<=row.before.ankle+1e-5);
+                assert.ok(row.beforeLengths.every((l,j)=>l.every((v,k)=>Math.abs(v-row.afterLengths[j][k])<1e-5)));
+                const drift=Math.max(...row.gripAfter.map((v,k)=>v-row.gripBefore[k]));
+                if([3,7,11].includes(i))assert.ok(drift<.065,'Grip distance grew by '+drift);
+                results.push({name:cases[i].name,i,u,knee:row.after.knee,ankle:row.after.ankle,gripBefore:row.gripBefore,gripAfter:row.gripAfter,drift});
+                if(u===.35)await page.screenshot({path:'review-052-pike/'+i+'.png'});
+              }
+            }
+            console.log('PIKE_REVIEW',JSON.stringify(results));assert.deepEqual(errors,[]);
+          }finally{fs.writeFileSync('review-052-pike/results.json',JSON.stringify({results,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-052-pike-review
+          path: review-052-pike/
