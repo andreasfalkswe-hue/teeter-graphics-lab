@@ -396,3 +396,5 @@ Bygg ett versionsskyddat steg i taget med automatisk regression; parallellisera 
 - Musik: Epic Mix 01 eller alternativ 02 Momentum (tidigare levererade fristående MP3/WAV); val ännu öppet, automatisk integrering utan lokal filväljare önskad. 002 ej byggd, inväntar samlad feedback och klartecken. 061 master oförändrad.
 
 - Mystery Teaser 002 kompletterande feedback: trailer-only subtil sekventiell funktionshighlight. En knapp/ett reglage i taget med mjuk gyllene kantpuls eller spotlight (omgivande meny försiktigt nedtonad, aktuell funktion läsbar och upplyst), mjuka övergångar i takt med meny-svepning, transparent pekfinger där funktion aktiveras eller slider dras. Inga samtidiga blink, inget aggressivt flimmer. Får inte ändra master/spelversion. Inväntar fortsatt feedback/byggklartecken.
+
+- Trailer 002 musikbeslut: användaren föredrar Epic Mix 02 Momentum. Ta bort svepande/luftiga swoosh-ljud ur musikarrangemanget, behåll musikalisk grund, orkestrala lager, trummor, stegring och separat tydlig T-fall/impact. Ingen manuell filväljare i slutlig trailer. Exakt ljudredigering/integrering ej utförd ännu; inväntar uttryckligt byggklartecken efter readiness-fråga.
