@@ -1,0 +1,307 @@
+name: Arena 057 wildlife artist defaults and frame timing verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - arena-057.html
+      - arena-play-057.html
+      - environment-lab/island-play-057.html
+      - menu-lab/shark-057.js
+      - .github/workflows/arena-057.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Protected sources and test-only instrumentation
+        run: |
+          mkdir -p review-057
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          for file,sha in [('arena-056.html','1dfcf4a6d791a1edb3a951353050e6b1f4ed3338'),('arena-055.html','a7ace4417d19dff535cb15bebb76d979a61cf97f'),('arena-play-055.html','864491d776edc31322a6403902db1208ae828e76'),('environment-lab/island-play-056.html','1b1bca27e428cc24717a860423c788943c528a4d'),('menu-lab/island-dusk-056.js','0270d58075f1a6de88b1ee019660a2530bdae7d6'),('arena-055.html','a7ace4417d19dff535cb15bebb76d979a61cf97f'),('arena-play-055.html','864491d776edc31322a6403902db1208ae828e76'),('environment-lab/shibuya-play-055.html','28493383dca7e32ba481398c822514d7c8ce08b0'),('environment-lab/island-play-055.html','abbebd9af60aa5fe0b9865596cac3b5c8834a769'),('menu-lab/premium-055.js','d0ea4c0a2600e83cc65df8cc6c479a0d241bbb1c'),('arena-054.html','e1608e5ccf0228a2090e7f8e4798ce8d6f9ab6ce'),('arena-play-054.html','f7b06262ed6c73c595558b6573d7e583391afab8'),('environment-lab/shibuya-play-054.html','ddede0ce6d4b202e8b79cd68db345378aaa812f2'),('environment-lab/island-play-054.html','7295b525a431e5a2b1cd124974b76decf0aaa957'),('menu-lab/audio-054.js','830f662297623ccbad13f59e35ccdc946c92869a'),('arena-053.html','1cdbfe5a3a28ee951226cdacd51aadd25c6f2743'),('arena-play-053.html','317ad8d749afef5f8d83cb078d0c27886fad9006'),('environment-lab/shibuya-play-053.html','0b582d78de1b487602d269d40ca8c2fb441346c6'),('environment-lab/island-play-053.html','c2a9dcf8185ffbd44285de518496080dbe91d257'),('arena-052.html','0063099cba9dc69a24762a1eb258fa3a6e0ef9b8'),('menu-lab/011.html','cd0d337073e77b4f573d81405947aa9c72b2cf08'),('arena-menu-010.html','80fc778817529c1f277606899794151d6b06dc22'),('environment-lab/shibuya-menu-008.html','77c7bb159385be81f7bc629e158f414ead1f795d'),('environment-lab/island-menu-008.html','a1429a38b397593fb8ad64164aa7b0e2d935cd84'),('menu-lab/audio-009.js','8c945ee84d5cc3e0729bd7f8ef3f10c43835cef2'),('menu-lab/climate-008.js','e9e2fcd647b31e90e6405c74fd811857574ce847')]:
+            b=Path(file).read_bytes();assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==sha,file
+          ref=Path('arena-052.html').read_text()
+          def physics(x):return x[x.index('function playFrame(dt)'):x.index('const dustCount')]
+          def style(x):return x[x.index('/* Arena 0.52: own airborne'):x.index('/* Presentation-only dynamics.')]
+          hook=r"""
+          const qaOriginalA=a,qaOriginalB=b;
+          const qaState=()=>({ready,playing,intro:introStart>=0,phase:game?.phase??null,t:game?.t??0,j:game?.j??null,energy:game?.energy??0,count:game?.count??0,rot:game?.rot??0,tw:game?.tw??0,forward:!!game?.forward,transfer:!!game?.transfer,queued:game?.nextSide??null,order:a===qaOriginalA&&b===qaOriginalB?0:1,angle:board.rotation.z,camera:camera.position.toArray()});
+          function qaReset(){clearHands();if(a!==qaOriginalA){[a,b]=[b,a];[bodies[0],bodies[1]]=[bodies[1],bodies[0]];[rigs[0],rigs[1]]=[rigs[1],rigs[0]];}introStart=-1;game={j:0,phase:'wait',t:0,angle:limit,rot:0,count:0,quality:1,energy:.30,streak:0,window:false,nextSide:null,transfer:false};bend=[0,0];}
+          function qaStep(dt=.01){bend=[0,0];return playFrame(dt);}
+          function qaUntil(phase,max=400){for(let i=0;i<max&&game.phase!==phase;i++)qaStep();if(game.phase!==phase)throw Error('Expected '+phase+' got '+game.phase);}
+          function qaHand(i,x,y){Object.assign(hands[i],{id:100+i,x,y,cx:x,cy:y,value:0,dx:0,armed:false,kick:false,gestureAt:0,gestureDelta:0,curveAt:0,curveUp:0,curveX:0,forwardAt:0,nextTravel:0});}
+          function qaMove(i,x,y){touch({pointerId:100+i,clientX:x,clientY:y});}
+          window.qaArena={state:qaState,flight:(j,count,u,transfer=false)=>{qaReset();game.j=j;game.count=count;game.startPress=true;qaUntil('air');game.t=u*game.duration;game.transfer=transfer;game.straightLock=true;},regression:()=>{
+            const out={};qaReset();game.startPress=true;qaUntil('air');out.first={j:game.j,duration:game.duration,energy:game.energy};
+            const energy=[];for(let n=0;n<4;n++){qaUntil('press');game.pressAt=performance.now();game.launchAt=performance.now();qaUntil('air');energy.push({energy:game.energy,j:game.j,duration:game.duration,count:game.count});}out.energy=energy;
+            qaReset();qaHand(0,100,200);qaMove(0,100,145);game.startPress=true;qaUntil('air');out.vertical={forward:game.forward,spin:game.spin};qaReset();qaHand(0,100,200);qaMove(0,100,150);qaMove(0,165,150);game.startPress=true;qaUntil('air');out.curved={forward:game.forward,spin:game.spin};
+            qaReset();game.startPress=true;qaUntil('air');qaHand(0,100,200);qaMove(0,100,260);for(let n=0;n<25;n++)qaStep();out.backflip={forward:game.forward,spin:game.spin,rot:game.rot};
+            qaReset();game.startPress=true;qaUntil('air');game.t=.35*game.duration;game.straightLock=false;qaHand(0,100,200);game.twOrigin=100;qaMove(0,160,200);for(let n=0;n<15;n++)qaStep();out.twist={direction:game.twDir,tw:game.tw};
+            qaReset();game.startPress=true;qaUntil('air');game.energy=.8;game.t=.4*game.duration;game.straightLock=true;qaHand(0,100,200);hands[0].value=-.4;qaMove(0,160,200);out.queued=game.nextSide;
+            game.transfer=true;game.nextSide=null;game.spin=false;game.rot=0;game.tw=0;game.twVel=0;game.twDir=0;game.t=game.duration-.005;clearHands();qaStep();out.transfer={order:qaState().order,j:game.j,phase:game.phase,energy:game.energy};
+            qaReset();game.startPress=true;qaUntil('air');qaUntil('press');game.pressAt=0;game.launchAt=0;qaUntil('settling');out.missed={energy:game.energy,phase:game.phase};qaReset();return out;
+          },crash:(dir,yaw)=>{qaReset();game={j:0,phase:'failure',t:0,angle:limit,rot:dir*1.65,count:1,quality:0,energy:.30,streak:0,window:false,nextSide:null,transfer:false,duration:1.75,landFlip:dir*1.65,landTwist:yaw,fallDir:dir,fallYaw:yaw,fallSpeed:6,fallY:null,fallV:0};},reset:qaReset};
+          // Drive the original full game frame with regular dt, never set hop counts or flight times.
+          // Only rasterization/RAF scheduling are bypassed during fast numerical replay.
+          window.qaNaturalSeries=(hops=26)=>{
+            qaReset();resetTransitions();resetBalance();resetSecondaryMotion();clearSurfaces();flexRing.fill(0);flexVelocity.fill(0);flexPrevious.fill(0);
+            let heldFor=-1,contactFor=-1,steps=0,maxLengthError=0,maxRightDrift=0,allRows=[],series=[],peakRows={},failure=null;
+            qaHand(0,100,200);qaHand(1,700,200);qaMove(0,100,158);qaMove(1,700,245);
+            window.__qaFast=true;
+            try{
+              while(game.count<hops&&steps++<hops*60){
+                if(game.phase==='air'&&game.count!==heldFor){
+                  heldFor=game.count;const other=1-game.j;
+                  qaMove(other,other===0?100:700,158);
+                  series.push({index:game.count,artist:bodies[game.j].profile.sex,energy:game.energy,duration:game.duration});
+                }
+                if(game.phase==='air'&&contactWindow(game)&&contactFor!==game.count){
+                  contactFor=game.count;const j=game.j,o=1-j;
+                  qaMove(j,j===0?100:700,225);
+                  qaMove(o,o===0?100:700,210);qaMove(o,o===0?100:700,158);
+                }
+                frame(previous+75);
+                if(game.phase==='failure'||game.phase==='settling'){failure={phase:game.phase,count:game.count,energy:game.energy};break;}
+                if(typeof individualRows!=='undefined')for(const row of individualRows){
+                  if(game.phase!=='air'||bodies[game.j].profile.sex!==row.artist)throw Error('style applied outside own flight');
+                  const key=row.artist+':'+row.index;
+                  if(!peakRows[key]||peakRows[key].weight<row.weight)peakRows[key]={...structuredClone(row),heldValue:hands[game.j].value,flightArtist:bodies[game.j].profile.sex,phase:game.phase};
+                  maxLengthError=Math.max(maxLengthError,...row.beforeLengths.flatMap((l,i)=>l.map((v,k)=>Math.abs(v-row.afterLengths[i][k]))));
+                  maxRightDrift=Math.max(maxRightDrift,row.rightDrift||0);
+                  if(row.u>.94||row.u<.04)throw Error('style outside flight envelope');
+                }
+              }
+              return {count:game.count,series,peaks:Object.values(peakRows),cadence:window.individualLab?.cadence?.(),steps,maxLengthError,maxRightDrift,failure};
+            }finally{window.__qaFast=false;previous=performance.now();qaReset();}
+          };
+          window.qaStyleProbe=(kind)=>{
+            qaReset();game.j=kind.startsWith('female')?1:0;game.startPress=true;qaUntil('air');game.t=game.duration*.36;game.straightLock=true;qaHand(game.j,game.j?700:100,200);qaMove(game.j,game.j?700:100,150);
+            if(game.j===0){const c=individualCadenceFor(game.count);c.selected=true;c.next=1;}
+            if(kind.includes('transfer'))game.transfer=true;
+            if(kind.includes('tuck')){game.spin=true;game.tuck=.8;hands[game.j].value=.8;}
+            if(kind.includes('twist')){game.tw=.6;game.twVel=3;game.twDir=1;game.straightLock=false;}
+            if(kind.includes('late'))game.t=game.duration*.965;
+            if(kind.includes('contact')){game.t=game.duration-.005;game.spin=false;game.rot=0;game.tw=0;game.twVel=0;}
+            window.__qaFast=true;try{frame(previous+10);return {phase:game.phase,rows:window.individualLab.report()};}finally{window.__qaFast=false;previous=performance.now();qaReset();}
+          };
+          """
+          parent=Path('arena-057.html').read_text()
+          for f in ('arena-play-057.html','environment-lab/shibuya-play-055.html','environment-lab/island-play-057.html'):
+            p=Path(f);s=p.read_text()
+            assert physics(s)==physics(ref),f+' physics changed'
+            assert style(s)==style(ref),f+' leg style changed'
+            assert 'function frame(now){requestAnimationFrame(frame);' in s
+            assert 'premium.frame(menuConfig.quality,playing,weather.report());' in s and 'r.render(scene,camera);}' in s
+            s=s.replace('function frame(now){requestAnimationFrame(frame);','function frame(now){if(!window.__qaFast)requestAnimationFrame(frame);',1)
+            s=s.replace('r.render(scene,camera);}','if(!window.__qaFast)r.render(scene,camera);}',1)
+            q=p.with_name('qa-'+p.name);q.write_text(s.replace('</script></html>',hook+'</script></html>'))
+            parent=parent.replace(p.name,q.name)
+          Path('qa-arena-057.html').write_text(parent)
+          PY
+      - name: Full browser integration across all environments
+        run: |
+          python3 -m http.server 8765 >/tmp/arena-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:932,height:430},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+          const errors=[],results=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&/Shader Error|VALIDATE_STATUS|GL_INVALID_OPERATION.*program/.test(m.text()))errors.push(m.text());});
+          const state=()=>page.evaluate(()=>window.menuLab.state());
+          const child=()=>page.frames().find(f=>/qa-(arena|shibuya|island)-play-05[57]/.test(f.url()));
+          const ready=()=>page.waitForFunction(()=>window.menuLab?.state().ready&&!window.menuLab.state().busy&&window.menuLab.state().scene?.applied,{},{timeout:120000});
+          const locked=key=>page.waitForFunction(k=>{const s=window.menuLab.state(),c=s.scene?.climate;if(!c||s.scene.env!==k)return false;if(k==='arena'){const p=s.scene.presentation;return p.mode==='menu'&&p.mix===0&&Math.abs(p.exposure-.65)<.001&&p.fill===0&&p.follow.every(x=>x===0);}return k==='city'?c.weatherMode==='storm'&&c.timeMode==='day'&&c.storm>.985&&c.nightBlend<.015:c.weatherMode==='clear'&&c.timeMode==='day'&&c.cloud<.015&&c.storm<.015&&c.nightBlend<.015;},key,{timeout:35000});
+          const active=()=>page.waitForFunction(()=>{const s=window.menuLab.state();return s.launchPhase==='playing'&&s.session?.game?.playing&&!s.session.game.intro;},{},{timeout:50000});
+          const exit=async key=>{await page.locator('#gameExit').click();await ready();await locked(key);assert.equal((await state()).session,null);assert.equal(await page.locator('#settingsOpen').isVisible(),true);assert.equal(await child().locator('#touchLayer').isVisible(),false);assert.equal(await child().evaluate(()=>window.integratedGame.state().playing),false);};
+          try{
+            await page.goto('http://127.0.0.1:8765/qa-arena-057.html');await page.locator('#silentStart').click();await ready();await locked('arena');
+            assert.equal((await state()).audio.started,false);assert.equal((await state()).previewOnly,false);assert.equal((await state()).preferences.musicVolume,75);assert.equal((await state()).preferences.sfxVolume,75);assert.equal((await state()).preferences.gameplayCamera,'dynamic');assert.equal((await state()).preferences.quality,0);await page.locator('#settingsOpen').click();assert.ok(await page.locator('#musicVolume').isDisabled());assert.ok(await page.locator('#sfx').isDisabled());assert.ok(await page.locator('#settingsSoundEnable').isVisible());await page.locator('#closeSettings').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);
+            await page.locator('#mode button[data-mode="free"]').click();
+            await page.locator('#settingsOpen').click();await page.locator('#weather button[data-value="2"]').click();await page.locator('#quality').fill('40');await locked('arena');await page.locator('#done').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);await locked('arena');
+            let baseline;
+            for(const key of ['arena','city','island']){
+              if(key!=='arena'){
+                await page.locator('#next').click();await ready();await locked(key);
+                await page.locator('#settingsOpen').click();
+                await page.locator('#weather button[data-value="'+(key==='city'?'clear':'storm')+'"]').click();await page.locator('#timeOfDay button[data-time="'+(key==='city'?'night':'dusk')+'"]').click();
+                await locked(key);await page.locator('#done').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);await locked(key);
+              }
+              await page.screenshot({path:'review-057/'+key+'-menu.png'});
+              const frame=child();await page.locator('#enter').click();
+              await active();assert.equal(child(),frame,'scene iframe replaced');
+              assert.equal(await page.locator('#selector').isVisible(),false);
+              assert.equal(await frame.locator('#touchLayer').isVisible(),true);
+              assert.equal(await page.locator('#gameExit').isVisible(),true);
+              let s=await state();assert.equal(s.session.mode,'free');assert.equal(s.session.remaining,null);assert.equal(s.session.game.sfx,false);assert.equal(s.session.game.quality,40);
+              if(key==='arena'){await page.waitForFunction(()=>{const p=window.menuLab.state().scene.presentation;return p.mode==='launch'&&p.mix===1&&Math.abs(p.exposure-1.13)<.001;});}
+              else{await page.waitForFunction(k=>{const c=window.menuLab.state().session.game.climate;return c.nightBlend>.98&&(k==='city'?c.storm<.02:c.storm>.98);},key,{timeout:35000});}
+              await page.screenshot({path:'review-057/'+key+'-game.png'});
+              // Real browser pointer enters original iframe controls, then numerical regression.
+              await page.mouse.move(700,150);await page.mouse.down();await page.mouse.move(700,235,{steps:5});await page.mouse.up();
+              await page.waitForFunction(()=>window.menuLab.state().session.game.phase==='air',{},{timeout:25000});
+              const regression=await frame.evaluate(()=>window.qaArena.regression());if(!baseline)baseline=regression;else assert.deepEqual(regression,baseline);
+              assert.ok(regression.energy.every((x,i)=>i===0?x.energy>.30:x.energy>regression.energy[i-1].energy));
+              assert.equal(regression.vertical.forward,false);assert.equal(regression.curved.forward,true);assert.ok(regression.backflip.spin&&!regression.backflip.forward);assert.ok(regression.twist.direction!==0&&Math.abs(regression.twist.tw)>0);assert.equal(regression.queued,0);assert.equal(regression.transfer.order,1);assert.equal(regression.missed.phase,'settling');
+              const series=await frame.evaluate(()=>window.qaNaturalSeries(26));
+              const female=series.peaks.filter(r=>r.artist==='female'),male=series.peaks.filter(r=>r.artist==='male');
+              console.log('SERIES',key,JSON.stringify({count:series.count,steps:series.steps,failure:series.failure,female:female.length,male:male.length,cadence:series.cadence,maxLengthError:series.maxLengthError,maxRightDrift:series.maxRightDrift}));
+              assert.equal(series.failure,null);assert.equal(series.count,26);assert.equal(female.length,13);assert.ok(female.every(r=>r.weight>.95&&r.after.knee<=.095&&r.after.ankle<=.09));
+              assert.ok(male.length>=2&&male.every(r=>r.weight>.8&&r.heldValue<-.25&&r.leftKneeLift>.015&&r.leftKneeForward>.10));
+              assert.ok(series.maxLengthError<1e-5&&series.maxRightDrift<1e-5);
+              for(const kind of ['male-straight','male-tuck','male-twist','male-transfer','male-late','male-contact','female-tuck','female-twist','female-transfer','female-late','female-contact']){
+                const probe=await frame.evaluate(k=>window.qaStyleProbe(k),kind);
+                assert.equal(probe.rows.length,['male-straight','female-tuck','female-twist','female-transfer'].includes(kind)?1:0,key+': '+kind);
+              }
+              await frame.evaluate(()=>window.qaArena.crash(1,0));await frame.waitForFunction(()=>window.qaArena.state().phase==='failure'&&window.qaArena.state().t>.35,{},{timeout:25000});
+              const crash=await frame.evaluate(()=>window.crashLab.report());assert.ok(crash?.chains?.length===4&&crash.chains.every(c=>Number.isFinite(c.upperError)&&Number.isFinite(c.lowerError)&&c.upperError<.04&&c.lowerError<.04));
+              await page.screenshot({path:'review-057/'+key+'-crash.png'});
+              results.push({key,regression,series,crash,game:s.session.game});await exit(key);
+            }
+            // Portrait, artist preferences carried into the real game, and timer-enabled mode.
+            await page.setViewportSize({width:430,height:932});await page.locator('#next').click();await ready();await locked('arena');
+            await page.locator('#settingsOpen').click();await page.locator('#advancedToggle').click();await page.locator('#artistOpen').click();
+            const af=page.frameLocator('#artistFrame');await page.waitForFunction(()=>document.querySelector('#artistFrame')?.contentWindow?.artistLab?.state().ready,{},{timeout:95000});
+            await af.locator('#c0').click();await af.locator('#height').fill('100');await af.locator('#bodyShape').fill('75');await af.locator('#style').fill('1');
+            await af.locator('#c1').click();await af.locator('#height').fill('0');await af.locator('#bodyShape').fill('25');
+            await page.locator('#done').click();await page.locator('#done').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen&&window.menuLab.state().scene.heights[0].cm===191);await locked('arena');
+            await page.locator('#mode button[data-mode="competition"]').click();await page.locator('#enter').click();await active();
+            await page.waitForFunction(()=>{const s=window.menuLab.state();return s.session?.remaining<59&&s.session.game.heights[0].cm===191&&s.session.game.heights[1].cm===158;});
+            let s=await state();assert.equal(s.scoringImplemented,false);assert.equal(s.session.game.mode,'competition');assert.equal(s.scene.shapes[0].value,75);assert.equal(s.scene.shapes[1].value,25);
+            await page.mouse.move(330,350);await page.mouse.down();await page.mouse.move(330,455,{steps:5});await page.mouse.up();await page.waitForFunction(()=>window.menuLab.state().session.game.phase==='air',{},{timeout:25000});
+            await page.screenshot({path:'review-057/portrait-custom.png'});await exit('arena');
+            await page.reload();await page.locator('#silentStart').click();await ready();await locked('arena');s=await state();assert.equal(s.preferences.artists[0].height,100);assert.equal(s.preferences.environments.city.weather,'clear');assert.equal(s.preferences.environments.island.weather,'storm');
+            assert.deepEqual(errors,[]);results.push({kind:'portrait-and-reload',preferences:s.preferences});
+            // Real Web Audio gain controls: live preview, rollback, persistence and child buses.
+            await page.locator('#audioUnlock').click();
+            await page.waitForFunction(()=>window.menuLab.state().audio.context==='running'&&window.menuLab.state().audio.started,{},{timeout:20000});
+            const audioIs=(m,x)=>page.waitForFunction(([m,x])=>{const a=window.menuLab.state().audio;return Math.abs(a.musicGain-m)<.005&&Math.abs(a.sfxGain-x)<.005;},[m,x],{timeout:10000});
+            await page.locator('#settingsOpen').click();
+            await page.locator('#musicVolume').fill('40');await page.locator('#sfxVolume').fill('25');await audioIs(.26,.25);
+            await page.locator('#music').click();await audioIs(0,.25);
+            await page.locator('#sfx').click();await audioIs(0,0);
+            await page.locator('#music').click();await page.locator('#sfx').click();await audioIs(.26,.25);
+            await page.locator('#musicVolume').fill('0');await page.locator('#sfxVolume').fill('0');await audioIs(0,0);
+            await page.locator('#closeSettings').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);await audioIs(.4875,.75);
+            await page.locator('#settingsOpen').click();await page.locator('#musicVolume').fill('40');await page.locator('#sfxVolume').fill('25');await page.locator('#done').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);await audioIs(.26,.25);
+            await page.locator('#mode button[data-mode="free"]').click();
+            for(const key of ['arena','city','island']){
+              if(key!=='arena'){await page.locator('#next').click();await ready();await locked(key);}
+              await audioIs(.26,.25);await page.locator('#enter').click();await active();
+              const f=child();
+              // Browser pointer supplies the iframe's own activation.
+              await page.mouse.click(330,350);
+              await f.waitForFunction(()=>{const s=window.integratedGame.state();return s.audio==='running'&&Math.abs(s.sfxGain-.25)<.005;},{},{timeout:15000});
+              await f.evaluate(()=>window.integratedGame.setSfx(false,25));
+              await f.waitForFunction(()=>window.integratedGame.state().sfxGain===0);
+              await f.evaluate(()=>window.integratedGame.setSfx(true,0));
+              await f.waitForFunction(()=>window.integratedGame.state().sfxGain===0);
+              await f.evaluate(()=>window.integratedGame.setSfx(true,25));
+              await f.waitForFunction(()=>Math.abs(window.integratedGame.state().sfxGain-.25)<.005);
+              results.push({kind:'audio',key,game:await f.evaluate(()=>window.integratedGame.state())});
+              await exit(key);
+            }
+            await page.reload();await page.locator('#soundStart').click();await ready();await locked('arena');
+            await audioIs(.26,.25);s=await state();assert.equal(s.preferences.musicVolume,40);assert.equal(s.preferences.sfxVolume,25);
+
+            // Quality tier boundaries and both real gameplay cameras.
+            await page.locator('#mode button[data-mode="free"]').click();
+            async function chooseGraphics(q,cam){
+              await page.locator('#settingsOpen').click();await page.locator('#quality').fill(String(q));await page.locator('#gameplayCamera button[data-camera="'+cam+'"]').click();await page.locator('#done').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);
+            }
+            for(const key of ['arena','city','island']){
+              if(key!=='arena'){await page.locator('#next').click();await ready();await locked(key);}
+              const levels=key==='arena'?[0,25,26,50,51,75,76,100]:[0,100];
+              for(const q of levels){
+                const camera=q===100?'orbit':'dynamic';
+                await chooseGraphics(q,camera);
+                await page.locator('#enter').click();await active();
+                const expected=q<=25?'original':q<=50?'enhanced':q<=75?'high':'ultra';
+                await page.waitForFunction(([expected,camera,q])=>{const g=window.menuLab.state().session?.game;return g?.quality===q&&g.gameplayCamera===camera&&g.graphics.tier===expected;},[expected,camera,q],{timeout:30000});
+                let g=(await state()).session.game;
+                if(q<=25){assert.equal(g.graphics.strength,0);assert.equal(g.graphics.reflections,0);}
+                else {assert.ok(g.graphics.strength>0);assert.ok(g.graphics.textured>0);assert.ok(g.graphics.shadowSizes.length>0);}
+                if(q>50)assert.ok(g.graphics.reflections>0);
+                if(camera==='orbit'){const a=g.camera.orbitAngle;await page.waitForFunction(a=>Math.abs(window.menuLab.state().session.game.camera.orbitAngle-a)>.035,a,{timeout:15000});}
+                else assert.ok(Math.abs(g.camera.orbitAngle-.16)<.001);
+                if(q===0||q===100)await page.screenshot({path:'review-057/'+key+'-quality-'+q+'.png'});
+                results.push({kind:'graphics',key,q,camera,graphics:g.graphics});
+                await exit(key);
+                assert.equal(await child().evaluate(()=>window.integratedGame.state().graphics.tier),'original');
+              }
+            }
+            await page.reload();await page.locator('#silentStart').click();await ready();await locked('arena');
+            s=await state();assert.equal(s.preferences.gameplayCamera,'orbit');assert.equal(s.preferences.quality,100);assert.equal(s.audio.started,false);
+            await page.locator('#enter').click();await active();assert.equal((await state()).session.game.sfx,false);
+            await page.locator('#audioUnlock').click();await page.waitForFunction(()=>window.menuLab.state().audio.started);await page.waitForFunction(()=>window.menuLab.state().session.game.sfx);await exit('arena');
+
+            // Preserve a 055 preference profile, including old island Night, without changing quality.
+            await page.evaluate(()=>{const p=window.menuLab.state().preferences;p.quality=87;p.gameplayCamera='orbit';p.environments.city.time='night';p.environments.island.time='night';localStorage.setItem('teeter.arena.056',JSON.stringify(p));localStorage.removeItem('teeter.arena.057');});
+            await page.reload();await page.locator('#silentStart').click();await ready();await locked('arena');
+            s=await state();assert.equal(s.preferences.quality,87);assert.equal(s.preferences.gameplayCamera,'orbit');assert.equal(s.preferences.environments.city.time,'night');assert.equal(s.preferences.environments.island.time,'dusk');
+            await page.locator('#next').click();await ready();await locked('city');
+            await page.locator('#settingsOpen').click();assert.equal(await page.locator('#timeOfDay button[data-time="night"]').textContent(),'NIGHT');await page.locator('#closeSettings').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);
+            await page.locator('#next').click();await ready();await locked('island');
+            for(const [weather,time,cam,q] of [['clear','day','dynamic',0],['clear','dusk','dynamic',0],['clear','dusk','orbit',100],['cloudy','dusk','dynamic',50],['storm','dusk','orbit',100],['clear','dynamic','dynamic',0]]){
+              await page.locator('#settingsOpen').click();
+              assert.equal(await page.locator('#timeOfDay button[data-time="dusk"]').textContent(),'DUSK');
+              await page.locator('#weather button[data-value="'+weather+'"]').click();await page.locator('#timeOfDay button[data-time="'+time+'"]').click();
+              await page.locator('#quality').fill(String(q));await page.locator('#gameplayCamera button[data-camera="'+cam+'"]').click();await page.locator('#done').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);
+              await page.locator('#mode button[data-mode="free"]').click();await page.locator('#enter').click();await active();
+              const f=child();
+              if(time==='dynamic'){
+                const phases=await f.evaluate(()=>{const out=[];for(let i=0;i<122;i++){weatherFrame(1);const c=window.weatherLabScene.report();out.push({phase:c.phase,dusk:c.duskBlend,mode:c.timeMode});}return out;});
+                assert.ok(phases.some(p=>p.phase==='dusk'&&p.dusk>.98));assert.ok(phases.some(p=>p.phase==='day'&&p.dusk<.02));assert.ok(phases.every(p=>p.phase!=='night'&&p.mode==='dynamic'));
+              }else{
+                await f.waitForFunction(t=>{const c=window.weatherLabScene.report();return c.timeMode===t&&(t==='dusk'?c.duskBlend>.985:c.duskBlend<.015);},time,{timeout:35000});
+                const c=await f.evaluate(()=>window.weatherLabScene.report());assert.ok(c.fillLight>.9);assert.ok(time==='day'?c.sunDirection[1]>.10:Math.abs(c.sunDirection[1])<.01);assert.ok(c.horizon==='matched-sky');
+                assert.equal(c.weatherMode,weather);if(weather==='storm')assert.ok(c.storm>.95);
+                await page.screenshot({path:'review-057/island-'+weather+'-'+time+'-'+cam+'-'+q+'.png'});
+                results.push({kind:'dusk',weather,time,cam,q,climate:c});
+              }
+              await exit('island');
+            }
+
+            // The wildlife simulation must surface, dive and remain outside the shoreline.
+            const wildlife=await child().evaluate(()=>window.islandLab.reviewWildlife(120));
+            assert.ok(wildlife.shark.appearances>=2&&wildlife.shark.dives>=2);
+            assert.ok(wildlife.shark.radius>8&&wildlife.shark.radius<16);
+            results.push({kind:'shark',wildlife});
+            // Fresh default profile and reset are distinct from migration.
+            await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('teeter.'))localStorage.removeItem(k);});
+            await page.reload();await page.locator('#silentStart').click();await ready();await locked('arena');
+            s=await state();assert.deepEqual(s.preferences.artists.map(a=>[a.height,a.body]),[[60,50],[40,50]]);
+            await page.locator('#settingsOpen').click();await page.locator('#advancedToggle').click();await page.locator('#artistOpen').click();
+            await page.waitForFunction(()=>document.querySelector('#artistFrame')?.contentWindow?.artistLab?.state().ready,{},{timeout:95000});
+            await page.frameLocator('#artistFrame').locator('#height').fill('90');
+            await page.locator('#artistReset').click();
+            await page.waitForFunction(()=>document.querySelector('#artistFrame')?.contentWindow?.artistLab?.state().artists.every((a,i)=>a.height===(i?40:60)&&a.body===50));
+            await page.locator('#done').click();await page.locator('#done').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);
+            assert.deepEqual((await state()).preferences.artists.map(a=>[a.height,a.body]),[[60,50],[40,50]]);
+            // Frame timing comparisons on the same runner, not an iPhone performance guarantee.
+            for(const [quality,cam,lighting] of [[0,'dynamic',0],[100,'dynamic',0],[100,'orbit',0],[100,'orbit',1]]){
+              await page.locator('#settingsOpen').click();await page.locator('#quality').fill(String(quality));await page.locator('#gameplayCamera button[data-camera="'+cam+'"]').click();await page.locator('#weather button[data-value="'+lighting+'"]').click();await page.locator('#done').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);
+              await page.locator('#mode button[data-mode="free"]').click();await page.locator('#enter').click();await active();
+              await page.waitForFunction(()=>window.menuLab.state().session.game.performance?.samples>=40,{},{timeout:60000});
+              const g=(await state()).session.game,p=g.performance;assert.ok(p.p99>=p.p95&&p.p95>=p.median&&p.max>=p.p99);assert.equal(g.quality,quality);
+              results.push({kind:'frameTiming',quality,cam,lighting,performance:p});console.log('FRAME_TIMING',JSON.stringify({quality,cam,lighting,...p}));await exit('arena');
+            }
+            assert.deepEqual(errors,[]);
+
+          }catch(e){results.push({error:String(e),errors});throw e;}
+          finally{fs.writeFileSync('review-057/results.json',JSON.stringify({results,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-057-integration-review
+          path: review-057/
