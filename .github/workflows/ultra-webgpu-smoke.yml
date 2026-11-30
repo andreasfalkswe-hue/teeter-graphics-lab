@@ -1,0 +1,55 @@
+name: Ultra Lab WebGPU smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/ultra-webgpu-smoke.yml
+permissions:
+  contents: write
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Attempt actual WebGPU in software Chromium
+        run: |
+          mkdir -p review-gpu
+          python3 -m http.server 8765 >/tmp/gpu-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-unsafe-webgpu','--enable-dawn-features=allow_unsafe_apis']});
+          const results=[];
+          for(const engine of ['three','babylon','playcanvas']){
+            const page=await browser.newPage({viewport:{width:932,height:430}});
+            const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+            try{
+              await page.goto('http://127.0.0.1:8765/ultra-lab/?engine='+engine+'&env=island');
+              const gpu=await page.evaluate(async()=>{try{const a=await navigator.gpu?.requestAdapter();return {api:!!navigator.gpu,adapter:!!a,info:a?.info?{vendor:a.info.vendor,architecture:a.info.architecture,device:a.info.device,description:a.info.description}:null}}catch(e){return {error:String(e)}}});
+              await page.waitForFunction(()=>window.ultraLab?.state().ready||window.ultraLab?.state().error,{},{timeout:90000});
+              const boot=await page.evaluate(()=>window.ultraLab.state());if(boot.ready){const n=await page.evaluate(()=>{window.ultraLab.seek(4);return window.ultraLab.state().frameCount});await page.waitForFunction(n=>window.ultraLab.state().frameCount>n+2,n,{timeout:30000});}
+              const state=await page.evaluate(()=>window.ultraLab.state());results.push({engine,gpu,state,errors,actualWebGPU:state.backend==='WebGPU'&&state.ready&&errors.length===0});if(state.ready)fs.writeFileSync('review-gpu/'+engine+'.b64',(await page.screenshot({type:'jpeg',quality:82})).toString('base64'));
+            }catch(e){results.push({engine,error:String(e),errors,actualWebGPU:false});}finally{await page.close();}
+          }
+          fs.writeFileSync('review-gpu/results.json',JSON.stringify({results},null,2));await browser.close();
+          JS
+      - name: Publish factual backend results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/ultra-gpu origin/main
+          mkdir -p /tmp/ultra-gpu/test-status/ultra-webgpu
+          cp review-gpu/* /tmp/ultra-gpu/test-status/ultra-webgpu/
+          cd /tmp/ultra-gpu
+          git add test-status/ultra-webgpu
+          git commit -m "Record actual WebGPU adapter and render attempts [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
