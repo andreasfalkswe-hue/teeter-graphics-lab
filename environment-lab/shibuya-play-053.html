@@ -1139,7 +1139,8 @@ window.integratedGame={
   return !playing;
  },
  release(){clearHands();},
- state(){return {...window.arena49.state(),environment:'city',mode:integrationMode,started:integrationStarted,sfx:gameSfxEnabled,audio:audio?.state??'not-created',quality:menuConfig.quality,heights:menuHeightReport.map(x=>({...x})),climate:weather.report(),individual:window.individualLab.cadence()};}
+ setSfx(v){gameSfxEnabled=playing&&!!v;if(gameSfxEnabled)unlockAudio();else if(windGain&&audio)windGain.gain.setTargetAtTime(0,audio.currentTime,.05);},
+ state(){return {...window.arena49.state(),environment:'city',mode:integrationMode,started:integrationStarted,fps:fps.textContent,sfx:gameSfxEnabled,audio:audio?.state??'not-created',quality:menuConfig.quality,heights:menuHeightReport.map(x=>({...x})),climate:weather.report(),individual:window.individualLab.cadence()};}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHands();});
 </script></html>
