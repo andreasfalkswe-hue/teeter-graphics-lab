@@ -1,0 +1,71 @@
+name: Mystery Teaser 001 verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - teeter-mystery-teaser-001.html
+      - teaser-arena-001.html
+      - environment-lab/teaser-*-001.html
+      - .github/workflows/mystery-teaser-001.yml
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Protect approved master and syntax-check trailer
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, re, subprocess
+          refs=[["arena-061.html","6111d66579c94e6b7d3065b7c35df9fc6aa5be9a"],["arena-play-061.html","8aa5beae1f26961af14b0f6a48bf2c505a0b3790"],["environment-lab/shibuya-play-061.html","140eb25a142fde95794795206cbcebc242a119cc"],["environment-lab/island-play-061.html","4f14d90972196c3d96535ca1644b2f6d71baf7f8"]]
+          for p,sha in refs:
+            b=pathlib.Path(p).read_bytes()
+            assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==sha,p
+          for p in ['teeter-mystery-teaser-001.html','teaser-arena-001.html','environment-lab/teaser-shibuya-001.html','environment-lab/teaser-island-001.html']:
+            s=pathlib.Path(p).read_text()
+            for code in re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>',s):
+              if not code.strip() or code.strip().startswith('{"imports"'):continue
+              pathlib.Path('/tmp/teaser-check.mjs').write_text(code)
+              subprocess.run(['node','--check','/tmp/teaser-check.mjs'],check=True)
+            if 'teaser-' in p and not p.startswith('teeter-'):
+              assert 'teaserControl(dt);const g=game' in s
+              assert not any(t in s for t in ['dustCount','crowdFlashPositions','orbitLabels','islandLabels'])
+          PY
+      - name: Play through real menu and scenes
+        run: |
+          mkdir -p teaser-review
+          python3 -m http.server 8765 >/tmp/teaser-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
+          const page=await browser.newPage({viewport:{width:430,height:932},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+          const errors=[],samples=[],seen=new Set();page.on('pageerror',e=>errors.push(String(e)));
+          try{
+            await page.goto('http://127.0.0.1:8765/teeter-mystery-teaser-001.html');
+            await page.locator('#silentStart').click();
+            const t=Date.now();
+            while(Date.now()-t<360000){
+              const d=await page.evaluate(()=>({director:window.teaserDirector.state(),menu:window.menuLab.state(),filters:[...document.querySelectorAll('#stage iframe')].map(e=>({env:e.dataset.env,filter:getComputedStyle(e).filter})),scene:document.querySelector('#stage iframe[data-env="'+window.menuLab.state().index+'"]')?.contentWindow?.teaserScene?.state()}));
+              for(const f of d.filters)if(f.env!=='0')assert.ok(f.filter.includes('grayscale(1)'),JSON.stringify(f));
+              if(!seen.has(d.director.phase)){seen.add(d.director.phase);samples.push(d);console.log(d.director.phase);await page.screenshot({path:'teaser-review/'+d.director.phase+'.png'});}
+              if(d.director.error)throw Error(d.director.error);
+              if(d.director.finished){assert.ok(seen.has('shibuya-monochrome')&&seen.has('castaway-monochrome'));assert.ok(d.director.landings.length===3);const a=d.director.landings[0];console.log('LANDINGS',JSON.stringify(a));assert.ok(a.count>=10);assert.ok(a.landings.some(l=>l.flips>.8));assert.ok(a.landings.some(l=>l.twists>.7));assert.ok(a.landings.some(l=>l.transfer));assert.equal(a.failures,0);assert.deepEqual(errors,[]);break;}
+              await page.waitForTimeout(450);
+            }
+            assert.ok(await page.evaluate(()=>window.teaserDirector.state().finished),'Teaser did not finish');
+          }finally{fs.writeFileSync('teaser-review/results.json',JSON.stringify({samples,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mystery-teaser-001-review
+          path: teaser-review/
