@@ -35,7 +35,16 @@ jobs:
                   info=json.loads(get('https://api.polyhaven.com/files/'+asset))
                   files={}
                   for channel,short in [('diff','diff'),('nor_gl','nor')]:
-                      f=info[channel]['1k']['jpg']; b=get(f['url'])
+                      def walk(obj):
+                          if isinstance(obj,dict):
+                              if isinstance(obj.get('url'),str): yield obj
+                              for v in obj.values(): yield from walk(v)
+                          elif isinstance(obj,list):
+                              for v in obj: yield from walk(v)
+                      suffix='_'+channel+'_1k.jpg'
+                      candidates=[v for v in walk(info) if v['url'].lower().split('?')[0].endswith(suffix)]
+                      if not candidates: raise ValueError('No '+suffix+'; keys '+str(list(info)))
+                      f=candidates[0]; b=get(f['url'])
                       if f.get('md5'): assert hashlib.md5(b).hexdigest()==f['md5']
                       assert b[:2]==b'\xff\xd8'
                       (root/(kind+'-'+short+'.jpg')).write_bytes(b)
