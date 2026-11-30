@@ -2,6 +2,7 @@ name: Hype Teaser 006 integrated logo and Falkfire billboard
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - teeter-hype-006.html
       - logo-lab/007.html
@@ -180,6 +181,7 @@ jobs:
             teeter-hype-006.mp4
             teeter-hype-006-render.json
       - name: Publish only the verified video
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
