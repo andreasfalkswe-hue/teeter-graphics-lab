@@ -118,7 +118,7 @@ function refresh(){document.querySelectorAll('.view').forEach((el,i)=>el.classLi
 function render(v){if(!v)return;const w=v.canvas.clientWidth,h=v.canvas.clientHeight;if(!w||!h)return;if(w!==v.w||h!==v.h){v.w=w;v.h=h;v.r.setSize(w,h,false);v.cam.aspect=w/h;v.cam.updateProjectionMatrix();}updateCamera(v);v.r.render(v.scene,v.cam);}
 function updateCamera(v){const face=v.blend??0,f=heightFactor(v.i);v.root.updateMatrixWorld(true);const h=v.head?.getWorldPosition(new T.Vector3())??new T.Vector3(0,profiles[v.i].height*.89*f,0);
 const center=new T.Vector3(0,.92,0).lerp(h.add(new T.Vector3(0,.065*f,0)),face);
-const fullDist=Math.max(3.8,2.1/(2*Math.tan(33*Math.PI/360)*Math.max(.5,v.cam.aspect)));
+const fullDist=Math.max(3.8,.85/(2*Math.tan(33*Math.PI/360)*Math.max(.25,v.cam.aspect)));
 const closeDist=Math.max(.68,.35/(2*Math.tan(33*Math.PI/360)*Math.max(.25,v.cam.aspect)))*f;
 v.cam.position.copy(center).add(new T.Vector3(0,0,T.MathUtils.lerp(fullDist,closeDist,face)));v.cam.lookAt(center);v.cameraDistance=v.cam.position.distanceTo(center);}
 function animateViews(){if(cameraRaf)return;let last=performance.now();const tick=now=>{cameraRaf=0;let more=false;const dt=Math.min(.05,(now-last)/1000);last=now;for(const v of views){const target=viewMode==='face'&&selected===v.i?1:0;v.blend=T.MathUtils.lerp(v.blend,target,1-Math.exp(-dt*15));if(Math.abs(v.blend-target)<.003)v.blend=target;else more=true;render(v);}if(more)cameraRaf=requestAnimationFrame(tick);};cameraRaf=requestAnimationFrame(tick);}
@@ -140,5 +140,7 @@ scene.add(new T.HemisphereLight(0xe4eeff,0x645044,2.1));const key=new T.Directio
 const canvas=$('c'+i),r=new T.WebGLRenderer({canvas,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.toneMapping=T.ACESFilmicToneMapping;const cam=new T.PerspectiveCamera(33,1,.05,30);cam.position.set(0,.92,3.8);cam.lookAt(0,.92,0);
 const head=body.rest.find(([b])=>/^head$/i.test(b.name))?.[0];const v={i,root,scene,r,cam,canvas,shape,head,blend:0,w:0,h:0};views.push(v);apply(i);let drag=null;canvas.addEventListener('pointerdown',e=>{select(i);drag={id:e.pointerId,x:e.clientX};canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;root.rotation.y+=(e.clientX-drag.x)*.018;drag.x=e.clientX;render(v);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>drag=null);canvas.parentElement.addEventListener('click',()=>select(i));}
 ready=true;$('status').textContent='Original models · drag to rotate';if(parent!==window)parent.postMessage({type:'teeter-artist-ready'},location.origin);refresh();}catch(e){error=String(e);$('status').textContent='Model preview unavailable · '+error;console.error(e);}})();
-new ResizeObserver(()=>views.forEach(render)).observe($('views'));refresh();
+function reportSize(){if(parent===window||!document.body.classList.contains('embed'))return;const c=document.querySelector('.controls').getBoundingClientRect();if(c.height>0)parent.postMessage({type:'teeter-artist-size',height:c.bottom+window.scrollY+8},location.origin);}
+new ResizeObserver(()=>{views.forEach(render);reportSize();}).observe($('views'));
+new ResizeObserver(reportSize).observe(document.querySelector('.controls'));addEventListener('resize',reportSize);refresh();reportSize();
 </script></body></html>
