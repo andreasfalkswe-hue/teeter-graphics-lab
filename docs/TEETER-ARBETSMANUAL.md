@@ -79,3 +79,6 @@ Varje byggspecifikation/beredskapsbesked och byggöverlämning avslutas med saml
 
 ## Dokumentdisciplin (2026-11-30)
 TEETER-START-HERE.md är alltid första ingången och ska ersättas med aktuell status, högst cirka 1–2 sidor; inga ackumulerade checkpoints. Projektloggen bevarar historiken, manualen permanenta regler och backloggen öppna uppgifter. Läs senaste relevanta checkpoint, inte hela historiken rutinmässigt. Äldre status får aldrig övertrumfa senare verifierade fakta. Vid uppdatering: kontrollera aktuell blob-SHA, spara och läs tillbaka. Äldre startfraser som börjar med projektloggen ersätts av startfilens aktuella startfras.
+
+## Produktidentitet vid namnbyte
+Produktens utvecklingslinje, inte filnamnet eller visningsnamnet, avgör vilken huvudversion som ersätts i registret. Vid godkänd efterföljare uppdateras samma produktrad med nytt namn, version och direktlänk; tidigare filer bevaras som reserver. Exempel: Hype 006 ersätter Hype 005 efter teknisk verifiering och användarens slutgodkännande även om den får ett helt nytt namn. Official Trailer är en separat produktlinje. Namnbyte i sig är inte bygg- eller publiceringsgodkännande.
