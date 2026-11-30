@@ -9,6 +9,9 @@ on:
       - .github/workflows/hype-teaser-006.yml
 permissions:
   contents: read
+concurrency:
+  group: hype-teaser-006
+  cancel-in-progress: true
 jobs:
   shots:
     strategy:
@@ -66,7 +69,7 @@ jobs:
             await page.goto('http://127.0.0.1:8765/'+process.env.PAGE,{timeout:90000});
             if(process.env.SHOT==='intro'){
               await page.waitForFunction(()=>!!window.logoLab,{},{timeout:120000});
-              await page.evaluate(()=>logoLab.filmMode());
+              await page.evaluate(()=>{logoLab.filmMode();document.querySelector('#falkLogo').style.display='none';});
               for(let i=0;i<Number(process.env.FRAMES);i++){
                 await page.evaluate(t=>logoLab.seek(t),i/30);
                 await page.screenshot({path:'frames/'+String(i).padStart(4,'0')+'.jpg',type:'jpeg',quality:94,timeout:60000});
@@ -88,7 +91,7 @@ jobs:
             fs.writeFileSync('shot/'+process.env.SHOT+'.json',JSON.stringify({result,errors},null,2));
             assert.equal(result.quality,100);assert.deepEqual(errors,[]);
             if(process.env.SHOT==='arena'){assert.equal(result.count,3);assert.equal(result.failures,0);assert.ok(result.landings.some(l=>l.flips>.85&&l.flips<1.15&&l.forward),'late forward single');assert.ok(result.landings.some(l=>l.flips>1.8&&!l.forward),'male double');assert.ok(result.landings.some(l=>l.transfer&&l.flips>1.8&&l.flips<2.2&&l.twists>1.8&&l.twists<2.2),'Mollis full full');}
-            if(process.env.SHOT==='city'){assert.equal(result.billboardSelected,true);console.log('BILLBOARD_ESTIMATED_VISIBLE_SECONDS',result.billboardEstimatedVisibleSeconds);assert.equal(result.failures,0);assert.ok(result.landings.some(l=>l.flips>1.8&&l.twists>1.8),'full full');assert.ok(result.stretchPeak<.035,'full full straight pose');assert.ok(result.landings.some(l=>l.flips>2.8),'triple');}
+            if(process.env.SHOT==='city'){assert.equal(result.billboardSelected,true);assert.ok(result.billboardEstimatedVisibleSeconds>=.8,'Falkfire sign not sufficiently framed');console.log('BILLBOARD_ESTIMATED_VISIBLE_SECONDS',result.billboardEstimatedVisibleSeconds);assert.equal(result.failures,0);assert.ok(result.landings.some(l=>l.flips>1.8&&l.twists>1.8),'full full');assert.ok(result.stretchPeak<.035,'full full straight pose');assert.ok(result.landings.some(l=>l.flips>2.8),'triple');}
             if(process.env.SHOT==='island'){assert.equal(result.climate.timeMode,'dusk');assert.equal(result.climate.weatherMode,'clear');assert.equal(result.failures,0);assert.ok(result.landings.some(l=>l.flips>2.8&&l.twists>2.8),'full full full');assert.equal(result.apexHeld,true);assert.ok(result.airProgress>=.499&&result.airProgress<=.501);assert.ok(result.colorReveal>.999);assert.ok(result.riseClock>=3.25);}
             })();
           }finally{await browser.close();}
@@ -154,7 +157,7 @@ jobs:
           PY
       - name: Edit and mix cinematic video
         run: |
-          ffmpeg -hide_banner -loglevel error -y -filter_complex_threads 1 -i shots/intro.mp4 -i shots/arena.mp4 -i shots/city.mp4 -i shots/island.mp4 -i score.wav -i falkfire.png -filter_complex "[0:v]settb=AVTB,format=yuv444p[a];[1:v]settb=AVTB,format=yuv444p[b];[2:v]hue=s=0,eq=brightness=0.07:contrast=1.04,settb=AVTB,format=yuv444p[c];[3:v]fade=t=out:st=9.35:d=1.45,settb=AVTB,format=yuv444p[d];[a][b]xfade=transition=fade:duration=0.4:offset=14.9[ab];[ab][c]xfade=transition=fade:duration=0.4:offset=22.4[abc];[abc][d]xfade=transition=fade:duration=0.4:offset=27.2[base];[base][5:v]overlay=x=12:y=10:enable='gte(t,15.3)':format=auto,format=yuv420p[v]" -map "[v]" -map 4:a -c:v libx264 -preset medium -crf 17 -c:a aac -b:a 192k -movflags +faststart -shortest teeter-hype-006.mp4
+          ffmpeg -hide_banner -loglevel error -y -filter_complex_threads 1 -i shots/intro.mp4 -i shots/arena.mp4 -i shots/city.mp4 -i shots/island.mp4 -i score.wav -i falkfire.png -filter_complex "[0:v]settb=AVTB,format=yuv444p[a];[1:v]settb=AVTB,format=yuv444p[b];[2:v]hue=s=0,eq=brightness=0.07:contrast=1.04,settb=AVTB,format=yuv444p[c];[3:v]fade=t=out:st=9.35:d=1.45,settb=AVTB,format=yuv444p[d];[a][b]xfade=transition=fade:duration=0.4:offset=14.9[ab];[ab][c]xfade=transition=fade:duration=0.4:offset=22.4[abc];[abc][d]xfade=transition=fade:duration=0.4:offset=27.2[base];[base][5:v]overlay=x=12:y=10:format=auto,format=yuv420p[v]" -map "[v]" -map 4:a -c:v libx264 -preset medium -crf 17 -c:a aac -b:a 192k -movflags +faststart -shortest teeter-hype-006.mp4
           ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -show_entries format=duration,size teeter-hype-006.mp4
           python3 - <<'PY'
           import json,subprocess
