@@ -389,7 +389,7 @@ async function direct(){
   await focusEl($('gameplayCamera'),850);$('gameplayCamera').querySelector('[data-camera=orbit]').click();await sleep(450);
   clearFocus();$('advancedToggle').click();mark('advanced');await focusEl($('artistOpen'),850);clearFocus();$('artistOpen').click();
   mark('artists');await until(()=>artistFrame?.contentWindow?.artistLab?.state()?.ready,45000);
-  const ad=artistFrame.contentDocument,aw=artistFrame.contentWindow;aw.artistLab.select(0);ad.getElementById('faceView')?.click();await sleep(1200);
+  const ad=artistFrame.contentDocument,aw=artistFrame.contentWindow;const artistSpot=ad.createElement('style');artistSpot.textContent='.teaserFocus{outline:2px solid #e8c988;outline-offset:3px;box-shadow:0 0 15px #e8c98866;border-radius:4px}';ad.head.append(artistSpot);aw.artistLab.select(0);ad.getElementById('faceView')?.click();await sleep(1200);
   aw.artistLab.select(1);await sleep(1100);ad.getElementById('fullView')?.click();await sleep(450);
   await slide(ad.getElementById('bodyShape'),75,1050);clearFocus();await slide(ad.getElementById('height'),36,850);clearFocus();await slide(ad.getElementById('bodyShape'),50,650);clearFocus();
   $('done').click();$('done').click();await until(()=>!dialog.open);dialog.classList.remove('teaserZoom');caption('');
