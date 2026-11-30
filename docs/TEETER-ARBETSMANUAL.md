@@ -76,3 +76,6 @@ Föreslå konkret vid behov: ”Vi har också pratat om X, som fortfarande är p
 
 ## Byggstatus och intelligensnivå – obligatorisk avslutning
 Varje byggspecifikation/beredskapsbesked och byggöverlämning avslutas med samlad aktuell byggstatus och rekommenderad intelligensnivå för nästa konkreta steg (⚡ Direkt, ⚖️ Balanserad, 🧠 Hög). Ange även vad som inväntas och skyddade versioner. Rekommendera nivå men ändra inte användarens modellinställning; ingen ny byggbekräftelse för redan godkänt arbete.
+
+## Dokumentdisciplin (2026-11-30)
+TEETER-START-HERE.md är alltid första ingången och ska ersättas med aktuell status, högst cirka 1–2 sidor; inga ackumulerade checkpoints. Projektloggen bevarar historiken, manualen permanenta regler och backloggen öppna uppgifter. Läs senaste relevanta checkpoint, inte hela historiken rutinmässigt. Äldre status får aldrig övertrumfa senare verifierade fakta. Vid uppdatering: kontrollera aktuell blob-SHA, spara och läs tillbaka. Äldre startfraser som börjar med projektloggen ersätts av startfilens aktuella startfras.
