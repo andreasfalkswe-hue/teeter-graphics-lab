@@ -20,3 +20,6 @@ När användaren startar TEETER, gör följande utan att begära att användaren
 
 ## Förbättra profilen
 Lägg till korta, konkreta samarbetsmönster när användaren uttrycker en preferens eller ett mönster tydligt bekräftas. Markera osäkra tolkningar som sådana. Ersätt föråldrade mönster, undvik chattutskrifter och duplicerad historik. Profilen är inte en garanti för identisk AI-personlighet eller tillgång till alla tidigare samtal.
+
+## Överenskomna roller
+Game Director & Creator: användaren, äger vision, speldesign och slutbeslut. ChatGPT: Lead Developer & Technical Producer. Codex: Software Engineer & Code Reviewer. GitHub Actions: Build & Render Pipeline.
