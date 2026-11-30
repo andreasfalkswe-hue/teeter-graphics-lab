@@ -4,6 +4,7 @@ window.exportUltraActors=async()=>{
  if(!window.integratedLab.ready())throw Error('Artists not ready');
  window.ultraCapture=true;
  window.sequenceLab.start(-2);
+ a.name='ULTRA_ARTIST_A';b.name='ULTRA_ARTIST_B';board.name='ULTRA_BOARD';baseGroup.name='ULTRA_BASE';
  const roots=[a,b,baseGroup,board,...[...hairStates.values()].flatMap(h=>h.segments)];
  // Hide original collision-reference skin; the fitted visible garment meshes remain.
  for(const root of roots)root.traverse(o=>{if(o.userData.collisionReference)o.visible=false;});
@@ -32,7 +33,8 @@ window.exportUltraActors=async()=>{
  // The captured frame transforms are reset to time zero, and actual skin rig is retained.
  for(const root of roots)root.updateMatrixWorld(true);
  const clip=new T.AnimationClip('TEETER_10s',duration,tracks);
- const glb=await new GLTFExporter().parseAsync(roots,{binary:true,onlyVisible:true,animations:[clip],trs:true});
+ const sharedScene=new T.Scene();for(const root of roots)sharedScene.add(root);let nodeId=0;sharedScene.traverse(o=>{if(!o.name)o.name='TEETER_NODE_'+(++nodeId);});sharedScene.updateMatrixWorld(true);
+ const glb=await new GLTFExporter().parseAsync(sharedScene,{binary:true,onlyVisible:true,animations:[clip],trs:true});
  const bytes=new Uint8Array(glb);let str='';for(let i=0;i<bytes.length;i+=16384)str+=String.fromCharCode(...bytes.subarray(i,i+16384));
  return {base64:btoa(str),duration,frames:times.length,tracks:tracks.length,artists:bodies.map(b=>b.profile.id)};
 };
