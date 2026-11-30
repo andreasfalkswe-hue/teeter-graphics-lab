@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TEETER · Weather Lab 0.01</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#090d15;color:#f1eee8;overflow:hidden;font:13px system-ui,-apple-system,sans-serif;overscroll-behavior:none}button{font:inherit;color:inherit;background:#0e1520a0;border:1px solid #dbcfad48;border-radius:7px;min-height:44px;padding:8px 12px;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}button[aria-pressed=true]{background:#e5c99427;border-color:#e5c994;color:#ffe9b5}button:disabled{opacity:.5;pointer-events:none}button:focus-visible,input:focus-visible{outline:2px solid #e5c994}#stage{position:fixed;inset:0}#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#090d15}#stage:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#05080e88,transparent 23%,transparent 66%,#05080eb8);pointer-events:none}#head{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}h1{font-size:12px;letter-spacing:.23em;font-weight:600;margin:0;text-shadow:0 2px 6px #000}h1 small{display:block;color:#e5c994;font-size:9px;letter-spacing:.14em;margin-top:4px}#panel{position:fixed;z-index:3;left:50%;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(590px,94vw);padding:10px 12px;border:1px solid #e5c99450;border-radius:12px;background:linear-gradient(130deg,#141b25de,#080c14a6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 24px #0005}#envs,#levels,#timeButtons{display:flex;gap:6px}#envs button,#levels button,#timeButtons button{flex:1;letter-spacing:.08em;font-size:10px;min-width:0}#envs button{min-height:40px}#controls{margin-top:8px;display:grid;grid-template-columns:1fr;gap:8px}#groupTitle,#timeTitle{font-size:9px;letter-spacing:.15em;color:#e5c994;display:block;margin-bottom:5px}#levels button{min-height:44px}#timeButtons button{min-height:40px}#timeGroup[hidden],#controls[hidden]{display:none}#bottom{display:flex;align-items:center;gap:10px;margin-top:8px}#quality{width:90px;accent-color:#e5c994;touch-action:pan-y}#qualityLabel{font-size:10px;color:#ddd5c1}#telemetry{font-size:9px;flex:1;text-align:right;color:#c7c9cb;font-variant-numeric:tabular-nums}#status{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;font-size:13px;text-shadow:0 2px 10px #000;letter-spacing:.09em}#status:empty{display:none}#hidePanel{pointer-events:auto;font-size:10px;min-height:40px}#panel[hidden]{display:none}
+@media(min-width:650px) and (orientation:landscape){#panel{width:min(700px,91vw);padding:8px 12px}#controls{grid-template-columns:2fr 1fr;gap:12px;margin-top:6px}#controls.indoor{grid-template-columns:1fr}#bottom{margin-top:5px}#envs button,#levels button,#timeButtons button{min-height:38px}}
+@media(max-height:420px) and (orientation:landscape){#panel{width:min(640px,85vw)}#head{top:5px}}
+@media(orientation:portrait){#panel{bottom:max(18px,env(safe-area-inset-bottom))}#head{top:max(14px,env(safe-area-inset-top))}}
+</style></head>
+<body><main id="stage"></main><header id="head"><h1>TEETER<small>WEATHER LAB · 0.01</small></h1><button id="hidePanel" aria-expanded="true" aria-controls="panel">HIDE CONTROLS</button></header><div id="status">Loading 3D environment…</div>
+<section id="panel" aria-label="Weather lab controls">
+<div id="envs"><button data-env="arena">ARENA</button><button data-env="city">SHIBUYA</button><button data-env="island">CASTAWAY</button></div>
+<div id="controls"><div><span id="groupTitle">WEATHER</span><div id="levels"><button data-level="0">CLEAR</button><button data-level="1">CLOUDY</button><button data-level="2">STORM</button></div></div><div id="timeGroup"><span id="timeTitle">TIME OF DAY</span><div id="timeButtons"><button data-night="false">DAY</button><button data-night="true">NIGHT</button></div></div></div>
+<div id="bottom"><label id="qualityLabel" for="quality">QUALITY</label><input id="quality" type="range" min="0" max="100" step="1" value="55"><output id="qualityOut">55%</output><span id="telemetry">Visual only</span></div></section>
+<script>
+const $=id=>document.getElementById(id);
+const urls={arena:'../arena-weather-001.html',city:'../environment-lab/shibuya-weather-001.html',island:'../environment-lab/island-weather-001.html'};
+const prefs={arena:{lighting:1},city:{level:0,night:false},island:{level:0,night:false}};let quality=55,env='city',active=null,busy=false,error=null,request=0,hidden=false;
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function refresh(){
+ const indoor=env==='arena';$('groupTitle').textContent=indoor?'LIGHTING ATMOSPHERE':'WEATHER';$('timeGroup').hidden=indoor;$('controls').classList.toggle('indoor',indoor);
+ for(const b of $('envs').querySelectorAll('button')){b.disabled=busy;b.setAttribute('aria-pressed',String(b.dataset.env===env));}
+ for(const b of $('levels').querySelectorAll('button')){const i=Number(b.dataset.level);b.textContent=(indoor?['DARK SHOW','CINEMATIC','BRIGHT TRAINING']:['CLEAR','CLOUDY','STORM'])[i];b.disabled=busy;b.setAttribute('aria-pressed',String((indoor?prefs.arena.lighting:prefs[env].level)===i));}
+ for(const b of $('timeButtons').querySelectorAll('button')){b.disabled=busy;b.setAttribute('aria-pressed',String(prefs[env].night===(b.dataset.night==='true')));}
+ $('quality').value=quality;$('qualityOut').textContent=quality+'%';
+}
+function apply(){active?.contentWindow?.weatherLabScene?.configure({...prefs[env],quality});refresh();}
+async function select(next){
+ if(!Object.hasOwn(urls,next)||busy||(active&&env===next))return false;
+ busy=true;error=null;env=next;const token=++request;refresh();$('status').textContent='Loading '+(env==='city'?'Shibuya':env==='island'?'Castaway':'Arena')+'…';
+ active?.remove();active=null;
+ const f=document.createElement('iframe');f.title='Live 3D '+env;f.dataset.env=env;f.src=urls[env];f.style.opacity='0';$('stage').append(f);
+ try{
+ await new Promise((ok,no)=>{const timer=setTimeout(()=>no(Error('Scene load timed out')),45000);f.addEventListener('load',()=>{clearTimeout(timer);ok();},{once:true});});
+ const d=f.contentDocument,w=f.contentWindow,style=d.createElement('style');style.textContent='header,footer,#arenaWordmark,#status,#cityHud,#cityPanel,#islandHud,#cityOptions,#cityQuality,#lab,#touchLayer{display:none!important}';d.head.append(style);
+ for(const id of ['cityQuality','cityOptions','cityReset']){const el=d.getElementById(id);if(el?.closest('aside'))el.closest('aside').style.display='none';}
+ const start=performance.now();while(!w.teeterBooted||!w.weatherLabScene?.report().ready){if(performance.now()-start>45000)throw Error('3D models not ready');await pause(100);}
+ if(token!==request){f.remove();return false;}active=f;apply();f.style.opacity='1';$('status').textContent='';return true;
+ }catch(e){error=String(e);f.remove();$('status').textContent='Preview unavailable · select environment again';return false;}finally{busy=false;refresh();}
+}
+$('envs').onclick=e=>{const b=e.target.closest('button[data-env]');if(b)select(b.dataset.env);};
+$('levels').onclick=e=>{const b=e.target.closest('button[data-level]');if(!b||busy)return;const value=Number(b.dataset.level);if(env==='arena')prefs.arena.lighting=value;else prefs[env].level=value;apply();};
+$('timeButtons').onclick=e=>{const b=e.target.closest('button[data-night]');if(!b||busy||env==='arena')return;prefs[env].night=b.dataset.night==='true';apply();};
+$('quality').oninput=e=>{quality=Number(e.target.value);apply();};
+$('hidePanel').onclick=()=>{hidden=!hidden;$('panel').hidden=hidden;$('hidePanel').textContent=hidden?'SHOW CONTROLS':'HIDE CONTROLS';$('hidePanel').setAttribute('aria-expanded',String(!hidden));};
+window.weatherLab={state:()=>({env,busy,error,quality,prefs:structuredClone(prefs),hidden,scene:active?.contentWindow?.weatherLabScene?.report()??null}),select};
+setInterval(()=>{const s=active?.contentWindow?.weatherLabScene?.report();if(s)$('telemetry').textContent=(s.env==='arena'?'Indoor · no weather':s.rain?.visible?'Rain '+s.rain.count:'No rain')+' · '+Math.round(s.triangles/1000)+'k tris';},650);
+refresh();select('city');
+</script></body></html>
