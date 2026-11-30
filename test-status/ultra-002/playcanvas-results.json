@@ -13,7 +13,7 @@
         "playing": false,
         "fps": 0,
         "frameCount": 1,
-        "loadMs": 419.1000000000058,
+        "loadMs": 434.79999999998836,
         "error": null,
         "clip": 10,
         "sceneObjects": 133,
@@ -30,9 +30,9 @@
         "backend": "WebGL 2",
         "time": 0,
         "playing": false,
-        "fps": 4.669515070859891,
-        "frameCount": 38,
-        "loadMs": 419.1000000000058,
+        "fps": 4.469423556096852,
+        "frameCount": 46,
+        "loadMs": 434.79999999998836,
         "error": null,
         "clip": 10,
         "sceneObjects": 133,
@@ -41,7 +41,7 @@
           1.3440117835998535,
           0
         ],
-        "colors": 250
+        "colors": 252
       },
       "first": {
         "ready": true,
@@ -50,9 +50,9 @@
         "backend": "WebGL 2",
         "time": 3.55,
         "playing": false,
-        "fps": 3.3396415451408217,
-        "frameCount": 80,
-        "loadMs": 419.1000000000058,
+        "fps": 3.1497303043426905,
+        "frameCount": 85,
+        "loadMs": 434.79999999998836,
         "error": null,
         "clip": 10,
         "sceneObjects": 133,
@@ -61,7 +61,7 @@
           1.634496716221841,
           0
         ],
-        "colors": 266
+        "colors": 264
       },
       "flight": {
         "ready": true,
@@ -70,9 +70,9 @@
         "backend": "WebGL 2",
         "time": 4,
         "playing": false,
-        "fps": 3.077049314843686,
-        "frameCount": 122,
-        "loadMs": 419.1000000000058,
+        "fps": 3.032976031906908,
+        "frameCount": 124,
+        "loadMs": 434.79999999998836,
         "error": null,
         "clip": 10,
         "sceneObjects": 133,
@@ -81,7 +81,7 @@
           2.3642518520355225,
           0
         ],
-        "colors": 251
+        "colors": 257
       },
       "errors": []
     },
@@ -97,7 +97,7 @@
         "playing": false,
         "fps": 0,
         "frameCount": 1,
-        "loadMs": 452.79999999998836,
+        "loadMs": 604.7000000000116,
         "error": null,
         "clip": 10,
         "sceneObjects": 557,
@@ -114,9 +114,9 @@
         "backend": "WebGL 2",
         "time": 0,
         "playing": false,
-        "fps": 5.128336624016001,
-        "frameCount": 38,
-        "loadMs": 452.79999999998836,
+        "fps": 3.498674876890378,
+        "frameCount": 44,
+        "loadMs": 604.7000000000116,
         "error": null,
         "clip": 10,
         "sceneObjects": 557,
@@ -125,7 +125,7 @@
           1.3440117835998535,
           0
         ],
-        "colors": 330
+        "colors": 342
       },
       "first": {
         "ready": true,
@@ -134,9 +134,9 @@
         "backend": "WebGL 2",
         "time": 3.55,
         "playing": false,
-        "fps": 3.1278346001063464,
-        "frameCount": 74,
-        "loadMs": 452.79999999998836,
+        "fps": 2.8454055592111116,
+        "frameCount": 81,
+        "loadMs": 604.7000000000116,
         "error": null,
         "clip": 10,
         "sceneObjects": 557,
@@ -145,7 +145,7 @@
           1.634496716221841,
           0
         ],
-        "colors": 343
+        "colors": 348
       },
       "flight": {
         "ready": true,
@@ -154,9 +154,9 @@
         "backend": "WebGL 2",
         "time": 4,
         "playing": false,
-        "fps": 2.7869126581572936,
+        "fps": 2.749881755084531,
         "frameCount": 114,
-        "loadMs": 452.79999999998836,
+        "loadMs": 604.7000000000116,
         "error": null,
         "clip": 10,
         "sceneObjects": 557,
@@ -165,7 +165,7 @@
           2.3642518520355225,
           0
         ],
-        "colors": 343
+        "colors": 341
       },
       "errors": []
     },
@@ -181,7 +181,7 @@
         "playing": false,
         "fps": 0,
         "frameCount": 1,
-        "loadMs": 384,
+        "loadMs": 508.29999999998836,
         "error": null,
         "clip": 10,
         "sceneObjects": 139,
@@ -198,9 +198,9 @@
         "backend": "WebGL 2",
         "time": 0,
         "playing": false,
-        "fps": 5.217572785140352,
-        "frameCount": 38,
-        "loadMs": 384,
+        "fps": 3.993490610305203,
+        "frameCount": 46,
+        "loadMs": 508.29999999998836,
         "error": null,
         "clip": 10,
         "sceneObjects": 139,
@@ -209,7 +209,7 @@
           1.3440117835998535,
           0
         ],
-        "colors": 163
+        "colors": 151
       },
       "first": {
         "ready": true,
@@ -218,9 +218,9 @@
         "backend": "WebGL 2",
         "time": 3.55,
         "playing": false,
-        "fps": 3.281808933083916,
-        "frameCount": 78,
-        "loadMs": 384,
+        "fps": 3.049675400174593,
+        "frameCount": 86,
+        "loadMs": 508.29999999998836,
         "error": null,
         "clip": 10,
         "sceneObjects": 139,
@@ -229,7 +229,7 @@
           1.634496716221841,
           0
         ],
-        "colors": 399
+        "colors": 379
       },
       "flight": {
         "ready": true,
@@ -238,9 +238,9 @@
         "backend": "WebGL 2",
         "time": 4,
         "playing": false,
-        "fps": 2.814372437162099,
-        "frameCount": 118,
-        "loadMs": 384,
+        "fps": 2.739832367922956,
+        "frameCount": 127,
+        "loadMs": 508.29999999998836,
         "error": null,
         "clip": 10,
         "sceneObjects": 139,
@@ -249,7 +249,7 @@
           2.3642518520355225,
           0
         ],
-        "colors": 369
+        "colors": 359
       },
       "errors": []
     }
