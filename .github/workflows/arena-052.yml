@@ -1,0 +1,209 @@
+name: Arena 052 integration verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - arena-052.html
+      - .github/workflows/arena-052.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p review-052
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          for file,sha in [('arena-050.html','21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9'),('master-lab-014.html','36db08413983abbc288272a2c0f54798f2183e78'),('arena-051.html','f0a194db7ffd8206026911ed0519c1d8e8488f9f')]:
+            b=Path(file).read_bytes();assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==sha,file
+          old=Path('arena-051.html').read_text();new=Path('arena-052.html').read_text()
+          def physics(x):return x[x.index('function playFrame(dt)'):x.index('function frame(')]
+          assert physics(old)==physics(new),'physics modified'
+          for version in ('050','052'):
+            s=Path(f'arena-{version}.html').read_text()
+            hook=r"""
+          const qaOriginalA=a,qaOriginalB=b;
+          const qaState=()=>({ready,playing,intro:introStart>=0,phase:game?.phase??null,t:game?.t??0,j:game?.j??null,energy:game?.energy??0,count:game?.count??0,rot:game?.rot??0,tw:game?.tw??0,forward:!!game?.forward,transfer:!!game?.transfer,queued:game?.nextSide??null,order:a===qaOriginalA&&b===qaOriginalB?0:1,angle:board.rotation.z,camera:camera.position.toArray()});
+          function qaReset(){clearHands();if(a!==qaOriginalA){[a,b]=[b,a];[bodies[0],bodies[1]]=[bodies[1],bodies[0]];[rigs[0],rigs[1]]=[rigs[1],rigs[0]];}introStart=-1;game={j:0,phase:'wait',t:0,angle:limit,rot:0,count:0,quality:1,energy:.30,streak:0,window:false,nextSide:null,transfer:false};bend=[0,0];}
+          function qaStep(dt=.01){bend=[0,0];return playFrame(dt);}
+          function qaUntil(phase,max=400){for(let i=0;i<max&&game.phase!==phase;i++)qaStep();if(game.phase!==phase)throw Error('Expected '+phase+' got '+game.phase);}
+          function qaHand(i,x,y){Object.assign(hands[i],{id:100+i,x,y,cx:x,cy:y,value:0,dx:0,armed:false,kick:false,gestureAt:0,gestureDelta:0,curveAt:0,curveUp:0,curveX:0,forwardAt:0,nextTravel:0});}
+          function qaMove(i,x,y){touch({pointerId:100+i,clientX:x,clientY:y});}
+          window.qaArena={state:qaState,flight:(j,count,u,transfer=false)=>{qaReset();game.j=j;game.count=count;game.startPress=true;qaUntil('air');game.t=u*game.duration;game.transfer=transfer;game.straightLock=true;},regression:()=>{
+            const out={};qaReset();game.startPress=true;qaUntil('air');out.first={j:game.j,duration:game.duration,energy:game.energy};
+            const energy=[];for(let n=0;n<4;n++){qaUntil('press');game.pressAt=performance.now();game.launchAt=performance.now();qaUntil('air');energy.push({energy:game.energy,j:game.j,duration:game.duration,count:game.count});}out.energy=energy;
+            qaReset();qaHand(0,100,200);qaMove(0,100,145);game.startPress=true;qaUntil('air');out.vertical={forward:game.forward,spin:game.spin};qaReset();qaHand(0,100,200);qaMove(0,100,150);qaMove(0,165,150);game.startPress=true;qaUntil('air');out.curved={forward:game.forward,spin:game.spin};
+            qaReset();game.startPress=true;qaUntil('air');qaHand(0,100,200);qaMove(0,100,260);for(let n=0;n<25;n++)qaStep();out.backflip={forward:game.forward,spin:game.spin,rot:game.rot};
+            qaReset();game.startPress=true;qaUntil('air');game.t=.35*game.duration;game.straightLock=false;qaHand(0,100,200);game.twOrigin=100;qaMove(0,160,200);for(let n=0;n<15;n++)qaStep();out.twist={direction:game.twDir,tw:game.tw};
+            qaReset();game.startPress=true;qaUntil('air');game.energy=.8;game.t=.4*game.duration;game.straightLock=true;qaHand(0,100,200);hands[0].value=-.4;qaMove(0,160,200);out.queued=game.nextSide;
+            game.transfer=true;game.nextSide=null;game.spin=false;game.rot=0;game.tw=0;game.twVel=0;game.twDir=0;game.t=game.duration-.005;clearHands();qaStep();out.transfer={order:qaState().order,j:game.j,phase:game.phase,energy:game.energy};
+            qaReset();game.startPress=true;qaUntil('air');qaUntil('press');game.pressAt=0;game.launchAt=0;qaUntil('settling');out.missed={energy:game.energy,phase:game.phase};qaReset();return out;
+          },crash:(dir,yaw)=>{qaReset();game={j:0,phase:'failure',t:0,angle:limit,rot:dir*1.65,count:1,quality:0,energy:.30,streak:0,window:false,nextSide:null,transfer:false,duration:1.75,landFlip:dir*1.65,landTwist:yaw,fallDir:dir,fallYaw:yaw,fallSpeed:6,fallY:null,fallV:0};},reset:qaReset};
+          // Drive the original full game frame with regular dt, never set hop counts or flight times.
+          // Only rasterization/RAF scheduling are bypassed during fast numerical replay.
+          window.qaNaturalSeries=(hops=26)=>{
+            qaReset();resetTransitions();resetBalance();resetSecondaryMotion();clearSurfaces();flexRing.fill(0);flexVelocity.fill(0);flexPrevious.fill(0);
+            let heldFor=-1,contactFor=-1,steps=0,maxLengthError=0,maxRightDrift=0,allRows=[],series=[],peakRows={},failure=null;
+            qaHand(0,100,200);qaHand(1,700,200);qaMove(0,100,158);qaMove(1,700,245);
+            window.__qaFast=true;
+            try{
+              while(game.count<hops&&steps++<hops*60){
+                if(game.phase==='air'&&game.count!==heldFor){
+                  heldFor=game.count;const other=1-game.j;
+                  qaMove(other,other===0?100:700,158);
+                  series.push({index:game.count,artist:bodies[game.j].profile.sex,energy:game.energy,duration:game.duration});
+                }
+                if(game.phase==='air'&&contactWindow(game)&&contactFor!==game.count){
+                  contactFor=game.count;const j=game.j,o=1-j;
+                  qaMove(j,j===0?100:700,225);
+                  qaMove(o,o===0?100:700,210);qaMove(o,o===0?100:700,158);
+                }
+                frame(previous+75);
+                if(game.phase==='failure'||game.phase==='settling'){failure={phase:game.phase,count:game.count,energy:game.energy};break;}
+                if(typeof individualRows!=='undefined')for(const row of individualRows){
+                  if(game.phase!=='air'||bodies[game.j].profile.sex!==row.artist)throw Error('style applied outside own flight');
+                  const key=row.artist+':'+row.index;
+                  if(!peakRows[key]||peakRows[key].weight<row.weight)peakRows[key]={...structuredClone(row),heldValue:hands[game.j].value,flightArtist:bodies[game.j].profile.sex,phase:game.phase};
+                  maxLengthError=Math.max(maxLengthError,...row.beforeLengths.flatMap((l,i)=>l.map((v,k)=>Math.abs(v-row.afterLengths[i][k]))));
+                  maxRightDrift=Math.max(maxRightDrift,row.rightDrift||0);
+                  if(row.u>.94||row.u<.04)throw Error('style outside flight envelope');
+                }
+              }
+              return {count:game.count,series,peaks:Object.values(peakRows),cadence:window.individualLab?.cadence?.(),steps,maxLengthError,maxRightDrift,failure};
+            }finally{window.__qaFast=false;previous=performance.now();qaReset();}
+          };
+          window.qaStyleProbe=(kind)=>{
+            qaReset();game.j=kind.startsWith('female')?1:0;game.startPress=true;qaUntil('air');game.t=game.duration*.36;game.straightLock=true;qaHand(game.j,game.j?700:100,200);qaMove(game.j,game.j?700:100,150);
+            if(game.j===0){const c=individualCadenceFor(game.count);c.selected=true;c.next=1;}
+            if(kind.includes('transfer'))game.transfer=true;
+            if(kind.includes('tuck')){game.spin=true;game.tuck=.8;hands[game.j].value=.8;}
+            if(kind.includes('twist')){game.tw=.6;game.twVel=3;game.twDir=1;game.straightLock=false;}
+            if(kind.includes('late'))game.t=game.duration*.965;
+            if(kind.includes('contact')){game.t=game.duration-.005;game.spin=false;game.rot=0;game.tw=0;game.twVel=0;}
+            window.__qaFast=true;try{frame(previous+10);return {phase:game.phase,rows:window.individualLab.report()};}finally{window.__qaFast=false;previous=performance.now();qaReset();}
+          };
+          """
+            target='</script></html>'
+            assert target in s
+            assert 'function frame(now){requestAnimationFrame(frame);' in s
+            s=s.replace('function frame(now){requestAnimationFrame(frame);','function frame(now){if(!window.__qaFast)requestAnimationFrame(frame);',1)
+            if version=='052':
+              assert 'try{r.render(scene,camera);}finally{restoreIndividual();}' in s
+              s=s.replace('try{r.render(scene,camera);}finally{restoreIndividual();}','try{if(!window.__qaFast)r.render(scene,camera);}finally{restoreIndividual();}',1)
+            Path(f'qa-arena-{version}.html').write_text(s.replace(target,hook+target))
+          PY
+          python3 -m http.server 8765 >/tmp/arena-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const results=[],errors=[];
+          try{
+            let baseline;
+            for(const version of ['050','052']){
+              const page=await browser.newPage({viewport:{width:932,height:430},hasTouch:true,recordVideo:version==='052'?{dir:'review-052',size:{width:932,height:430}}:undefined});
+              page.on('pageerror',e=>errors.push(version+': '+String(e)));
+              try{
+                await page.goto('http://127.0.0.1:8765/qa-arena-'+version+'.html');
+                await page.waitForFunction(()=>window.teeterBooted&&window.qaArena?.state().ready,{},{timeout:90000});
+                await page.screenshot({path:'review-052/'+version+'-prelude.png'});
+                assert.equal(await page.locator('#play').isVisible(),true);
+                if(version==='052'){
+                  assert.equal(await page.locator('#lab').isVisible(),false);
+                  const outfit=await page.evaluate(()=>window.crashLab.outfits());
+                  assert.ok(outfit.every(o=>o.masked===1&&o.parts.length===2));
+                  results.push({kind:'outfits',outfit});
+                }
+                if(version==='052'){
+                  const before=await page.evaluate(()=>window.arena49.state().camera);
+                  await page.mouse.move(400,170);await page.mouse.down();await page.mouse.move(650,260,{steps:10});await page.mouse.up();await page.mouse.wheel(0,350);await page.waitForTimeout(300);
+                  const after=await page.evaluate(()=>window.arena49.state().camera);assert.deepEqual(after,before);
+                  const menu=await page.evaluate(()=>{const title=document.querySelector('#arenaWordmark .word'),credit=document.querySelector('#arenaWordmark .credit'),logo=document.querySelector('.falkCredit');return {font:parseFloat(getComputedStyle(title).fontSize),opacity:Number(getComputedStyle(title).opacity),titleY:title.getBoundingClientRect().top,creditY:credit.getBoundingClientRect().top,logoX:logo.getBoundingClientRect().left};});
+                  assert.ok(menu.opacity<1&&menu.creditY>menu.titleY&&menu.logoX<40);
+                  results.push({kind:'menu',menu,cameraLocked:true});
+                }
+                const entryStart=Date.now();
+                await page.click('#play');
+                if(version==='052'){await page.waitForTimeout(850);assert.equal(await page.evaluate(()=>window.qaArena.state().playing),false);assert.equal(await page.evaluate(()=>document.body.classList.contains('entering')),true);}
+                await page.waitForFunction(()=>window.qaArena.state().playing&&!window.qaArena.state().intro,{},{timeout:45000});
+                await page.screenshot({path:'review-052/'+version+'-arena.png'});
+                // Real browser pointer input: right board-side presses down and starts left flight.
+                await page.mouse.move(700,150);await page.mouse.down();await page.mouse.move(700,235,{steps:5});await page.mouse.up();
+                await page.waitForFunction(()=>window.qaArena.state().phase==='air',{},{timeout:25000});
+                results.push({kind:'pointer',version,state:await page.evaluate(()=>window.qaArena.state())});
+                const out=await page.evaluate(()=>window.qaArena.regression());
+                assert.ok(out.energy.every((x,i)=>i===0?x.energy>.30:x.energy>out.energy[i-1].energy));
+                assert.equal(out.vertical.forward,false);assert.equal(out.curved.forward,true);
+                assert.ok(out.backflip.spin&&!out.backflip.forward&&out.backflip.rot>0);
+                assert.ok(out.twist.direction!==0&&Math.abs(out.twist.tw)>0);
+                assert.equal(out.queued,0);assert.equal(out.transfer.order,1);assert.equal(out.transfer.j,1);
+                assert.ok(out.missed.energy<=.05&&out.missed.phase==='settling');
+                results.push({kind:'logic',version,out});
+                if(version==='050')baseline=out;else assert.deepEqual(out,baseline);
+                if(version==='052'){
+                  // Continuous real game simulation: both thumbs held, timing through original touch().
+                  const series=await page.evaluate(()=>window.qaNaturalSeries(26));
+                  console.log('NATURAL_SERIES',JSON.stringify({count:series.count,steps:series.steps,failure:series.failure,cadence:series.cadence,peakCount:series.peaks.length,maxLengthError:series.maxLengthError,maxRightDrift:series.maxRightDrift,peaks:series.peaks.map(r=>({artist:r.artist,index:r.index,ownHop:r.ownHop,weight:r.weight,held:r.heldValue,knee:r.after?.knee,ankle:r.after?.ankle,kneeLift:r.leftKneeLift,kneeForward:r.leftKneeForward}))}));
+                  assert.equal(series.failure,null);assert.equal(series.count,26);
+                  const f=series.peaks.filter(r=>r.artist==='female'),m=series.peaks.filter(r=>r.artist==='male');
+                  assert.equal(f.length,13);assert.ok(f.every(r=>r.weight>.95&&r.after.knee<=.095&&r.after.ankle<=.09&&r.after.knee<=r.before.knee+1e-5&&r.after.ankle<=r.before.ankle+1e-5));
+                  assert.ok(m.length>=2&&m.every(r=>r.weight>.8&&r.heldValue<-.25&&r.leftKneeLift>.015&&r.leftKneeForward>.10));
+                  assert.ok(series.cadence.events.every((n,i)=>n-(i?series.cadence.events[i-1]:0)>=4&&n-(i?series.cadence.events[i-1]:0)<=6));
+                  assert.ok(series.maxLengthError<1e-5&&series.maxRightDrift<1e-5);
+                  results.push({kind:'natural-own-flight-series',series});
+                  const probes=[];
+                  for(const kind of ['male-straight','male-tuck','male-twist','male-transfer','male-late','male-contact','female-tuck','female-twist','female-transfer','female-late','female-contact']){
+                    const result=await page.evaluate(k=>window.qaStyleProbe(k),kind);
+                    probes.push({kind,...result});
+                    const expected=['male-straight','female-tuck','female-twist','female-transfer'].includes(kind);
+                    assert.equal(result.rows.length,expected?1:0,kind);
+                    if(expected){const r=result.rows[0];assert.equal(r.artist,kind.split('-')[0]);assert.ok(r.beforeLengths.every((l,j)=>l.every((v,k)=>Math.abs(v-r.afterLengths[j][k])<1e-5)));if(r.artist==='female')assert.ok(r.after.knee<=r.before.knee+1e-5&&r.after.ankle<=r.before.ankle+1e-5);}
+                  }
+                  console.log('CONFLICT_PROBES',JSON.stringify(probes));
+                  results.push({kind:'conflict-probes',probes});
+                  // Real rendered straight-female sample, no male on the support side.
+                  await page.evaluate(()=>window.qaArena.flight(1,1,.28));
+                  await page.waitForFunction(()=>window.individualLab.report().some(r=>r.artist==='female'&&r.weight>.95),{},{timeout:12000});
+                  await page.screenshot({path:'review-052/female-straight.png'});
+                  await page.evaluate(()=>{window.individualLab.setEnabled(false);window.qaArena.flight(1,5,.35);});await page.waitForTimeout(150);assert.deepEqual(await page.evaluate(()=>window.individualLab.report()),[]);await page.evaluate(()=>window.individualLab.setEnabled(true));
+                  for(const [name,dir,yaw] of [['front',1,0],['back',-1,0],['side',-1,1.35]]){
+                    await page.evaluate(([d,y])=>window.qaArena.crash(d,y),[dir,yaw]);
+                    await page.waitForFunction(()=>window.qaArena.state().phase==='failure'&&window.qaArena.state().t>.35,{},{timeout:25000});
+                    const sample=await page.evaluate(()=>window.crashLab.report());
+                    assert.ok(sample?.chains?.length===4&&sample.chains.every(c=>Number.isFinite(c.upperError)&&Number.isFinite(c.lowerError)&&c.upperError<.04&&c.lowerError<.04));
+                    assert.ok(Number.isFinite(sample?.head?.pitch));
+                    await page.screenshot({path:'review-052/crash-'+name+'.png'});
+                    await page.waitForFunction(()=>window.qaArena.state().phase==='wait',{},{timeout:30000});
+                    results.push({kind:'crash',name,completed:true,sample});
+                  }
+                  await page.click('#play');await page.waitForFunction(()=>!window.qaArena.state().playing);
+                  assert.deepEqual(await page.evaluate(()=>window.arena49.state().artists),['male-middle','female-middle']);
+                  await page.setViewportSize({width:430,height:932});
+                  await page.click('#play');await page.waitForFunction(()=>window.qaArena.state().playing&&!window.qaArena.state().intro,{},{timeout:45000});
+                  await page.screenshot({path:'review-052/portrait.png'});
+                  await page.mouse.move(330,350);await page.mouse.down();await page.mouse.move(330,455,{steps:5});await page.mouse.up();
+                  await page.waitForFunction(()=>window.qaArena.state().phase==='air',{},{timeout:25000});
+                  const state=await page.evaluate(()=>window.arena49.state());
+                  assert.ok(state.camera.every(Number.isFinite));results.push({kind:'portrait',state});
+                }
+              }finally{await page.close();}
+            }
+            assert.deepEqual(errors,[]);
+          }catch(e){results.push({error:String(e)});throw e;}
+          finally{fs.writeFileSync('review-052/results.json',JSON.stringify({results,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-052-review
+          path: review-052/
