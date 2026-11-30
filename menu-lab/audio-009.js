@@ -57,7 +57,7 @@ function hitSound(kind,power=.5){if(!audio||audio.state!=='running')return;const
   resuming=task;try{return await task;}finally{if(resuming===task)resuming=null;}
  }
  async function unlock(){return recover(true);}
- async function restore(){returnOffer=false;if(started&&audio?.state==='running'){const old=audio;stopTimer();audio=null;old.close().catch(()=>{});musicBeat-=musicBeat%8;}const ok=await recover(true);returnOffer=!ok;notify();return ok;}
+ async function restore(){clearRetries();returnOffer=false;if(started&&audio?.state==='running'){const old=audio;stopTimer();audio=null;old.close().catch(()=>{});musicBeat-=musicBeat%8;}const ok=await recover(true);returnOffer=!ok;notify();return ok;}
  function start(){if(audio?.state!=='running')return false;wantsSound=true;if(started){ensureTimer();tick();notify();return false;}started=true;startCount++;musicNext=audio.currentTime+.04;log('theme-start');tick();ensureTimer();notify();return true;}
  function onReturn(){if(document.hidden||!wantsSound||!started)return;if(leftPage){leftPage=false;returnOffer=true;notify();}clearRetries();recover();for(const delay of [350,1100,2400])retryTimers.push(setTimeout(()=>{if(!document.hidden&&wantsSound&&(audio?.state!=='running'||timer===null||recoveryNeeded))recover();},delay));}
  function onLeave(){leftPage=true;clearRetries();stopTimer();/* Let iOS manage interruptions; avoid racing suspend/resume. */notify();}
