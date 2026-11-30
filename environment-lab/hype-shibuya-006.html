@@ -39,7 +39,12 @@ function batchCity(parent){const buckets=new Map();for(const o of [...parent.chi
 // Street lamps and lane lines continue into the distance; illuminated strips break up the facades.
 for(const side of [-1,1])for(let n=0;n<6;n++){const v=48+n*4.5;cb(streetRoot,yellow,.11,.015,2,0,.002,side*v);cb(streetRoot,yellow,2,.015,.11,side*v,.002,0);}
 for(const side of [-1,1])for(const axis of [-1,1])for(let n=0;n<3;n++){const v=side*(23+n*13);cb(detailRoot,metal,.09,6.1,.09,axis*9.15,3.05,v);cb(detailRoot,windowGlow,.65,.1,.36,axis*9.15,6.12,v);cb(detailRoot,metal,.09,6.1,.09,v,3.05,axis*9.15);cb(detailRoot,windowGlow,.36,.1,.65,v,6.12,axis*9.15);}
-for(const p of [streetRoot,detailRoot,signRoot])batchCity(p);
+// Trailer-only: preserve selectable large billboards, batch only small signs.
+for(const p of [streetRoot,detailRoot])batchCity(p);
+const largeTrailerSigns=signRoot.children.filter(o=>o.isMesh&&signs.includes(o.material)&&o.scale.y>=3);
+for(const o of largeTrailerSigns)signRoot.remove(o);
+batchCity(signRoot);
+for(const o of largeTrailerSigns)signRoot.add(o);
 const signals=[],red=new T.MeshBasicMaterial({color:0xff343c,toneMapped:false}),green=new T.MeshBasicMaterial({color:0x35ff9b,toneMapped:false}),off=new T.MeshBasicMaterial({color:0x18202a});
 for(const sx of [-1,1])for(const sz of [-1,1]){const x=sx*9.2,z=sz*9.2;cb(streetRoot,metal,.13,4.2,.13,x,2.1,z);cb(streetRoot,metal,2.4,.11,.11,x-sx*1.2,4.05,z);const gx=x-sx*2.2;cb(streetRoot,black,.55,.92,.35,gx,3.85,z);const lamps=[];for(let k=0;k<3;k++){const lamp=new T.Mesh(citySphere,off);lamp.scale.set(.16,.16,.17);lamp.position.set(gx,4.12-k*.27,z-sz*.19);streetRoot.add(lamp);lamps.push(lamp);}signals.push({lamps,axis:sx===sz?0:1});const walk=cb(streetRoot,green,.24,.31,.06,x,2.25,z-sz*.1);signals.at(-1).walk=walk;cb(streetRoot,metal,.09,6.1,.09,x+sx*.65,3.05,z+sz*.7);cb(streetRoot,windowGlow,.65,.1,.36,x+sx*.65,6.12,z+sz*.7);}
 const cityUp=new T.Vector3(0,1,0),cityVec=new T.Vector3(),cityDummy=new T.Object3D(),cityColor=new T.Color(),paint=cmat(0xffffff,.5),skinCity=cmat(0xffffff),rubberCity=cmat(0x141820),litFront=new T.MeshBasicMaterial({color:0xfff0cc}),litRear=new T.MeshBasicMaterial({color:0xff3040});
@@ -1201,7 +1206,7 @@ let hypeBillboard=null,hypeBillboardFrames=0,hypeBillboardBest=0;
 function chooseHypeBillboard(){
  scene.updateMatrixWorld(true);
  const c=new T.PerspectiveCamera(92,540/960,.1,170),p=new T.Vector3(),v=new T.Vector3(),center=(H+L*Math.sin(limit)+.125*G*2.35*2.35+2.55)*.43;
- const candidates=signRoot.children.filter(o=>o.isMesh&&signs.includes(o.material)&&o.scale.y>=3);
+ const candidates=largeTrailerSigns;
  const ray=new T.Raycaster();
  function measure(o){
   o.getWorldPosition(p);v.copy(p).sub(c.position);
