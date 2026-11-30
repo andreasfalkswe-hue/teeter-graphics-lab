@@ -1,6 +1,6 @@
 # TEETER – START HÄR / senaste arbetsläge
 
-**AKTUELLT:** Två kandidater byggda: Menu Lab 0.09 https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/009.html (CI 46426098912 pågår), Arena 0.51 https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-051.html (CI 46425730171 pågår). 008 och 050 skyddade referenser. Läs senaste checkpoint.
+**AKTUELLT:** Logo Lab 004 byggd; Safari/WebGL-test återstår. Läs sista checkpoint.
 
 
 ## Levande utvecklingslista – obligatorisk påminnelserutin (2026-11-30)
@@ -438,3 +438,7 @@ Bygg ett versionsskyddat steg i taget med automatisk regression; parallellisera 
 
 ## Logo Lab 002 – structural bars
 - User rejected pixel cubes and clipped portrait composition. 002 at https://andreasfalkswe-hue.github.io/teeter-graphics-lab/logo-lab/002.html, commit b0b464e8bba7adc455e3be2510f307df1c05444a. 21 structural bars: T=2, E=4, R=5, varied lengths, flat initial heap. Perspective fit based on horizontal and vertical FOV, added margins for full word and tipped T; original +60% impact, timing, Falkfire corner logo retained. 001/005/061 unchanged. Pages publication and actual phone visual/audio validation pending.
+
+
+## Checkpoint – Logo Lab 004 (2026-11-30)
+- User authorized compact high pile, close camera then pullback, organic block travel, impact transition to actual Arena font, IN DEVELOPMENT BY FALKFIRE. 003 previously built, blob 1f0af44f7e0c1f68fc2612edf77d02b8fcdf8dd6; 004 candidate https://andreasfalkswe-hue.github.io/teeter-graphics-lab/logo-lab/004.html commit 9147e68ed8f5934efad0546319d0c00c1b35a152 blob 5413c4173875fe40e22eff1fcf6ebd7183dc867b. 003 reserve. Arena 061 blob 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a, unchanged; no trailer integration. 21 bars, 13s timeline, impact 10.35s, 0.24s crossfade to original system-ui weight 650, tracking .22em, second T -12deg. Static JS syntax passed; actual WebGL/Safari, pile overlaps, framing and audio not verified. No separate Codex agent found. Next visual feedback, then final hype branding only after approval. Hype 005 and Player Name polish remain separate. Friend replacement 061-48h-b83f21 expires Dec 2 22:30 Finland, old link disabled; publication unverified. Always give plain copyable Safari candidate/reserve URLs. GitHub read/write verified; previous claim of missing access was incorrect. ⚡ next feedback.
