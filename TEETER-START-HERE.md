@@ -434,3 +434,7 @@ Bygg ett versionsskyddat steg i taget med automatisk regression; parallellisera 
 ## Logo Lab 001 / final hype branding
 - User wants only TEETER at intro, small original Falkfire mark top left throughout final hype (no repeated brand overlays). Keep 005 intact; CI 46502307738 success. Separate Logo Lab 001 at https://andreasfalkswe-hue.github.io/teeter-graphics-lab/logo-lab/001.html, commit a4ee70076d80651b400d1b855507025334fb1927. White 3D blocks start in pile, rise to TEETER, second T tips at 4.8–5.28s, hold until 7.6s. Original Falkfire mark from 061. WebAudio impact reconstructed with same synthesized waveform parameters as trailer, amplitude .12→.192 (+60%, approx +4.1dB), tap to start. Lab browser visual/audio unverified; user approval before integration. No final trailer changes yet.
 - Friend 061 temporary entry friends/061-48h-7c2d9e/ expires 2026-12-02 22:09:16 EET, access.json revocation, client gate only, repo still public. User aware and shares sparingly.
+
+
+## Logo Lab 002 – structural bars
+- User rejected pixel cubes and clipped portrait composition. 002 at https://andreasfalkswe-hue.github.io/teeter-graphics-lab/logo-lab/002.html, commit b0b464e8bba7adc455e3be2510f307df1c05444a. 21 structural bars: T=2, E=4, R=5, varied lengths, flat initial heap. Perspective fit based on horizontal and vertical FOV, added margins for full word and tipped T; original +60% impact, timing, Falkfire corner logo retained. 001/005/061 unchanged. Pages publication and actual phone visual/audio validation pending.
