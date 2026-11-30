@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TEETER Artist Lab 0.01</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#111720;color:#f5efe3;font:13px system-ui;overflow:auto}body{padding:10px}h1{font-size:13px;letter-spacing:.18em;margin:4px 0 8px;color:#e5c994}#views{display:grid;grid-template-columns:1fr 1fr;gap:8px}.view{min-width:0;border:1px solid #ffffff25;border-radius:8px;background:radial-gradient(ellipse at center,#282d35,#111720);overflow:hidden;text-align:center;padding:5px;touch-action:none}.view.selected{border-color:#e5c994;background:radial-gradient(ellipse at center,#39352b,#111720)}.view canvas{display:block;width:100%;height:clamp(155px,35vh,300px);touch-action:none;cursor:grab}.view label{font-size:10px;letter-spacing:.13em}.controls{margin-top:8px;display:grid;gap:6px}button{background:#ffffff08;border:1px solid #ffffff2a;color:#eee;font:inherit;border-radius:5px;min-height:36px;padding:5px 10px;touch-action:manipulation}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}input[type=range]{width:100%;height:24px;accent-color:#e5c994;touch-action:pan-y}small{color:#c3b9a6;font-size:10px}#status{font-size:10px;color:#c3b9a6}body.embed h1{display:none}body.embed{padding:3px}body.embed .view canvas{height:clamp(150px,34vh,260px)}@media(max-height:360px) and (orientation:landscape){body.embed .view canvas{height:145px}}
+</style><body><h1>ARTIST DESIGN LAB · 0.01</h1><div id="views"><div class="view selected" data-i="0"><label>MALE ARTIST</label><canvas id="c0" aria-label="Rotate male artist"></canvas></div><div class="view" data-i="1"><label>FEMALE ARTIST</label><canvas id="c1" aria-label="Rotate female artist"></canvas></div></div><div class="controls"><div class="row"><button id="prev" aria-label="Previous variant">‹</button><span id="who">MALE · 1 / 3</span><button id="next" aria-label="Next variant">›</button></div><div class="row"><label for="bodyShape">BODY SHAPE</label><output id="bodyOut">50%</output></div><input id="bodyShape" type="range" min="0" max="100" step="1" value="50"><div class="row"><small>Slender</small><small>Powerful</small></div><div class="row"><label for="style">STYLE</label><output id="styleOut">Casual</output></div><input id="style" type="range" min="0" max="2" step="1" value="0"><div class="row"><small>Casual</small><small>Sport</small><small>Performance</small></div><div id="status">Loading original models…</div><small>Drag either artist to rotate. Three palette variants, not six new anatomies. Preview only.</small></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script><script type="module">
+import * as T from 'three';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {makeShape} from './shape-004.js';
+const smooth=u=>{u=T.MathUtils.clamp(u,0,1);return u*u*(3-2*u)};let scene;const hairStates=new Map();
+function installOutfit(source,profile){
+ if(!source.isSkinnedMesh)return;
+ const original=source.geometry,p=original.attributes.position,n=original.attributes.normal,si=original.attributes.skinIndex,sw=original.attributes.skinWeight,idx=original.index;
+ if(!p||!n||!si||!sw||!idx)return;
+ original.computeBoundingBox();const b=original.boundingBox,H=b.max.y-b.min.y,Y=b.min.y,X=(b.max.x+b.min.x)/2;
+ const female=profile.sex==='female',skin=new T.Color(profile.skin),shoe=new T.Color(0x15191f),shirt=new T.Color(female?0xa64e65:0x294965),jeans=new T.Color(female?0x304966:0x42617d);
+ const C=(v)=>({x:(v.p.x-X)/H,y:(v.p.y-Y)/H,z:v.p.z/H});
+ const waist=.578,pantsTop=.600,ankle=.081,cuff=.242;
+ const shirtField=v=>{const {x,y}=C(v),ax=Math.abs(x),neck=.840+.024*smooth((ax-.035)/.075);return Math.min(y-waist,cuff-ax,neck-y);};
+ const pantsField=v=>{const {y}=C(v);return Math.min(pantsTop-y,y-ankle);};
+ const verts=Array.from({length:p.count},(_,i)=>({p:new T.Vector3().fromBufferAttribute(p,i),n:new T.Vector3().fromBufferAttribute(n,i).normalize(),w:Array.from({length:4},(_,k)=>[si.getComponent(i,k),sw.getComponent(i,k)])}));
+ function mix(a,b,t){const w=new Map();for(const [id,v] of a.w)w.set(id,(w.get(id)||0)+v*(1-t));for(const [id,v] of b.w)w.set(id,(w.get(id)||0)+v*t);const q=[...w].sort((a,b)=>b[1]-a[1]).slice(0,4);while(q.length<4)q.push([0,0]);const sum=q.reduce((n,a)=>n+a[1],0)||1;return {p:a.p.clone().lerp(b.p,t),n:a.n.clone().lerp(b.n,t).normalize(),w:q.map(([i,w])=>[i,w/sum])};}
+ // A field is linearly interpolated along each triangle edge. Both sides use exactly the same intersections.
+ function split(poly,field){const yes=[],no=[],boundary=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],fa=field(a),fb=field(b);(fa>=0?yes:no).push(a);if((fa>=0)!==(fb>=0)){const v=mix(a,b,fa/(fa-fb));yes.push(v);no.push(v);boundary.push(v);}}return {yes,no,boundary};}
+ const groups={shirt:{p:[],n:[],c:[],j:[],w:[],faces:0,hems:0},jeans:{p:[],n:[],c:[],j:[],w:[],faces:0,hems:0},skin:{p:[],n:[],c:[],j:[],w:[],faces:0,hems:0}};
+ // A modest tailored hem: use the actual lower-torso cross-section, but bridge
+ // the anatomical grooves instead of tracing each muscle and the seat.
+ const band=verts.map(C).filter(q=>Math.abs(q.y-waist)<.022&&Math.abs(q.x)<.22);
+ const rx=Math.max(.085,...band.map(q=>Math.abs(q.x))),back=band.length?Math.min(...band.map(q=>q.z)):-.065,front=band.length?Math.max(...band.map(q=>q.z)):.065,zc=(front+back)/2,rz=Math.max(.04,(front-back)/2);
+ function shirtDrape(P,q,depth){
+   const f=smooth((.695-q.y)/(.695-waist)),near=1-smooth(Math.abs(q.y-waist)/.032);
+   if(f<=0||Math.abs(q.x)>.19)return;
+   const dx=q.x,dz=q.z-zc,ang=Math.atan2(dz/(rz||1),dx/(rx||1)),tx=(rx+.009)*Math.cos(ang),tz=zc+(rz+.009)*Math.sin(ang);
+   const shiftX=tx-q.x,shiftZ=tz-q.z;
+   const outward=shiftX*dx+shiftZ*dz;
+   if(outward>0){const limit=female?.034:.024,w=(.62*f+.38*near)*depth;P.x+=T.MathUtils.clamp(shiftX*H,-limit,limit)*w;P.z+=T.MathUtils.clamp(shiftZ*H,-limit,limit)*w;}
+ }
+ function offset(v,k){if(k==='skin')return 0;const {x,y,z}=C(v);const field=k==='shirt'?shirtField(v):pantsField(v),edge=1-smooth(Math.abs(field)/.008);
+ const base=k==='shirt'?.010:.006,fold=k==='shirt'?.0018*Math.sin(y*58+x*30):.0014*Math.sin(y*102+z*28);
+ return base+fold+(k==='shirt'?.004:.0025)*edge;
+ }
+ function put(v,k,depth=1,normal=null,edge=false){const g=groups[k],q=C(v),d=offset(v,k)*depth,P=v.p.clone().addScaledVector(v.n,d);if(k==='shirt')shirtDrape(P,q,depth);g.p.push(P.x,P.y,P.z);const nn=normal||v.n;g.n.push(nn.x,nn.y,nn.z);
+ let col;if(k==='skin')col=(q.y<ankle?shoe:skin).clone();else{const base=k==='shirt'?shirt:jeans;const weave=.96+.025*Math.sin(q.x*460+q.y*490)+.018*Math.sin(q.z*530-q.y*385);const seam=k==='jeans'?.12*Math.exp(-Math.pow((Math.abs(q.x)-.105)/.006,2)):0;const hemBand=k==='shirt'? .10*(1-smooth(Math.abs(q.y-waist-.004)/.007)):0;const sideStitch=k==='shirt'?.045*Math.exp(-Math.pow((Math.abs(q.x)-.12)/.007,2)):0;col=base.clone().multiplyScalar(weave+seam+sideStitch-hemBand-(edge?.19:0));}
+ g.c.push(col.r,col.g,col.b);for(const [j,w] of v.w){g.j.push(j);g.w.push(w);}
+ }
+ function fan(poly,k){if(poly.length<3)return;for(let i=1;i<poly.length-1;i++){put(poly[0],k);put(poly[i],k);put(poly[i+1],k);groups[k].faces++;}}
+ function hem(pair,k){if(pair.length!==2)return;const [a,b]=pair,edge=b.p.clone().sub(a.p),nn=edge.cross(a.n.clone().add(b.n).normalize()).normalize();for(const [v,d] of [[a,0],[b,0],[b,1],[a,0],[b,1],[a,1]])put(v,k,d,nn,true);groups[k].hems+=2;}
+ for(let i=0;i<idx.count;i+=3){const tri=[verts[idx.getX(i)],verts[idx.getX(i+1)],verts[idx.getX(i+2)]],shirtCut=split(tri,shirtField);
+ fan(shirtCut.yes,'shirt');hem(shirtCut.boundary,'shirt');const pantCut=split(tri,pantsField);fan(pantCut.yes,'jeans');hem(pantCut.boundary,'jeans');const exposed=split(shirtCut.no,pantsField);fan(exposed.no,'skin');}
+ function make(k,name){const a=groups[k];if(!a.faces)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,3));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(a.j,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(a.w,4));g.computeBoundingSphere();
+ const o=new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:k==='skin'?.83:.96,side:k==='skin'?T.FrontSide:T.DoubleSide}));o.name=name;o.userData.garment=k!=='skin';o.userData.visibleSkin=k==='skin';o.userData.outfitStats={faces:a.faces,hems:a.hems,vertices:a.p.length/3};o.position.copy(source.position);o.quaternion.copy(source.quaternion);o.scale.copy(source.scale);o.bind(source.skeleton,source.bindMatrix);o.bindMode=source.bindMode;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;source.parent.add(o);return o;}
+ const top=make('shirt','TEETER_Tshirt'),bottom=make('jeans','TEETER_Jeans'),exposed=make('skin','TEETER_visibleSkin');
+ if(top&&bottom&&exposed){source.material.visible=false;source.castShadow=false;source.userData.collisionReference=true;}
+}
+function makeBody(model,pivot){
+ const bones=[];model.traverse(o=>{if(o.isBone)bones.push(o)});
+ const norm=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
+ function find(side,kind){const aliases={arm:['upperarm','arm','humerus'],fore:['forearm','lowerarm','elbow'],hand:['hand','wrist'],thigh:['upleg','upperleg','thigh'],shin:['lowerleg','shin','calf','leg'],foot:['foot','ankle']}[kind];return bones.find(b=>{let n=norm(b.name).replace(/^mixamorig[0-9]*/,'').replace(/^bip0*[0-9]*/,'');return aliases.some(a=>n===side+a||n===a+side||n===side[0]+a||n===a+side[0]||n.endsWith(side+a)||n.endsWith(a+side));});}
+ const limbs=['left','right'].map(side=>Object.fromEntries(['arm','fore','hand','thigh','shin','foot'].map(k=>[k,find(side,k)])));
+ const rest=bones.map(b=>[b,b.quaternion.clone()]);
+ const valid=limbs.every(l=>l.arm&&l.fore&&l.hand&&l.thigh&&l.shin&&l.foot);
+ const spine=bones.filter(b=>/^(?:mixamorig[0-9]*)?(?:spine[0-9]*|chest|upperchest)$/i.test(norm(b.name))); return {model,pivot,limbs,rest,valid,spine};
+}
+const vec=(x,y,z)=>new T.Vector3(x,y,z).normalize();
+function aim(body,b,child,d){if(!b||!child)return;body.model.updateWorldMatrix(true,true);const a=b.getWorldPosition(new T.Vector3()),c=child.getWorldPosition(new T.Vector3());const current=c.sub(a).normalize();if(current.lengthSq()<.5)return;const desired=d.clone().applyQuaternion(body.pivot.getWorldQuaternion(new T.Quaternion()));const delta=new T.Quaternion().setFromUnitVectors(current,desired);const parent=b.parent.getWorldQuaternion(new T.Quaternion());b.quaternion.premultiply(parent.clone().invert().multiply(delta).multiply(parent));}
+function pose(body,arm,knee,spread,elbow,tuck=0,ground=true,point=0,wide=0,pike=false,walk=0,impact=0,natural=false,twistGrip=0){if(!body||!body.valid)return;for(const [b,q] of body.rest)b.quaternion.copy(q);body.model.position.y=body.baseY??(body.baseY=body.model.position.y);body.model.position.z=body.baseZ??(body.baseZ=body.model.position.z);body.model.updateWorldMatrix(true,true);
+ const compact=0;const hipLift=natural?smooth(tuck/.72):tuck;const kneeFold=natural?smooth((tuck-.22)/.78):tuck;const before=body.limbs.map(l=>body.pivot.worldToLocal(l.foot.getWorldPosition(new T.Vector3())).y);
+ for(const [i,l] of body.limbs.entries()){const sign=i===0?1:-1;const gait=walk?Math.sin(walk*Math.PI*3+i*Math.PI)*Math.sin(Math.PI*walk):0,stepKnee=Math.max(0,gait)*.65;const stride=(walk?gait*.72:0)+impact*Math.sin(i*2.1+impact*8)*.45;aim(body,l.thigh,l.shin,vec(sign*.035,-Math.cos(knee+(natural?hipLift*97*Math.PI/180:tuck*(pike?1.55:wide?1.05:2.35))),Math.sin(knee+(natural?hipLift*97*Math.PI/180:tuck*(pike?1.55:wide?1.05:2.35))+stride+stepKnee*.35)));aim(body,l.shin,l.foot,natural?vec(sign*.015,-Math.cos(knee+hipLift*97*Math.PI/180-kneeFold*96*Math.PI/180),Math.sin(knee+hipLift*97*Math.PI/180-kneeFold*96*Math.PI/180)):vec(sign*.015,-Math.cos(pike?-(knee+tuck*1.55):knee+tuck*(wide?.52:.30+.36*compact)+stepKnee),Math.sin(pike?knee+tuck*1.55:-(knee+tuck*(wide?.52:.30+.36*compact)+stepKnee))));if(walk){body.model.updateWorldMatrix(true,true);const axis=new T.Vector3(1,0,0).applyQuaternion(body.pivot.getWorldQuaternion(new T.Quaternion())),par=l.foot.parent.getWorldQuaternion(new T.Quaternion()),ankle=(knee+stepKnee)*.35+.08*gait;const delta=new T.Quaternion().setFromAxisAngle(axis,ankle);l.foot.quaternion.premultiply(par.clone().invert().multiply(delta).multiply(par));}if(point){body.model.updateWorldMatrix(true,true);const axis=new T.Vector3(1,0,0).applyQuaternion(body.pivot.getWorldQuaternion(new T.Quaternion()));const par=l.foot.parent.getWorldQuaternion(new T.Quaternion());const delta=new T.Quaternion().setFromAxisAngle(axis,point*.75);l.foot.quaternion.premultiply(par.clone().invert().multiply(delta).multiply(par));}}
+ if((tuck>0||impact>0)&&!wide&&!pike){for(const b of body.spine){const axis=new T.Vector3(1,0,0).applyQuaternion(body.pivot.getWorldQuaternion(new T.Quaternion()));const par=b.parent.getWorldQuaternion(new T.Quaternion());b.quaternion.premultiply(par.clone().invert().multiply(new T.Quaternion().setFromAxisAngle(axis,((natural?25*Math.PI/180*kneeFold:.30*tuck)+.65*impact)/Math.max(1,body.spine.length))).multiply(par));}body.model.updateWorldMatrix(true,true);}
+ if(compact>.001){const head=body.rest.find(([b])=>/head/i.test(b.name));if(head){const b=head[0],axis=new T.Vector3(1,0,0).applyQuaternion(body.pivot.getWorldQuaternion(new T.Quaternion())),par=b.parent.getWorldQuaternion(new T.Quaternion());b.quaternion.premultiply(par.clone().invert().multiply(new T.Quaternion().setFromAxisAngle(axis,.25*compact)).multiply(par));}body.model.updateWorldMatrix(true,true);}const local=b=>body.pivot.worldToLocal(b.getWorldPosition(new T.Vector3()));
+ for(const [i,l] of body.limbs.entries()){
+  const sign=i===0?1:-1;
+  const loose=impact*Math.sin(i*2.7+impact*5);const aa=arm+loose*1.5+(walk?Math.sin(walk*Math.PI*3+i*Math.PI)*.28:0);aim(body,l.arm,l.fore,vec(sign*(spread*.78+impact*.35),-Math.cos(aa),Math.sin(aa)));
+  aim(body,l.fore,l.hand,vec(sign*spread*.65,-Math.cos(aa+elbow+impact*.9),Math.sin(aa+elbow+impact*.9)));
+  if((tuck>0.001||twistGrip>.05)&&impact<.15){
+   body.model.updateWorldMatrix(true,true);
+   const S=local(l.arm), E=local(l.fore), W=local(l.hand), K=local(l.shin), F=local(l.foot);
+   const A=S.distanceTo(E), B=E.distanceTo(W);
+   // Deep tuck: wrist reaches around upper shin. Open tuck: free hands near lower ribs.
+   const twisting=wide||twistGrip>.15;const goal=pike?K.clone().lerp(F,.65):twisting?S.clone().add(new T.Vector3(-sign*.055,-.31,.09)):K.clone().lerp(F,.14).add(new T.Vector3(sign*.025,.005,.025));
+   const grip=pike?smooth(tuck):twisting?Math.max(smooth(tuck),smooth(twistGrip)):smooth((tuck-.20)/.43);const target=W.clone().lerp(goal,grip);
+   const axis=target.clone().sub(S);const dist=T.MathUtils.clamp(axis.length(),Math.abs(A-B)+.001,A+B-.001);axis.normalize();
+   const along=(A*A-B*B+dist*dist)/(2*dist), height=Math.sqrt(Math.max(0,A*A-along*along));
+   const pole=new T.Vector3(sign*(.32-.12*compact),-1,-.15);pole.addScaledVector(axis,-pole.dot(axis)).normalize();
+   const elbowTarget=S.clone().addScaledVector(axis,along).addScaledVector(pole,height);
+   const wristTarget=S.clone().addScaledVector(axis,dist);
+   aim(body,l.arm,l.fore,elbowTarget.clone().sub(S).normalize());
+   body.model.updateWorldMatrix(true,true);
+   aim(body,l.fore,l.hand,wristTarget.sub(local(l.fore)).normalize());
+  }
+ }
+
+ body.model.updateWorldMatrix(true,true);const after=body.limbs.map(l=>body.pivot.worldToLocal(l.foot.getWorldPosition(new T.Vector3())).y);if(ground)body.model.position.y+=walk?Math.min(...before)-Math.min(...after):((before[0]+before[1])-(after[0]+after[1]))/2;
+}
+const hairMaterial=p=>new T.MeshStandardMaterial({color:p.hair,roughness:.94});
+function sculptHair(profile){const female=profile.sex==='female',geo=new T.SphereGeometry(1,80,40,0,Math.PI*2,0,Math.PI*.61),pos=geo.attributes.position,colors=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),a=Math.atan2(z,x),t=Math.acos(T.MathUtils.clamp(y,-1,1)),grain=Math.sin(a*25+t*(female?5:12)+.7*Math.sin(a*3)),locks=Math.sin(a*9+t*5),edge=smooth(t/.25);const ripple=1+edge*(.025*grain+.022*locks);const asym=1+.025*Math.sin(a*3)*edge;const front=female?smooth((z-.12)/.65)*smooth((t-.85)/.95):0;pos.setXYZ(i,x*ripple*asym,y*ripple+.32*front,z*ripple-.09*front);const tone=.91+.065*grain+.025*locks;colors.set([tone,tone,tone],i*3);}geo.setAttribute('color',new T.BufferAttribute(colors,3));geo.computeVertexNormals();return geo;}
+function installCharacterHair(body,g){
+ const head=body.rest.find(([b])=>/^head$/i.test(b.name))?.[0];if(!head)return;
+ g.updateWorldMatrix(true,true);
+ const h=head.getWorldPosition(new T.Vector3()),mat=hairMaterial(body.profile),orientation=body.pivot.getWorldQuaternion(new T.Quaternion());const offset=(x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(orientation).add(h);
+ // Head-relative cap and tie, measured in world units before attaching to the imported skeleton.
+ const cap=new T.Mesh(sculptHair(body.profile),new T.MeshStandardMaterial({color:body.profile.hair,vertexColors:true,roughness:.94}));
+ cap.scale.set(.103,body.profile.sex==='female'?.137:.124,.112);cap.position.copy(offset(0,body.profile.sex==='female'?.115:.105,body.profile.sex==='female'?-.033:-.018));cap.quaternion.copy(orientation);cap.castShadow=true;scene.add(cap);head.attach(cap);
+ if(body.profile.sex!=='female')return;
+ const anchor=new T.Object3D();anchor.position.copy(offset(0,.135,-.108));anchor.quaternion.copy(orientation);scene.add(anchor);head.attach(anchor);
+ const tie=new T.Mesh(new T.SphereGeometry(.034,16,12),new T.MeshStandardMaterial({color:0x16191b}));anchor.add(tie);tie.scale.set(1,1,.8);
+ const n=6,len=.053,points=Array.from({length:n+1},()=>new T.Vector3()),prev=points.map(p=>p.clone()),segments=[];
+ for(let i=0;i<n;i++){const mesh=new T.Mesh(new T.CapsuleGeometry(.039*(1-i*.105),len*.83,6,16),mat);mesh.castShadow=true;scene.add(mesh);segments.push(mesh);}
+ hairStates.set(body,{head,anchor,len,points,prev,segments,initialized:false,maxError:0});
+}
+
+const $=id=>document.getElementById(id);if(new URLSearchParams(location.search).has('embed'))document.body.classList.add('embed');
+const profiles=[{sex:'male',height:1.79,skin:0xb98062,hair:0x36251b},{sex:'female',height:1.70,skin:0xc79578,hair:0x543324}];
+const states=[{body:50,style:0,id:0},{body:50,style:0,id:0}],views=[];let selected=0,ready=false,error=null;
+function refresh(){document.querySelectorAll('.view').forEach((el,i)=>el.classList.toggle('selected',i===selected));const s=states[selected];$('who').textContent=(selected?'FEMALE':'MALE')+' · '+(s.id+1)+' / 3';$('bodyShape').value=s.body;$('bodyOut').textContent=s.body+'%';$('style').value=s.style;$('styleOut').textContent=['Casual','Sport','Performance'][s.style];}
+function render(v){if(!v)return;const w=v.canvas.clientWidth,h=v.canvas.clientHeight;if(!w||!h)return;if(w!==v.w||h!==v.h){v.w=w;v.h=h;v.r.setSize(w,h,false);v.cam.aspect=w/h;v.cam.updateProjectionMatrix();}v.r.render(v.scene,v.cam);}
+function apply(i){const v=views[i],s=states[i];if(v){v.shape.set(s.body,s.style,s.id);render(v);}}
+function emit(){if(parent!==window)parent.postMessage({type:'teeter-artist-draft',artists:states.map(s=>({...s}))},location.origin);}
+function change(k,v){states[selected][k]=v;apply(selected);refresh();emit();}
+$('bodyShape').oninput=e=>change('body',Number(e.target.value));$('style').oninput=e=>change('style',Number(e.target.value));$('prev').onclick=()=>change('id',(states[selected].id+2)%3);$('next').onclick=()=>change('id',(states[selected].id+1)%3);
+function select(i){selected=i;refresh();}
+window.artistLab={state:()=>({ready,error,selected,artists:states.map(s=>({...s})),models:views.map(v=>({rotation:v.root.rotation.y,...v.shape.report()}))}),setArtists(a){if(!Array.isArray(a)||a.length!==2)return;for(let i=0;i<2;i++){for(const k of ['body','style','id'])if(Number.isFinite(a[i]?.[k]))states[i][k]=Math.max(0,Math.min(k==='body'?100:2,Math.round(a[i][k])));apply(i);}refresh();},select};
+addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='teeter-artist-set')window.artistLab.setArtists(e.data.artists);});
+const loader=new GLTFLoader();
+(async()=>{try{const models=await Promise.all(profiles.map(p=>loader.loadAsync('../characters/'+p.sex+'-base.gltf')));for(let i=0;i<2;i++){const profile=profiles[i],model=clone(models[i].scene),root=new T.Group();scene=new T.Scene();scene.add(root);model.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),scale=profile.height/size.y,half=profile.height/2;model.scale.multiplyScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale-half,-center.z*scale);
+const sources=[];model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;if(/superhero/i.test(o.name)){o.geometry=o.geometry.clone();o.material=new T.MeshStandardMaterial({color:profile.skin});sources.push(o);}}});sources.forEach(o=>installOutfit(o,profile));const pivot=new T.Group();root.add(pivot);pivot.position.y=half;pivot.add(model);const body=makeBody(model,pivot);body.profile=profile;if(!body.valid)throw Error('Rig mapping failed');if(i===0)for(const l of body.limbs){const shoulder=l.arm.parent;if(shoulder?.isBone&&/shoulder|clavicle/i.test(shoulder.name))shoulder.position.multiplyScalar(.90);}
+installCharacterHair(body,root);pose(body,.03,.06,.10,.18);root.updateMatrixWorld(true);
+const hair=hairStates.get(body);if(hair){const pos=hair.anchor.getWorldPosition(new T.Vector3());hair.segments.forEach((m,j)=>{root.attach(m);m.position.copy(pos).add(new T.Vector3(0,-.035-j*.047,-.045-j*.014));m.rotation.x=-.25;});}
+const shape=makeShape(T,model);if(!shape)throw Error('Original garment meshes not found');
+scene.add(new T.HemisphereLight(0xe4eeff,0x645044,2.1));const key=new T.DirectionalLight(0xffe6c6,2.6);key.position.set(3,5,4);scene.add(key);const rim=new T.DirectionalLight(0xb7d2ff,1.8);rim.position.set(-3,3,-4);scene.add(rim);
+const canvas=$('c'+i),r=new T.WebGLRenderer({canvas,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.toneMapping=T.ACESFilmicToneMapping;const cam=new T.PerspectiveCamera(33,1,.05,30);cam.position.set(0,.92,3.8);cam.lookAt(0,.92,0);
+const v={root,scene,r,cam,canvas,shape,w:0,h:0};views.push(v);apply(i);let drag=null;canvas.addEventListener('pointerdown',e=>{select(i);drag={id:e.pointerId,x:e.clientX};canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;root.rotation.y+=(e.clientX-drag.x)*.018;drag.x=e.clientX;render(v);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>drag=null);canvas.parentElement.addEventListener('click',()=>select(i));}
+ready=true;$('status').textContent='Original models · drag to rotate';if(parent!==window)parent.postMessage({type:'teeter-artist-ready'},location.origin);refresh();}catch(e){error=String(e);$('status').textContent='Model preview unavailable · '+error;console.error(e);}})();
+new ResizeObserver(()=>views.forEach(render)).observe($('views'));refresh();
+</script></body></html>
