@@ -1173,7 +1173,7 @@ function teaserControl(dt){
  if(g.phase==='wait'||g.phase==='settling'){g.startPress=true;g.launchAt=now;hands[j].value=-.8;hands[o].value=.65;return;}
  const plan=teaserPlan[g.count%teaserPlan.length],next=teaserPlan[(g.count+1)%teaserPlan.length];
  if(g.phase==='drive'){const q=clamp(g.t/.32);hands[j].value=T.MathUtils.lerp(.55,-1,smooth(q/.68));hands[o].value=.7;return;}
- if(g.phase==='press'){g.pressAt=g.launchAt=now;const q=clamp(g.t/.30);hands[j].value=.55*(1-smooth(q));hands[o].value=next[0]||next[1]?0:T.MathUtils.lerp(.45,-1,smooth(q/.6));return;}
+ if(g.phase==='press'){g.pressAt=g.launchAt=now;const q=clamp(g.t/.30);hands[j].value=.55*(1-smooth(q));hands[o].value=plan[0]||plan[1]?0:T.MathUtils.lerp(.45,-1,smooth(q/.6));return;}
  if(g.phase!=='air')return;
  const u=g.t/g.duration,h=hands[j],future=teaserPlan[(g.count+2)%teaserPlan.length];
  if(teaserFlight!==g.count){teaserFlight=g.count;h.cx=0;}
