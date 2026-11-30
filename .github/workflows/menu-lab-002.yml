@@ -1,0 +1,80 @@
+name: Menu Lab 002 verification
+on:
+  push:
+    branches: [main]
+    paths: ['menu-lab/002.html', '.github/workflows/menu-lab-002.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  menu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify menu interaction, isolation and mobile layout
+        run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 >/tmp/menu-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          for(const [path,sha] of Object.entries({'menu-lab/index.html':'58c76c638abc8a1efe42fa01b190b6403344742e','arena-050.html':'21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9','environment-lab/shibuya-004.html':'8bd887c672ba35d0bca8303e4cb68edfdae30164','environment-lab/island-002.html':'923ada94e537c890baef7bc162eeb8924e7fe177'})){
+            assert.equal(execFileSync('git',['hash-object',path],{encoding:'utf8'}).trim(),sha,path+' reference changed');
+          }
+          const html=fs.readFileSync('menu-lab/002.html','utf8');
+          new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:852,height:393},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          const url='http://127.0.0.1:8765/menu-lab/002.html';
+          const state=()=>page.evaluate(()=>window.menuLab.state());
+          const ready=()=>page.waitForFunction(()=>window.menuLab?.state().ready&&!window.menuLab.state().busy,{},{timeout:95000});
+          async function checkBounds(selector){const b=await page.locator(selector).boundingBox(),v=page.viewportSize();assert.ok(b&&b.x>=-1&&b.y>=-1&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1,selector+' offscreen');}
+          try {
+            await page.goto(url);await ready();
+            await checkBounds('#selector');await checkBounds('#settingsOpen');
+            await page.screenshot({path:'evidence/landscape-main.png'});
+            await page.locator('#mode button[data-mode="free"]').click();
+            assert.equal((await state()).preferences.mode,'free');
+            const preview=await page.locator('#stage iframe').getAttribute('src');
+            await page.locator('#settingsOpen').click();
+            assert.equal((await state()).settingsOpen,true);
+            await page.locator('#qualitySteps button[data-quality="3"]').click();
+            await page.locator('#weather').fill('87');
+            await page.locator('#night').click();await page.locator('#music').click();await page.locator('#sfx').click();
+            let s=await state();assert.deepEqual(s.preferences,{mode:'free',quality:3,weather:87,night:true,music:false,sfx:false});
+            await checkBounds('#settings');
+            await page.screenshot({path:'evidence/landscape-settings.png'});
+            await page.locator('#done').click();assert.equal((await state()).settingsOpen,false);
+            assert.equal(await page.locator('#stage iframe').getAttribute('src'),preview);
+            await page.locator('#enter').click();
+            s=await state();assert.equal(s.launchCount,1);assert.equal(s.lastLaunch.mode,'free');assert.equal(page.url(),url);assert.equal(s.frames,1);
+            await page.locator('#next').click();await ready();assert.equal((await state()).index,1);assert.equal((await state()).frames,1);
+            await page.screenshot({path:'evidence/shibuya.png'});
+            await page.locator('#next').click();await ready();assert.equal((await state()).index,2);
+            await page.screenshot({path:'evidence/island.png'});
+            await page.locator('#prev').click();await ready();assert.equal((await state()).index,1);
+            await page.setViewportSize({width:393,height:852});
+            await checkBounds('#selector');await checkBounds('#settingsOpen');
+            await page.screenshot({path:'evidence/portrait-main.png'});
+            await page.locator('#settingsOpen').click();await checkBounds('#settings');
+            await page.screenshot({path:'evidence/portrait-settings.png'});
+            await page.locator('#closeSettings').click();
+            await page.reload();await ready();assert.deepEqual((await state()).preferences,{mode:'free',quality:3,weather:87,night:true,music:false,sfx:false});
+            assert.deepEqual(errors,[]);
+            fs.writeFileSync('evidence/result.json',JSON.stringify({status:'success',state:await state(),errors},null,2));
+          } finally {await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: menu-002-evidence
+          path: evidence/
