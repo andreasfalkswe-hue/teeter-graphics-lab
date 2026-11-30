@@ -1,0 +1,257 @@
+{
+  "engine": "babylon",
+  "results": [
+    {
+      "env": "arena",
+      "passed": true,
+      "boot": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "arena",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 1,
+        "loadMs": 1443.4000000000015,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 135,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ]
+      },
+      "menu": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "arena",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 20.002000200020007,
+        "frameCount": 40,
+        "loadMs": 1443.4000000000015,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 135,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ],
+        "colors": 119
+      },
+      "first": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "arena",
+        "backend": "WebGL 2",
+        "time": 3.55,
+        "playing": false,
+        "fps": 8.018174528932246,
+        "frameCount": 78,
+        "loadMs": 1443.4000000000015,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 135,
+        "pose": [
+          -2.110961675643921,
+          1.6344967162218407,
+          0
+        ],
+        "colors": 126
+      },
+      "flight": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "arena",
+        "backend": "WebGL 2",
+        "time": 4,
+        "playing": false,
+        "fps": 7.017790097898172,
+        "frameCount": 115,
+        "loadMs": 1443.4000000000015,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 135,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ],
+        "colors": 128
+      },
+      "errors": []
+    },
+    {
+      "env": "city",
+      "passed": true,
+      "boot": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "city",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 1,
+        "loadMs": 667.9000000000015,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 559,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ]
+      },
+      "menu": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "city",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 6.40020480655381,
+        "frameCount": 42,
+        "loadMs": 667.9000000000015,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 559,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ],
+        "colors": 229
+      },
+      "first": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "city",
+        "backend": "WebGL 2",
+        "time": 3.55,
+        "playing": false,
+        "fps": 5.911504773540104,
+        "frameCount": 76,
+        "loadMs": 667.9000000000015,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 559,
+        "pose": [
+          -2.110961675643921,
+          1.6344967162218407,
+          0
+        ],
+        "colors": 232
+      },
+      "flight": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "city",
+        "backend": "WebGL 2",
+        "time": 4,
+        "playing": false,
+        "fps": 5.591996734273907,
+        "frameCount": 112,
+        "loadMs": 667.9000000000015,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 559,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ],
+        "colors": 251
+      },
+      "errors": []
+    },
+    {
+      "env": "island",
+      "passed": true,
+      "boot": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "island",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 1,
+        "loadMs": 431.3000000000029,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 141,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ]
+      },
+      "menu": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "island",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 8.247762794342032,
+        "frameCount": 47,
+        "loadMs": 431.3000000000029,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 141,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ],
+        "colors": 132
+      },
+      "first": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "island",
+        "backend": "WebGL 2",
+        "time": 3.55,
+        "playing": false,
+        "fps": 5.680688499446132,
+        "frameCount": 81,
+        "loadMs": 431.3000000000029,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 141,
+        "pose": [
+          -2.110961675643921,
+          1.6344967162218407,
+          0
+        ],
+        "colors": 434
+      },
+      "flight": {
+        "ready": true,
+        "engine": "babylon",
+        "env": "island",
+        "backend": "WebGL 2",
+        "time": 4,
+        "playing": false,
+        "fps": 5.555771613340519,
+        "frameCount": 118,
+        "loadMs": 431.3000000000029,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 141,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ],
+        "colors": 420
+      },
+      "errors": []
+    }
+  ]
+}

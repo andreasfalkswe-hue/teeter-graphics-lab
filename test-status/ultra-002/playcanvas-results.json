@@ -1,0 +1,257 @@
+{
+  "engine": "playcanvas",
+  "results": [
+    {
+      "env": "arena",
+      "passed": true,
+      "boot": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "arena",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 1,
+        "loadMs": 431.79999999999563,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 133,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ]
+      },
+      "menu": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "arena",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 5.4302082484863305,
+        "frameCount": 37,
+        "loadMs": 431.79999999999563,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 133,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ],
+        "colors": 250
+      },
+      "first": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "arena",
+        "backend": "WebGL 2",
+        "time": 3.55,
+        "playing": false,
+        "fps": 3.3931661633470185,
+        "frameCount": 77,
+        "loadMs": 431.79999999999563,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 133,
+        "pose": [
+          -2.110961675643921,
+          1.634496716221841,
+          0
+        ],
+        "colors": 267
+      },
+      "flight": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "arena",
+        "backend": "WebGL 2",
+        "time": 4,
+        "playing": false,
+        "fps": 3.186529900803324,
+        "frameCount": 120,
+        "loadMs": 431.79999999999563,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 133,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ],
+        "colors": 252
+      },
+      "errors": []
+    },
+    {
+      "env": "city",
+      "passed": true,
+      "boot": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "city",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 1,
+        "loadMs": 469.59999999999127,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 557,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ]
+      },
+      "menu": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "city",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 7.547454620929091,
+        "frameCount": 40,
+        "loadMs": 469.59999999999127,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 557,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ],
+        "colors": 330
+      },
+      "first": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "city",
+        "backend": "WebGL 2",
+        "time": 3.55,
+        "playing": false,
+        "fps": 3.06657535086733,
+        "frameCount": 76,
+        "loadMs": 469.59999999999127,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 557,
+        "pose": [
+          -2.110961675643921,
+          1.634496716221841,
+          0
+        ],
+        "colors": 342
+      },
+      "flight": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "city",
+        "backend": "WebGL 2",
+        "time": 4,
+        "playing": false,
+        "fps": 2.7286171913797523,
+        "frameCount": 112,
+        "loadMs": 469.59999999999127,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 557,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ],
+        "colors": 343
+      },
+      "errors": []
+    },
+    {
+      "env": "island",
+      "passed": true,
+      "boot": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "island",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 1,
+        "loadMs": 386.79999999998836,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 139,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ]
+      },
+      "menu": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "island",
+        "backend": "WebGL 2",
+        "time": 0,
+        "playing": false,
+        "fps": 4.123881397171017,
+        "frameCount": 43,
+        "loadMs": 386.79999999998836,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 139,
+        "pose": [
+          -2.110961675643921,
+          1.3440117835998535,
+          0
+        ],
+        "colors": 163
+      },
+      "first": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "island",
+        "backend": "WebGL 2",
+        "time": 3.55,
+        "playing": false,
+        "fps": 2.9704220227088762,
+        "frameCount": 82,
+        "loadMs": 386.79999999998836,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 139,
+        "pose": [
+          -2.110961675643921,
+          1.634496716221841,
+          0
+        ],
+        "colors": 398
+      },
+      "flight": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "island",
+        "backend": "WebGL 2",
+        "time": 4,
+        "playing": false,
+        "fps": 2.7129986548048333,
+        "frameCount": 123,
+        "loadMs": 386.79999999998836,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 139,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ],
+        "colors": 369
+      },
+      "errors": []
+    }
+  ]
+}
