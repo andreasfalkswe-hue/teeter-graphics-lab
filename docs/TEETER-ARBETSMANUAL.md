@@ -85,3 +85,6 @@ Produktens utvecklingslinje, inte filnamnet eller visningsnamnet, avgör vilken 
 
 ## Proaktiv statusbevakning
 Under aktivt arbete kontrolleras Codex och GitHub Actions vid varje naturlig kontrollpunkt och mellan självständiga godkända arbetsmoment. Återkoppla direkt vid verifierat resultat eller fel, utan att invänta en ny statusfråga. Vid längre väntan används separat schemalagd bevakning när tillgänglig; manualen i sig kör ingen bakgrundsprocess. Meddela endast nya relevanta resultat och skilj kodgranskning, CI, publicering och visuellt godkännande åt. Kontrollera faktisk åtkomst och ange eventuella hinder. Ingen automatisk kodändring eller ny byggscope utan godkännande.
+
+## Instagram-export
+Rendera direkt i 1080×1920, 9:16, 30 fps, MP4 H.264/AAC, utan startsida eller webbläsar-UI. Kontrollera hela filmen och logotypernas säkerhetsmarginaler mot publiceringsformatet; undvik beskärning av skärminspelning. Sikta på högst 60 sekunder för våra kortfilmer. Leverera separat Safari-nedladdningssida med download-attribut och kopierbar länk. Kontrollera faktisk fil och användarens nedladdning; Instagram-gränssnittets beskärning kräver separat visuell kontroll.
