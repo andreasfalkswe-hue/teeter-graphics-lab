@@ -1,0 +1,44 @@
+{
+  "reports": {
+    "actors": {
+      "duration": 10,
+      "frames": 241,
+      "tracks": 54,
+      "artists": [
+        "male-middle",
+        "female-middle"
+      ],
+      "bytes": 6617332,
+      "meshes": 58,
+      "skins": 10,
+      "animations": [
+        {
+          "name": "TEETER_10s",
+          "channels": 54
+        }
+      ]
+    },
+    "arena": {
+      "objects": 75,
+      "bytes": 1878404,
+      "meshes": 75,
+      "skins": 0,
+      "animations": []
+    },
+    "city": {
+      "objects": 479,
+      "bytes": 2902356,
+      "meshes": 479,
+      "skins": 0,
+      "animations": []
+    },
+    "island": {
+      "objects": 82,
+      "bytes": 2099036,
+      "meshes": 82,
+      "skins": 0,
+      "animations": []
+    }
+  },
+  "errors": []
+}
