@@ -1,0 +1,81 @@
+name: Ultra Lab 001 short films
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Ultra Lab 001 engine comparison"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  film:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {engine: three, env: arena}
+          - {engine: babylon, env: city}
+          - {engine: playcanvas, env: island}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Render matched 13-second film
+        env:
+          ENGINE: ${{ matrix.engine }}
+          ENVIRONMENT: ${{ matrix.env }}
+        run: |
+          mkdir -p frames films
+          python3 -m http.server 8765 >/tmp/film-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:854,height:480},deviceScaleFactor:1});
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          try{
+            await page.goto('http://127.0.0.1:8765/ultra-lab/?engine='+process.env.ENGINE+'&env='+process.env.ENVIRONMENT+'&backend=webgl');
+            await page.waitForFunction(()=>window.ultraLab?.state().ready||window.ultraLab?.state().error,{},{timeout:90000});
+            assert.ok(await page.evaluate(()=>window.ultraLab.state().ready));
+            await page.evaluate(()=>window.ultraLab.clean(true));
+            for(let i=0;i<156;i++){
+              const n=await page.evaluate(t=>{window.ultraLab.seek(t);return window.ultraLab.state().frameCount},i/12);
+              await page.waitForFunction(n=>window.ultraLab.state().frameCount>n+1,n,{timeout:30000});
+              await page.screenshot({path:'frames/'+String(i).padStart(4,'0')+'.jpg',quality:90});
+            }
+            assert.deepEqual(errors,[]);
+          }finally{await browser.close();}
+          JS
+          ffmpeg -y -framerate 12 -i frames/%04d.jpg -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -movflags +faststart "films/$ENVIRONMENT-$ENGINE.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film-${{ matrix.env }}
+          path: films/
+  publish:
+    needs: film
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: film-*
+          merge-multiple: true
+          path: ultra-lab/films/
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 -c 'import json,os; print(json.dumps(dict(run_id=os.environ["GITHUB_RUN_ID"],head_sha=os.environ["GITHUB_SHA"],status="success"),indent=2))' > ultra-lab/films/status.json
+          git add ultra-lab/films/
+          git commit -m "Publish three 13-second Ultra Lab films [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
