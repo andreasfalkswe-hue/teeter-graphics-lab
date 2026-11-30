@@ -2,13 +2,13 @@
 // teeter-official-trailer.html (41b3c0760be2a07c7b4af89033a6a1415e1f395d).
 // Menu adapter: independent buses, no terminal trailer fade, continuous original chord cycle.
 (function(){
- let audio=null,musicBus=null,sfxBus=null,ambienceBus=null,master=null,musicNext=0,musicBeat=0,timer=null,phase='black',started=false,enabled={music:true,sfx:true},volume=100,error=null,events=[],startCount=0,resumeCount=0,wantsSound=false,resuming=null,retryTimers=[],lastTick=0,recoveryNeeded=false;
+ let audio=null,musicBus=null,sfxBus=null,ambienceBus=null,master=null,musicNext=0,musicBeat=0,timer=null,phase='black',started=false,enabled={music:true,sfx:true},volume=100,error=null,events=[],startCount=0,resumeCount=0,wantsSound=false,resuming=null,retryTimers=[],lastTick=0,recoveryNeeded=false,returnOffer=false,leftPage=false;
  const chords=[[38,50,53,57,62],[34,46,50,53,58],[41,53,57,60,65],[36,48,52,55,60]],beatSeconds=.46;
  const log=(kind)=>{events.push({kind,time:audio?.currentTime??0,phase,beat:musicBeat});if(events.length>40)events.shift();};
  function setup(){
   if(audio&&audio.state!=='closed')return;audio=null;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio unavailable');
-  audio=new AC();audio.addEventListener('statechange',()=>{if(audio.state==='running'&&!document.hidden&&wantsSound&&started){ensureTimer();recoveryNeeded=false;}else if(!document.hidden&&wantsSound&&audio.state!=='running')recoveryNeeded=true;notify();});master=audio.createGain();master.gain.value=.85;master.connect(audio.destination);
+  audio=new AC();const ctx=audio;ctx.addEventListener('statechange',()=>{if(audio!==ctx)return;if(audio.state==='running'&&!document.hidden&&wantsSound&&started){ensureTimer();recoveryNeeded=false;}else if(!document.hidden&&wantsSound&&audio.state!=='running')recoveryNeeded=true;notify();});master=audio.createGain();master.gain.value=.85;master.connect(audio.destination);
   musicBus=audio.createGain();const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=3500;musicBus.connect(filter).connect(master);
   sfxBus=audio.createGain();sfxBus.connect(master);ambienceBus=audio.createGain();ambienceBus.gain.value=0;ambienceBus.connect(master);
   musicBus.gain.value=enabled.music?.65*volume/100:0;sfxBus.gain.value=enabled.sfx?1:0;
@@ -57,13 +57,14 @@ function hitSound(kind,power=.5){if(!audio||audio.state!=='running')return;const
   resuming=task;try{return await task;}finally{if(resuming===task)resuming=null;}
  }
  async function unlock(){return recover(true);}
+ async function restore(){returnOffer=false;if(started&&audio?.state==='running'){const old=audio;stopTimer();audio=null;old.close().catch(()=>{});musicBeat-=musicBeat%8;}const ok=await recover(true);if(!ok)returnOffer=true;notify();return ok;}
  function start(){if(audio?.state!=='running')return false;wantsSound=true;if(started){ensureTimer();tick();notify();return false;}started=true;startCount++;musicNext=audio.currentTime+.04;log('theme-start');tick();ensureTimer();notify();return true;}
- function onReturn(){if(document.hidden||!wantsSound||!started)return;clearRetries();recover();for(const delay of [350,1100,2400])retryTimers.push(setTimeout(()=>{if(!document.hidden&&wantsSound&&(audio?.state!=='running'||timer===null||recoveryNeeded))recover();},delay));}
- function onLeave(){clearRetries();stopTimer();/* Let iOS manage interruptions; avoid racing suspend/resume. */notify();}
- function state(){return {context:audio?.state??'not-created',enabled:{...enabled},musicVolume:volume,musicGain:musicBus?.gain.value??0,sfxGain:sfxBus?.gain.value??0,started,startCount,resumeCount,wantsSound,recoveryNeeded,schedulerRunning:timer!==null,lastTick,phase,beat:musicBeat,cycleSeconds:32*beatSeconds,source:'official trailer synthesized theme',boardSource:'official trailer hitSound launch',events:events.map(e=>({...e})),error};}
+ function onReturn(){if(document.hidden||!wantsSound||!started)return;if(leftPage){leftPage=false;returnOffer=true;notify();}clearRetries();recover();for(const delay of [350,1100,2400])retryTimers.push(setTimeout(()=>{if(!document.hidden&&wantsSound&&(audio?.state!=='running'||timer===null||recoveryNeeded))recover();},delay));}
+ function onLeave(){leftPage=true;clearRetries();stopTimer();/* Let iOS manage interruptions; avoid racing suspend/resume. */notify();}
+ function state(){return {context:audio?.state??'not-created',enabled:{...enabled},musicVolume:volume,musicGain:musicBus?.gain.value??0,sfxGain:sfxBus?.gain.value??0,started,startCount,resumeCount,wantsSound,recoveryNeeded,returnOffer,schedulerRunning:timer!==null,lastTick,phase,beat:musicBeat,cycleSeconds:32*beatSeconds,source:'official trailer synthesized theme',boardSource:'official trailer hitSound launch',events:events.map(e=>({...e})),error};}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)onLeave();else onReturn();});
  window.addEventListener('pagehide',onLeave);window.addEventListener('pageshow',onReturn);window.addEventListener('focus',onReturn);
  // A real tap can restore interrupted WebAudio even when iOS blocks automatic resume.
  document.addEventListener('pointerdown',()=>{if(started&&wantsSound&&!document.hidden&&(audio?.state!=='running'||timer===null||recoveryNeeded))recover(true);},{capture:true,passive:true});
- window.teeterMenuAudio={unlock,start,setPhase,prefs,state,recover};
+ window.teeterMenuAudio={unlock,start,setPhase,prefs,state,recover,restore};
 })();
