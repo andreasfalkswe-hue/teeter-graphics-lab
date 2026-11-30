@@ -1,0 +1,97 @@
+{
+  "results": [
+    {
+      "engine": "three",
+      "gpu": {
+        "api": true,
+        "adapter": true,
+        "info": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": ""
+        }
+      },
+      "state": {
+        "ready": true,
+        "engine": "three",
+        "env": "island",
+        "backend": "WebGPU",
+        "time": 4,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 5,
+        "loadMs": 445.90000000000873,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 140,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ]
+      },
+      "errors": [],
+      "actualWebGPU": true
+    },
+    {
+      "engine": "babylon",
+      "error": "Error: page.waitForFunction: Target crashed ",
+      "errors": [],
+      "actualWebGPU": false
+    },
+    {
+      "engine": "playcanvas",
+      "gpu": {
+        "api": true,
+        "adapter": true,
+        "info": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": ""
+        }
+      },
+      "state": {
+        "ready": true,
+        "engine": "playcanvas",
+        "env": "island",
+        "backend": "WebGPU",
+        "time": 4,
+        "playing": false,
+        "fps": 0,
+        "frameCount": 6,
+        "loadMs": 320.29999999998836,
+        "error": null,
+        "clip": 10,
+        "sceneObjects": 140,
+        "pose": [
+          -2.110961675643921,
+          2.3642518520355225,
+          0
+        ]
+      },
+      "errors": [
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true",
+        "RangeError: Failed to execute 'createBuffer' on 'GPUDevice': createBuffer failed, size (102400) is too large for the implementation when mappedAtCreation == true"
+      ],
+      "actualWebGPU": false
+    }
+  ]
+}
