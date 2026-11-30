@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TEETER · Hype Teaser 005</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#030406;color:#fff;font:14px system-ui;overflow:hidden}#gate{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:15px}.word{font-size:clamp(42px,12.8vw,140px);letter-spacing:.085em;font-weight:650;color:#fff;white-space:nowrap;text-shadow:0 0 28px #c5b07a66}button{background:#d6bd84;color:#111;border:none;border-radius:6px;padding:13px 22px;font:650 13px system-ui;letter-spacing:.12em;cursor:pointer}button:disabled{opacity:.45}#note{color:#bbb;font-size:12px;line-height:1.55;max-width:80vw}video{position:fixed;inset:0;width:100%;height:100%;background:#000;object-fit:contain;z-index:10}video[hidden]{display:none}a{color:#d6bd84}
+</style></head><body><main id="gate"><div class="word">TEETER</div><div style="font-size:11px;letter-spacing:.24em;color:#d6bd84">HYPE TEASER · 005</div><button id="play" disabled>LOADING FILM</button><div id="note">Loading the complete video before playback. No live 3D scene changes.</div><a id="download" hidden download="TEETER-Hype-005.mp4">Save MP4</a></main><video id="video" playsinline controls preload="auto" hidden></video><script>
+const $=id=>document.getElementById(id),play=$('play'),note=$('note'),v=$('video'),dl=$('download');
+let url=null;
+async function loadFilm(){
+ play.disabled=true;play.textContent='LOADING FILM';note.textContent='Loading the complete video before playback. No live 3D scene changes.';
+ for(const path of ['teeter-hype-005.mp4','https://raw.githubusercontent.com/andreasfalkswe-hue/teeter-graphics-lab/main/teeter-hype-005.mp4']){
+  try{const res=await fetch(path,{cache:'no-store'});if(!res.ok)continue;const bytes=await res.arrayBuffer();if(bytes.byteLength<100000||String.fromCharCode(...new Uint8Array(bytes,4,4))!=='ftyp')continue;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));v.src=url;dl.href=url;dl.hidden=false;play.disabled=false;play.textContent='▶ PLAY FILM';note.textContent='Full video loaded · sound on · 30 FPS';return;}catch(e){}
+ }
+ play.disabled=false;play.textContent='CHECK AGAIN';note.textContent='The fixed-frame film has not been published yet. No live preview is used in 005.';
+}
+play.onclick=()=>{if(url){v.hidden=false;v.play().catch(()=>{v.controls=true;});}else void loadFilm();};
+v.addEventListener('ended',()=>{v.hidden=true;v.currentTime=0;});void loadFilm();
+</script></body></html>
