@@ -82,3 +82,6 @@ TEETER-START-HERE.md är alltid första ingången och ska ersättas med aktuell 
 
 ## Produktidentitet vid namnbyte
 Produktens utvecklingslinje, inte filnamnet eller visningsnamnet, avgör vilken huvudversion som ersätts i registret. Vid godkänd efterföljare uppdateras samma produktrad med nytt namn, version och direktlänk; tidigare filer bevaras som reserver. Exempel: Hype 006 ersätter Hype 005 efter teknisk verifiering och användarens slutgodkännande även om den får ett helt nytt namn. Official Trailer är en separat produktlinje. Namnbyte i sig är inte bygg- eller publiceringsgodkännande.
+
+## Proaktiv statusbevakning
+Under aktivt arbete kontrolleras Codex och GitHub Actions vid varje naturlig kontrollpunkt och mellan självständiga godkända arbetsmoment. Återkoppla direkt vid verifierat resultat eller fel, utan att invänta en ny statusfråga. Vid längre väntan används separat schemalagd bevakning när tillgänglig; manualen i sig kör ingen bakgrundsprocess. Meddela endast nya relevanta resultat och skilj kodgranskning, CI, publicering och visuellt godkännande åt. Kontrollera faktisk åtkomst och ange eventuella hinder. Ingen automatisk kodändring eller ny byggscope utan godkännande.
