@@ -1,5 +1,10 @@
 # TEETER – arbetsmanual / obligatorisk kom-ihåg-lista
 
+
+## Levande utvecklingslista – obligatorisk påminnelserutin (2026-11-30)
+Läs [TEETER-BACKLOG.md](TEETER-BACKLOG.md) vid varje nytt arbetspass och efter större bygge/feedback. Ge en kort påminnelse om 1–3 relevanta öppna eller vilande uppgifter, särskilt godkända labbfunktioner som inte integrerats i spelet. Samlad genomgång efter cirka 5–10 utvecklingsmoment och före chattbyte. Master Lab 0.14:s individuella benmotorik är godkänd men inte integrerad i Arena 0.50; prioritera en separat integration när användaren ger klartecken. Menu Lab 0.02 är aktuellt menyutkast, separat från huvudspel; CI 46366791539 senast pågår. Ultra Lab 0.03 CI 46361986362 success; kvinnans skakiga armar i Shibuya rapporterade, ej isolerade. Läs även designbesluten från 2026-11-30. Ingen ny spelkod eller integration godkänd i denna genomgång.
+
+
 **Obligatorisk ingång:** Läs [TEETER-START-HERE.md](../TEETER-START-HERE.md) först. Uppdatera den korta startfilen vid varje betydande avslut, bygge, test och beslut samt inför chattbyte. Projektloggen behåller historiken.
 Uppdaterad 2026-11-29. Gäller TEETER:s samtliga delprojekt och nya chattar. Läs ihop med TEETER-PROJECT-STATE.md, senaste checkpoint och aktuell användarfeedback.
 
