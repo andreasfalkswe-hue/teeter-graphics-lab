@@ -1,0 +1,261 @@
+{
+  "run_id": "46523591141",
+  "run_attempt": "1",
+  "source_commit": "9bcd9d3a0af672df4b19989733b51b8aad2e6613",
+  "video_sha256": "f96d6fef74e38632372703603ac2dfb1a3cf98a152f8c817af0399c7b909f379",
+  "sources": {
+    "logo-lab/007.html": "5a5d51276fc8ce43cf9354c246bd1eeb57466d0d06aae4fe4651df579d2994dc",
+    "environment-lab/hype-shibuya-006.html": "af1bbfb167bc14edb8bd9ce2cf212b55c07c6d715ba4979dafcf5dd1bdaf3d1b",
+    "hype-arena-005.html": "2add88995bab0332de575b7035f624083c5a1c59c5e3d6fabc36cf1d7c5a198a",
+    "environment-lab/hype-island-005.html": "130d48f23a9b763be4da52ddc3c3c0e05c7cbb60244f3f4ee983fe96be458da7",
+    ".github/workflows/hype-teaser-006.yml": "5ec58999c1f9c5596e084c788de6e74bc60232f1e7965f5933043495fdcd482f"
+  },
+  "checks": {
+    "city": {
+      "result": {
+        "billboardSelected": true,
+        "billboardEstimatedVisibleSeconds": 4.8,
+        "billboardFrames": 156,
+        "env": "city",
+        "clock": 5.199999999999991,
+        "count": 2,
+        "phase": "press",
+        "complete": true,
+        "apexHeld": false,
+        "apexClock": -1,
+        "riseClock": 0,
+        "colorReveal": 0,
+        "stretchPeak": 0,
+        "airProgress": null,
+        "failures": 0,
+        "landings": [
+          {
+            "count": 1,
+            "flips": 2.0000000000000004,
+            "twists": 2.018665684736305,
+            "forward": false,
+            "transfer": false,
+            "quality": 0.6084526045446719,
+            "phase": "press"
+          },
+          {
+            "count": 2,
+            "flips": 3.0070141648118094,
+            "twists": 0,
+            "forward": false,
+            "transfer": false,
+            "quality": 0.8693847669915076,
+            "phase": "press"
+          }
+        ],
+        "quality": 100,
+        "climate": {
+          "env": "city",
+          "applied": true,
+          "weatherMode": "clear",
+          "timeMode": "day",
+          "lighting": null,
+          "cloud": 0,
+          "storm": 0,
+          "nightBlend": 0,
+          "lightingBlend": 1,
+          "middleBlend": 0,
+          "clock": 15.53355399999995,
+          "phase": "day",
+          "dayAge": 0,
+          "dayCycleSeconds": 120,
+          "weatherAge": 0,
+          "weatherChanges": 0,
+          "weatherFrom": 0,
+          "weatherTo": 0,
+          "weatherProgress": 0,
+          "weatherDwell": 15,
+          "weatherTransition": 7,
+          "quality": 100,
+          "rain": {
+            "visible": false,
+            "count": 0,
+            "wind": 1.9,
+            "strength": 0
+          },
+          "triangles": 153182,
+          "drawCalls": 201,
+          "pixelRatio": 1
+        },
+        "camera": [
+          -9.043594527384831,
+          8.755359644756501,
+          4.717350742127952
+        ]
+      },
+      "errors": []
+    },
+    "island": {
+      "result": {
+        "env": "island",
+        "clock": 10.799999999999972,
+        "count": 1,
+        "phase": "air",
+        "complete": false,
+        "apexHeld": true,
+        "apexClock": 5.9999999999999885,
+        "riseClock": 8.033333333333315,
+        "colorReveal": 1,
+        "stretchPeak": 0,
+        "airProgress": 0.49999999895057384,
+        "failures": 0,
+        "landings": [
+          {
+            "count": 1,
+            "flips": 3.0070141648118094,
+            "twists": 3.0283761767262973,
+            "forward": false,
+            "transfer": false,
+            "quality": 0.4582937725666651,
+            "phase": "press"
+          }
+        ],
+        "quality": 100,
+        "climate": {
+          "env": "island",
+          "applied": true,
+          "weatherMode": "clear",
+          "timeMode": "dusk",
+          "lighting": null,
+          "cloud": 0,
+          "storm": 0,
+          "nightBlend": 0.9999999999999994,
+          "lightingBlend": 1,
+          "middleBlend": 0,
+          "clock": 21.158392000000198,
+          "phase": "dusk",
+          "dayAge": 0,
+          "dayCycleSeconds": 120,
+          "weatherAge": 0,
+          "weatherChanges": 0,
+          "weatherFrom": 0,
+          "weatherTo": 0,
+          "weatherProgress": 0,
+          "weatherDwell": 15,
+          "weatherTransition": 7,
+          "quality": 100,
+          "rain": {
+            "visible": false,
+            "count": 0,
+            "wind": 4.5,
+            "strength": 0
+          },
+          "triangles": 68514,
+          "drawCalls": 32,
+          "pixelRatio": 1,
+          "duskBlend": 0.9999999999999994
+        },
+        "camera": [
+          -0.36737013667782215,
+          3.3,
+          -0.014467584001900846
+        ]
+      },
+      "errors": []
+    },
+    "intro": {
+      "clock": 15.266666666666667,
+      "blocks": 21,
+      "impact": true,
+      "playing": false,
+      "fall": 0.20943951023931953,
+      "cssAngle": -12,
+      "morph": 1,
+      "assembled": 21,
+      "pile": {
+        "minFloor": -0.08306234460667483,
+        "maxDepartureHeight": 0.4916778366698982,
+        "nonFinite": 0,
+        "contactSteps": 1157,
+        "settledAtTwo": 20,
+        "rate": 120
+      },
+      "remaining": 0
+    },
+    "arena": {
+      "result": {
+        "env": "arena",
+        "clock": 7.899999999999982,
+        "count": 3,
+        "phase": "press",
+        "complete": true,
+        "apexHeld": false,
+        "apexClock": -1,
+        "riseClock": 0,
+        "colorReveal": 0,
+        "stretchPeak": 0,
+        "airProgress": null,
+        "failures": 0,
+        "landings": [
+          {
+            "count": 1,
+            "flips": 2.0102454306677084,
+            "twists": 1.0099349726235236,
+            "forward": false,
+            "transfer": false,
+            "quality": 0.766673734797587,
+            "phase": "press"
+          },
+          {
+            "count": 2,
+            "flips": 1.009546710516514,
+            "twists": 0,
+            "forward": true,
+            "transfer": false,
+            "quality": 0.9194051405346131,
+            "phase": "press"
+          },
+          {
+            "count": 3,
+            "flips": 2.0102454306677084,
+            "twists": 2.018665684736305,
+            "forward": false,
+            "transfer": true,
+            "quality": 0.6361614999958467,
+            "phase": "press"
+          }
+        ],
+        "quality": 100,
+        "climate": {
+          "env": "arena",
+          "applied": true,
+          "weatherMode": null,
+          "timeMode": null,
+          "lighting": 0,
+          "cloud": 0,
+          "storm": 0,
+          "nightBlend": 0,
+          "lightingBlend": 4.76854979207983e-24,
+          "middleBlend": 0,
+          "clock": 18.499900000000085,
+          "phase": "indoor",
+          "dayAge": null,
+          "dayCycleSeconds": null,
+          "weatherAge": 0,
+          "weatherChanges": 0,
+          "weatherFrom": 0,
+          "weatherTo": 0,
+          "weatherProgress": 0,
+          "weatherDwell": 15,
+          "weatherTransition": 7,
+          "quality": 100,
+          "rain": null,
+          "triangles": 60870,
+          "drawCalls": 105,
+          "pixelRatio": 1
+        },
+        "camera": [
+          -3.041009694059026,
+          7.155359644756501,
+          -6.193727475489943
+        ]
+      },
+      "errors": []
+    }
+  }
+}
