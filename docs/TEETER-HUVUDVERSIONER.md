@@ -3,6 +3,7 @@ Uppdaterad 2026-11-30. Endast aktuella huvudprodukter, inga labb eller kandidate
 
 | Produkt | Aktuell version | Direktlänk | Status / godkännande |
 | --- | --- | --- | --- |
+| TEETER Original (2D) | 5.28 | [Spela](https://andreasfalkswe-hue.github.io/Teeter/) | Originalspelet, GitHub Pages aktiverat; index.html i Teeter/main exakt identisk med TEETER-5.28-backup.html (blob ad0b3570b04ec349997e9a60a605ef2524cec7ad). Safari och live-Firebase ej omtestade. |
 | Spel | Arena 0.61 | [Spela](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-061.html) | Skyddad spelbar huvudversion, bekräftad av användaren 2026-11-30 |
 | Official Trailer | 1.0 (från 0.17) | [Officiell trailer](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-official-trailer.html) / [Instagram Edition](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-instagram-preview.html) | Godkänd publicering 2026-11-29, commit 3d8a4431a287471e9e5ae96a375a80f2ee4b7769; Instagram är inspelningskälla, ej verifierad exporterad video |
 | Hype-trailer | Hype 005 | [Trailer](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-hype-005.html) | Senaste tekniskt verifierade färdiga renderingen enligt projektloggen, CI 46502307738 success; exakt visuellt godkännandedatum ej belagt |
