@@ -1,0 +1,73 @@
+name: Weather Lab 002 verification
+on:
+  push:
+    branches: [main]
+    paths: ['weather-lab/**','arena-weather-002.html','environment-lab/*-weather-001.html','.github/workflows/weather-lab-002.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify protected versions, outdoor weather and indoor light
+        run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 >/tmp/weather-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const protectedFiles={'menu-lab/006.html':'1794db593c21c8f6734700cc36af48dd41c98cd0','menu-lab/007.html':'b1cd5c7c04d9581927b9144c4b67545c0e965e2c','menu-lab/artist-003.html':'1d28d9d537c4f72ad2d593889dd457682b2e60f6','menu-lab/artist-002.html':'dc9d10b876a874033838b63380004ec8d2ec46a5','menu-lab/audio-007.js':'88cc2464f70b3b37bd828938e22f31918b1f578d','menu-lab/shape-007.js':'351d5c65d87238d77c6e01d5def2180f14f6f42e','arena-menu-005.html':'1a23114c180dc16ec5319cd8c61b3b377f96d061','environment-lab/shibuya-menu-006.html':'c36e2efdd43f544f667f95aea125294054b1e6a7','environment-lab/island-menu-006.html':'56e498ede7e95659f8a9e8a2d0c39bea3aee6cd7','arena-menu-007.html':'94254ecd983efe5653fe7ff92d9b1c7c46e1d5ce','environment-lab/shibuya-menu-007.html':'b93f120bb8e03cd4399d2572b9225b0a3a49e9ab','environment-lab/island-menu-007.html':'7ce58eff834906f6f131058f0f2bc9ec4461fc14','arena-050.html':'21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9','environment-lab/shibuya-004.html':'8bd887c672ba35d0bca8303e4cb68edfdae30164','environment-lab/island-002.html':'923ada94e537c890baef7bc162eeb8924e7fe177','master-lab-014.html':'36db08413983abbc288272a2c0f54798f2183e78','weather-lab/001.html':'9d1586f4238fa1daf2bbbd05d7473206dd795d6d','weather-lab/weather-001.js':'8e7e7497a6c7ac1b4029db30d85c62f3ff37d6f3','arena-weather-001.html':'971304ce4b85a9e877f16a59f2c722771c45732d','environment-lab/shibuya-weather-001.html':'70ad96acc18cf3efb8e635e7707279fc449cb091','environment-lab/island-weather-001.html':'1b46ec2b8b567347d89cef01c43347d7d1ac7a0e'};
+          for(const [path,sha] of Object.entries(protectedFiles))assert.equal(execFileSync('git',['hash-object',path],{encoding:'utf8'}).trim(),sha,path+' reference changed');
+          for(const path of ['weather-lab/002.html','arena-weather-002.html','environment-lab/shibuya-weather-002.html','environment-lab/island-weather-002.html']){
+            const html=fs.readFileSync(path,'utf8');
+            for(const m of html.matchAll(/<script(.*?)>([\s\S]*?)<\/script>/g)){
+              if(m[1].includes('importmap'))continue;
+              if(m[1].includes('module')){fs.writeFileSync('/tmp/weather-check.mjs',m[2]);execFileSync('node',['--check','/tmp/weather-check.mjs']);}
+              else new Function(m[2]);
+            }
+          }
+          fs.copyFileSync('weather-lab/weather-002.js','/tmp/weather-check.mjs');execFileSync('node',['--check','/tmp/weather-check.mjs']);
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:852,height:393},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+          const errors=[],results=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&/shader|webgl|gl_invalid|program not valid/i.test(m.text()))errors.push(m.text());});
+          const state=()=>page.evaluate(()=>window.weatherLab.state());
+          const ready=()=>page.waitForFunction(()=>{const s=window.weatherLab?.state();return s&&!s.busy&&s.scene?.ready&&s.scene?.applied;},{},{timeout:100000});
+          async function settle(level,night){
+            await page.locator('#levels button[data-level="'+level+'"]').click();await page.locator('#timeButtons button[data-night="'+night+'"]').click();
+            await page.waitForFunction(({level,night})=>{const s=window.weatherLab.state().scene;return s&&s.level===level&&s.night===night&&Math.abs(s.cloud-[0,.66,1][level])<.025&&Math.abs(s.storm-(level===2?1:0))<.01&&s.rain.visible===(level===2)&&Math.abs(s.nightBlend-Number(night))<.025&&Math.abs(s.middleBlend-(level===1?1:0))<.025;},{level,night},{timeout:45000});
+            const s=(await state()).scene;assert.equal(s.rain.visible,level===2);if(level===2)assert.ok(s.rain.count>=900);else assert.equal(s.rain.count,0);assert.ok(s.sky);assert.ok(s.triangles>1000);
+            results.push(s);await page.locator('#hidePanel').click();await page.screenshot({path:'evidence/'+s.env+'-'+level+'-'+(night?'night':'day')+'.png'});await page.locator('#hidePanel').click();return s;
+          }
+          try{
+            await page.goto('http://127.0.0.1:8765/weather-lab/002.html');await ready();
+            let clear=await settle(0,false),cloud=await settle(1,false),storm=await settle(2,false);
+            assert.equal(clear.composition,25);assert.equal(clear.atmosphere.visible,false);assert.equal(storm.atmosphere.visible,false);assert.equal(cloud.atmosphere.visible,true);assert.ok(cloud.atmosphere.dust>0);await settle(1,false);let cityBefore=(await state()).scene.atmosphere;await page.waitForTimeout(1000);let cityAfter=(await state()).scene.atmosphere;assert.notDeepEqual(cityBefore.haze,cityAfter.haze);assert.ok(cloud.keyLight<clear.keyLight);assert.ok(storm.fog>cloud.fog);assert.ok(storm.wetness>.95);assert.ok(storm.asphaltRoughness<clear.asphaltRoughness-.4);assert.ok(storm.reflectionOpacity>clear.reflectionOpacity+.2);
+            let ns=await settle(2,true);assert.ok(ns.keyLight<storm.keyLight);await settle(1,true);await settle(0,true);
+            await page.locator('#envs button[data-env=island]').click();await ready();
+            clear=await settle(0,false);cloud=await settle(1,false);storm=await settle(2,false);
+            assert.ok(cloud.gust>0);assert.ok(cloud.wind>1.8);await settle(1,false);let cloudBefore=(await state()).scene.cloudPositions;await page.waitForTimeout(1000);assert.notDeepEqual(cloudBefore,(await state()).scene.cloudPositions);assert.equal(storm.horizon,'matched-sky');assert.equal(storm.horizonTriangles,20000);assert.ok(storm.wave>cloud.wave&&cloud.wave>clear.wave);assert.ok(storm.wind>cloud.wind&&cloud.wind>clear.wind);assert.ok(storm.sandRoughness<clear.sandRoughness);
+            ns=await settle(2,true);assert.ok(ns.keyLight<storm.keyLight);await settle(1,true);await settle(0,true);
+            await page.locator('#envs button[data-env=arena]').click();await ready();assert.equal(await page.locator('#timeGroup').isVisible(),false);assert.equal(await page.locator('#groupTitle').textContent(),'LIGHTING ATMOSPHERE');
+            const lights=[];for(const level of [0,1,2]){await page.locator('#levels button[data-level="'+level+'"]').click();await page.waitForFunction(level=>Math.abs(window.weatherLab.state().scene.lightingBlend-level)<.005,level,{timeout:45000});const s=(await state()).scene;assert.equal(s.rain,null);assert.equal(s.level,null);assert.equal(s.night,null);assert.equal(s.sky,false);assert.equal(s.wetness,0);assert.equal(s.wind,0);lights.push(s.keyLight);assert.equal(s.followLights,level===2?0:4);if(level<2)assert.ok(s.coverage.every(c=>c.inside&&c.visible));results.push(s);await page.locator('#hidePanel').click();await page.screenshot({path:'evidence/arena-'+level+'.png'});await page.locator('#hidePanel').click();}
+            assert.ok(lights[2]>lights[1]&&lights[1]>lights[0]);
+            await page.locator('#levels button[data-level="0"]').click();await page.locator('#demo').click();await page.waitForFunction(()=>{const s=window.weatherLab.state().scene;return s.demo&&s.artistHeight>4&&s.lightingBlend<.02&&s.coverage.every(c=>c.inside&&c.visible);},{},{timeout:100000});let airborne=(await state()).scene;results.push(airborne);await page.locator('#hidePanel').click();await page.screenshot({path:'evidence/arena-high-jump.png'});await page.locator('#hidePanel').click();await page.locator('#demo').click();assert.equal((await state()).scene.demo,false);
+            await page.locator('#envs button[data-env=city]').click();await ready();let s=await state();assert.equal(s.scene.level,0);assert.equal(s.scene.night,true);
+            await page.setViewportSize({width:393,height:852});await page.locator('#quality').fill('20');assert.equal((await state()).quality,20);await page.screenshot({path:'evidence/portrait.png'});
+            assert.deepEqual(errors,[]);fs.writeFileSync('evidence/result.json',JSON.stringify({results,errors},null,2));
+          }finally{await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weather-002-evidence
+          path: evidence/
