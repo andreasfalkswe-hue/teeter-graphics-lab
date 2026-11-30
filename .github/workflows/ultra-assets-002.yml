@@ -1,0 +1,89 @@
+name: Ultra Lab 002 scene refinement
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ultra-lab/author-002.js
+      - ultra-lab/author-002.html
+      - .github/workflows/ultra-assets-002.yml
+permissions:
+  contents: write
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Fetch three CC0 materials for offline embedding
+        run: |
+          mkdir -p ultra-lab/textures-002 ultra-lab/assets-002
+          python3 - <<'PY'
+          import urllib.request,json,hashlib
+          from pathlib import Path
+          root=Path('ultra-lab/textures-002')
+          manifest={}; errors={}
+          def get(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'Falkfire-TEETER-Ultra-Lab/0.02'})
+              with urllib.request.urlopen(req,timeout=18) as r: return r.read()
+          for kind,asset in [('wood','wood_floor'),('asphalt','clean_asphalt'),('sand','sand_03')]:
+              try:
+                  info=json.loads(get('https://api.polyhaven.com/files/'+asset))
+                  files={}
+                  for channel,short in [('diff','diff'),('nor_gl','nor')]:
+                      f=info[channel]['1k']['jpg']; b=get(f['url'])
+                      if f.get('md5'): assert hashlib.md5(b).hexdigest()==f['md5']
+                      assert b[:2]==b'\xff\xd8'
+                      (root/(kind+'-'+short+'.jpg')).write_bytes(b)
+                      files[channel]={'url':f['url'],'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}
+                  manifest[kind]={'asset':asset,'license':'CC0','files':files}
+              except Exception as e: errors[kind]=str(e)
+          (root/'manifest.json').write_text(json.dumps(manifest,indent=2))
+          Path('ultra-lab/assets-002/materials.json').write_text(json.dumps({'source':'Poly Haven CC0, build-time download','materials':manifest,'errors':errors},indent=2))
+          print('Materials:',list(manifest),'fallbacks:',errors)
+          PY
+      - name: Export refined environments
+        run: |
+          python3 -m http.server 8765 >/tmp/ultra-002-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();
+          const page=await browser.newPage({viewport:{width:932,height:430}});
+          const errors=[],reports={};page.on('pageerror',e=>errors.push(String(e)));
+          try{
+            await page.goto('http://127.0.0.1:8765/ultra-lab/author-002.html');
+            await page.waitForFunction(()=>window.exportUltraEnvironment,{},{timeout:90000});
+            for(const name of ['arena','city','island']){
+              const r=await page.evaluate(n=>window.exportUltraEnvironment(n),name);
+              const b=Buffer.from(r.base64,'base64');assert.equal(b.toString('ascii',0,4),'glTF');assert.equal(b.readUInt32LE(8),b.length);
+              const j=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));assert.ok(j.meshes.length>0&&j.materials.length>0);delete r.base64;
+              fs.writeFileSync('ultra-lab/assets-002/'+name+'.glb',b);reports[name]={...r,meshes:j.meshes.length,materials:j.materials.length};
+            }
+            assert.deepEqual(errors,[]);
+          }finally{fs.writeFileSync('ultra-lab/assets-002/report.json',JSON.stringify({reports,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultra-002-assets
+          path: ultra-lab/assets-002/
+      - name: Publish new version assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/ultra-assets-002 origin/main
+          mkdir -p /tmp/ultra-assets-002/ultra-lab/assets-002
+          cp ultra-lab/assets-002/* /tmp/ultra-assets-002/ultra-lab/assets-002/
+          cd /tmp/ultra-assets-002
+          python3 -c 'import json,os; print(json.dumps(dict(run_id=os.environ["GITHUB_RUN_ID"],head_sha=os.environ["GITHUB_SHA"],status="success"),indent=2))' > ultra-lab/assets-002/status.json
+          git add ultra-lab/assets-002
+          git commit -m "Publish refined Ultra Lab 002 assets [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
