@@ -7,7 +7,7 @@ vec3 islandDuskSky(vec3 d,vec3 sun,float cloud,float storm,float dusk,float cloc
  vec3 c=mix(vec3(.94,.31,.16),vec3(.11,.18,.39),smoothstep(0.,.66,h));
  c=mix(c,vec3(.68,.27,.39),smoothstep(.06,.24,h)*(1.-smoothstep(.25,.65,h))*.62);
  c+=vec3(.75,.29,.075)*exp(-a*7.)*(1.-cloud*.8);
- float disc=1.-smoothstep(.030,.035,a);
+ float disc=(1.-smoothstep(.030,.035,a))*smoothstep(-.004,.003,d.y);
  c=mix(c,vec3(1.,.22,.065),disc*(1.-cloud*.93));
  vec2 p=d.xz/max(.20,d.y+.30)*3.2+vec2(clock*.013,clock*.004);
  float n=.58*wnoise(p)+.28*wnoise(p*2.08+7.)+.14*wnoise(p*4.2-3.);
