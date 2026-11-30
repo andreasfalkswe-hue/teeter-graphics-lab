@@ -1,0 +1,106 @@
+name: Menu Lab 003 verification
+on:
+  push:
+    branches: [main]
+    paths: ['menu-lab/003.html', '.github/workflows/menu-lab-003.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  menu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify menu interaction, isolation and mobile layout
+        run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 >/tmp/menu-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          for(const [path,sha] of Object.entries({'menu-lab/index.html':'58c76c638abc8a1efe42fa01b190b6403344742e','menu-lab/002.html':'094adca6ad2ceaaa881534865e0d6d397cddfd43','master-lab-014.html':'36db08413983abbc288272a2c0f54798f2183e78','arena-050.html':'21f9ba72db0a631d3d9dfcd73f255fa4df0af3f9','environment-lab/shibuya-004.html':'8bd887c672ba35d0bca8303e4cb68edfdae30164','environment-lab/island-002.html':'923ada94e537c890baef7bc162eeb8924e7fe177'})){
+            assert.equal(execFileSync('git',['hash-object',path],{encoding:'utf8'}).trim(),sha,path+' reference changed');
+          }
+          const html=fs.readFileSync('menu-lab/003.html','utf8');
+          new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:852,height:393},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          const url='http://127.0.0.1:8765/menu-lab/003.html';
+          const state=()=>page.evaluate(()=>window.menuLab.state());
+          const ready=()=>page.waitForFunction(()=>window.menuLab?.state().ready&&!window.menuLab.state().busy,{},{timeout:95000});
+          async function checkBounds(selector){const b=await page.locator(selector).boundingBox(),v=page.viewportSize();assert.ok(b&&b.x>=-1&&b.y>=-1&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1,selector+' offscreen');}
+          try {
+            await page.addInitScript(()=>{if(window===window.top){localStorage.setItem('teeter.menu.002',JSON.stringify({quality:1}));}});
+            let release;const gate=new Promise(r=>release=r);
+            await page.route('**/arena-050.html',async route=>{await gate;await route.continue();});
+            await page.goto(url,{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>['present','tilt'].includes(document.body.dataset.intro));
+            const initial=await page.locator('#brand .word').boundingBox();
+            assert.ok(initial);assert.equal(await page.locator('#introBlack').evaluate(e=>getComputedStyle(e).opacity),'1');
+            assert.equal(await page.locator('#selector').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+            assert.equal((await state()).preferences.quality,33);
+            await page.screenshot({path:'evidence/intro.png'});
+            await page.waitForFunction(()=>document.body.dataset.intro==='tilt');
+            await page.waitForTimeout(720);
+            const rotation=await page.locator('#brand .tiltedT').evaluate(e=>new DOMMatrix(getComputedStyle(e).transform).b);
+            assert.ok(rotation < -.19 && rotation > -.23,'T rotation not -12deg');
+            assert.equal(await page.locator('#introBlack').evaluate(e=>getComputedStyle(e).opacity),'1');
+            await page.screenshot({path:'evidence/intro-tilt.png'});
+            release();await ready();
+            await page.unroute('**/arena-050.html');
+            const final=await page.locator('#brand .word').boundingBox();
+            for(const k of ['x','y','width','height'])assert.ok(Math.abs(initial[k]-final[k])<.1,'wordmark moved '+k);
+            assert.equal((await state()).intro,'done');
+            assert.equal(await page.locator('#brand .credit').evaluate(e=>getComputedStyle(e).opacity),'0');
+            assert.equal(await page.locator('#introBlack').evaluate(e=>getComputedStyle(e).opacity),'0');
+            assert.equal(await page.frameLocator('#stage iframe').locator('#arenaWordmark').evaluate(e=>getComputedStyle(e).display),'none');
+            assert.equal(await page.locator('#selector').evaluate(e=>e.inert),false);
+            await checkBounds('#selector');await checkBounds('#settingsOpen');
+            await page.screenshot({path:'evidence/landscape-main.png'});
+            await page.locator('#mode button[data-mode="free"]').click();
+            assert.equal((await state()).preferences.mode,'free');
+            const preview=await page.locator('#stage iframe').getAttribute('src');
+            await page.locator('#settingsOpen').click();
+            assert.equal((await state()).settingsOpen,true);
+            await page.locator('#quality').fill('25');assert.equal((await state()).qualityTierPreview,'original');
+            await page.locator('#quality').fill('50');assert.equal((await state()).qualityTierPreview,'premium-candidate');
+            await page.locator('#quality').fill('73');assert.equal(await page.locator('#qualityOut').textContent(),'73%');
+            await page.locator('#weather').fill('87');
+            await page.locator('#night').click();await page.locator('#music').click();await page.locator('#sfx').click();
+            let s=await state();assert.deepEqual(s.preferences,{mode:'free',quality:73,weather:87,night:true,music:false,sfx:false});
+            await checkBounds('#settings');
+            await page.screenshot({path:'evidence/landscape-settings.png'});
+            await page.locator('#done').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);
+            assert.equal(await page.locator('#stage iframe').getAttribute('src'),preview);
+            await page.locator('#enter').click();
+            s=await state();assert.equal(s.launchCount,1);assert.equal(s.lastLaunch.mode,'free');assert.equal(page.url(),url);assert.equal(s.frames,1);
+            await page.locator('#next').click();await ready();assert.equal((await state()).index,1);assert.equal((await state()).frames,1);
+            await page.screenshot({path:'evidence/shibuya.png'});
+            await page.locator('#next').click();await ready();assert.equal((await state()).index,2);
+            await page.screenshot({path:'evidence/island.png'});
+            await page.locator('#prev').click();await ready();assert.equal((await state()).index,1);
+            await page.setViewportSize({width:393,height:852});
+            await checkBounds('#selector');await checkBounds('#settingsOpen');
+            await page.screenshot({path:'evidence/portrait-main.png'});
+            await page.locator('#settingsOpen').click();await checkBounds('#settings');
+            await page.screenshot({path:'evidence/portrait-settings.png'});
+            await page.locator('#closeSettings').click();await page.waitForFunction(()=>!window.menuLab.state().settingsOpen);
+            await page.reload();await ready();assert.deepEqual((await state()).preferences,{mode:'free',quality:73,weather:87,night:true,music:false,sfx:false});
+            assert.equal((await state()).intro,'done');assert.deepEqual(errors,[]);
+            fs.writeFileSync('evidence/result.json',JSON.stringify({status:'success',state:await state(),errors},null,2));
+          } finally {await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: menu-003-evidence
+          path: evidence/
