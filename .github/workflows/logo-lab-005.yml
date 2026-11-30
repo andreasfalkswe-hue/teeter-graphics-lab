@@ -1,0 +1,62 @@
+name: Logo Lab 005 checks
+on:
+  push:
+    paths:
+      - 'logo-lab/005.html'
+      - '.github/workflows/logo-lab-005.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Validate protected sources and browser playback
+        run: |
+          test "$(git hash-object logo-lab/004.html)" = 5413c4173875fe40e22eff1fcf6ebd7183dc867b
+          test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
+          python3 -m http.server 8765 >/tmp/logo-server.log 2>&1 &
+          cat > logo-qa.cjs <<'JS'
+          const {chromium,webkit}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+              const browser=await engine.launch({headless:true,...(name==='chromium'?{args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}: {})});
+              for(const viewport of [{width:390,height:844},{width:844,height:390}]){
+                const page=await browser.newPage({viewport});
+                const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+                await page.goto('http://127.0.0.1:8765/logo-lab/005.html');
+                await page.waitForFunction(()=>!!window.logoLab,{timeout:30000});
+                let prev=0;
+                for(const t of [0,.45,.85,2,4,7,10.9,11.2,11.4,11.6,11.85,12.1,14.1]){
+                  const s=await page.evaluate(t=>{logoLab.seek(t);return logoLab.state()},t);
+                  assert.equal(s.blocks,21);
+                  assert.ok(Number.isFinite(s.fall)&&s.fall>=prev-1e-8);
+                  prev=s.fall;
+                  if(t===10.9)assert.equal(s.assembled,21);
+                  if(t<=11.2)assert.equal(s.fall,0);
+                  if(t>=11.85)assert.ok(Math.abs(s.fall-Math.PI/15)<1e-7);
+                  if(t>=12.1)assert.equal(s.morph,1);
+                  if([.85,4,11.4,14.1].includes(t))await page.screenshot({path:'logo-'+name+'-'+viewport.width+'-'+t+'.png'});
+                }
+                assert.equal(errors.length,0,errors.join('\n'));
+                await page.locator('#play').click();
+                await page.waitForFunction(()=>logoLab.state().playing);
+                await page.close();
+              }
+              await browser.close();
+            }
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node logo-qa.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-lab-005-frames
+          path: logo-*.png
