@@ -72,3 +72,7 @@ Gäller alla TEETER-labb, spelbara versioner och separata delprojekt, oavsett st
 - 🟠/⚪ Kom ihåg: relevanta tidigare önskemål som är vilande, delvis utvecklade eller godkända i labb men ej integrerade. Ange nästa steg och varför punkten är relevant för det aktuella bygget. Visa normalt 1–3 relevanta punkter; länka hela backloggen.
 - 🟢 Klart: relevanta tidigare godkända funktioner, med tydlig skillnad mellan labb och spelintegration.
 Föreslå konkret vid behov: ”Vi har också pratat om X, som fortfarande är på Y-nivå. Vill du lägga till den i detta bygge, granska vidare eller låta den vila?” Lägg inte till nya uppgifter utan användarens godkännande. Fortsätt redan godkänt och oberoende arbete utan onödiga bekräftelsepauser. Om en ytterligare punkt måste beslutas innan ett beroende steg, fråga specifikt om den. Efter varje bygge uppdatera samma översikt med faktisk status, resultat och kvarstående punkter, och spara backlog/projektcheckpoint. Samlad genomgång efter cirka 5–10 moment är ett komplement, inte en ersättning för checklistan vid varje bygge. Påminnelser sker i aktiva arbetspass, inte som oannonserad bakgrundsbevakning.
+
+
+## Byggstatus och intelligensnivå – obligatorisk avslutning
+Varje byggspecifikation/beredskapsbesked och byggöverlämning avslutas med samlad aktuell byggstatus och rekommenderad intelligensnivå för nästa konkreta steg (⚡ Direkt, ⚖️ Balanserad, 🧠 Hög). Ange även vad som inväntas och skyddade versioner. Rekommendera nivå men ändra inte användarens modellinställning; ingen ny byggbekräftelse för redan godkänt arbete.
