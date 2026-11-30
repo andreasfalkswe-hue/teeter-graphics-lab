@@ -980,6 +980,6 @@ function menuPreviewFrame(dt){if(playing)return;ownMenuAtmosphere();
  const k=1-Math.exp(-dt*3);menuLight+=(Number(!!menuConfig.night)-menuLight)*k;menuWeather+=((menuConfig.weather??0)/100-menuWeather)*k;
  r.toneMappingExposure*=1-.32*menuLight-.13*menuWeather;
  if(scene.background?.isColor)scene.background.lerp(new T.Color(0x081326),menuLight*.70);
- if(scene.fog){scene.fog.color.copy(scene.background);scene.fog.density+=menuWeather*.012;}
+ if(scene.fog){scene.fog.color.copy(scene.background);scene.fog.density=0.011+menuWeather*.012;}
 }
 </script></html>
