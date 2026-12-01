@@ -59,10 +59,13 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
       - run: python3 tools/edit-moon-004.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: TEETER-Moon-004
           path: |
-            teeter-moon-004*
+            teeter-moon-004.mp4
+            teeter-moon-004-instagram.mp4
+            teeter-moon-004-render.json
             moon-004-end.png
           if-no-files-found: error
       - name: Publish only verified candidate
