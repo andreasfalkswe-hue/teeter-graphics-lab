@@ -14,6 +14,9 @@ Aktuell överlämning 2026-12-01. Endast nuläge; historik i projektloggen. Inge
 - 🔒 Official Trailer 1.0, Teaser 007 (Instagram publicerad enligt Creator) och Moon Teaser 005 (slutgodkänd, social publicering ej bekräftad) är tre separata produkter. Länkar i huvudversionsregistret. Moon 004 reserv. Inget ytterligare filmbygge godkänt.
 - 🔒 Sound Lab 0.01: fas avslutad, vilande. Creator har fem individuella MP4 och är nöjd. Intro + fyra renderjobb success; [Actions 46650334872](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/46650334872) paketpublicering failure vid kombinerad pixelformat/fps/frame-count-assertion, exakt värde okänt. [PR30](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/pull/30) senaste Codex-granskning bbd92c8 completed utan nya fynd. Artefakt-ID och detaljer i ljudhistoriken; tidsbegränsade Actions-artefakter, inte permanent exportarkiv. Ingen omrendering, paketfix eller integration utan nytt uppdrag. [Labb](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/sound-lab/001.html).
 
+## Versionsspärr – obligatorisk före bygge
+Läs arbetsmanualens versionsspärr för 061/062 och ljudhistoriken. Skydda båda spelversionerna och deras delade beroenden; nya kandidater utgår från Audio B i nya filer. Backup `backup/protected-061-062-2026-12-01`. Verifiera SHA före/efter, fysisk iPhone-ljudtest före godkännande. Ingen överskrivning av gamla filer.
+
 ## Nästa arbete – invänta Creators val och bygggodkännande
 - S01: inför nästa Arena-version slå ihop Performance och Career till Career; Free kvar. Bevara 60 s, scoring, statistik och PB. Korrigera PR25:s öppna poseklassificering (twist/tuck/pike); kalibrera verkliga trick. Senare förenkla ljudstart utan regression.
 - R01 Replay Studio: rörelsedata, Free rullande historik, tidsrunda komplett; kameraval och bibliotek. Se backlog för beslut och öppna frågor.
