@@ -16,3 +16,10 @@ const city=JSON.parse(vm.runInContext('JSON.stringify(scenePrefs(1))',ctx));asse
 assert.equal(state().artists[0].level,0);
 assert(h.includes('teeter.pb.v1'));assert(h.includes('teeter.career.v1'));assert(h.includes('audioBContinue'));
 console.log('0.64 defaults/profile/scene configuration checks passed');
+
+const audioSrc=extract('function audioPrefs64(', '\nfunction syncSoundControls(');
+const c2=vm.createContext({masterMuted64:false,window:{teeterMenuAudio:{prefs:p=>c2.last=p}}});vm.runInContext(audioSrc,c2);
+vm.runInContext('audioPrefs64({music:true,sfx:true,musicVolume:41,sfxVolume:62})',c2);assert.equal(c2.last.music,true);
+vm.runInContext('masterMuted64=true;audioPrefs64({music:true,sfx:true,musicVolume:41,sfxVolume:62})',c2);assert.equal(c2.last.music,false);assert.equal(c2.last.sfx,false);assert.equal(c2.last.musicVolume,41);assert.equal(c2.last.sfxVolume,62);
+vm.runInContext('masterMuted64=false;audioPrefs64({music:true,sfx:false,musicVolume:41,sfxVolume:62})',c2);assert.equal(c2.last.music,true);assert.equal(c2.last.sfx,false);
+assert(!h.includes('onclick=enableSound'));console.log('master mute preserves individual channel preferences and volume');
