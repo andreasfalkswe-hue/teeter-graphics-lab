@@ -14,8 +14,8 @@ Aktuell efter Arena 0.61 och Teaser 007. Historiska checkpoints bevaras i projek
 - 🟠 A02 Kvinnans armar skakiga i Ultra Lab/Shibuya enligt senaste feedback. Reproducera i samma motor och andra miljöer, jämför samma animationstid, utred interpolation/rigg/FPS. Orsak ännu okänd. Ingen ändring godkänd.
 - 🟠 A03 Klädernas passform, hår och mer realistiska modeller: Master Lab 0.13 provisoriskt godkänd; mer realistisk anatomi/kläder senare. Undvik att riva upp godkända rörelser.
 - 🟠 E01 Castaway Island 0.02 godkänd; varierade riktningar, banor, tempo och pauser för krabbor/papegoja kvar.
-- ⚪ R01 Replay Studio: kompakt hoppdata, ingen fast sessionsgräns i Free, valfri del av tillgänglig historik, max 60 s färdig film, tre kamerastilar, slow motion, ren bild, framtida ljus/miljöbyte; export och minnesbudget ej verifierade.
-- ⚪ S01 Competition 60 s / Free utan poäng eller timer; verklig spellogik ej kopplad till meny. Trickidentifiering, execution, variation, upprepningsavdrag med återhämtning, progression, karriär och upplåsning. Exakta poängvärden öppna.
+- 🔵 R01 Replay Studio: rörelsedata i stället för video; Free med begränsad rullande historik, Performance/Career hela 60 s eller avslutande krasch. Play/Pause, tidslinje, spolning, slow motion, statisk/Orbit/Dynamic kamera. Minnesbudget och filformat öppna.
+- 🔵 S01 Performance Mode och Career Mode: 60 s; Free utan timer eller bedömning. Intern poängmodell med variation, kontinuitet, svårighet och båda artisterna; upprepningar ska inte dominera. Exakta trickvärden öppna.
 - ⚪ T01 Tutorial med transparenta fingrar, träningsläge, fler trickkombinationer och förfinade Mollis-övergångar enligt roadmap; kontrollera vad som redan fungerar före ändring.
 - ⚪ S02 Showcase vidareutveckling, jämför senaste kandidater mot godkänd referens innan nytt bygge.
 - ⚪ L01 Ljuddesign, spelmusik och ljudreglagens faktiska koppling.
@@ -29,14 +29,21 @@ Aktuell efter Arena 0.61 och Teaser 007. Historiska checkpoints bevaras i projek
 - 🟡 Spelfysik: kontinuerlig förfining av etablerad grund.
 - 🟡 Artister och animation: kontinuerlig förfining av etablerad grund.
 - 🟡 Grafik och miljöer: kontinuerlig förfining av etablerad grund.
-- 🔵 Duo Mode i 3D: idéstadium, ej påbörjad implementation enligt Creator; äldre 2D-förebild, teknisk status ej verifierad.
-- 🔵 R01: automatisk inspelning utan notiser under Performance; visa replayval först efter 60 s eller avslutande krasch. Free: begränsad historik utan fast sessionsgräns. Kameror statisk/Orbit/Dynamic; sparfunktion och Replay Library under Player Name i Settings. Datum, namn, poäng, radering och export/delning är förslag, ej fastställda krav.
-- 🔵 S01: Performance Mode, 60 s; Crash & Recovery Menu vid avslutande krasch: Retry (samma inställningar), Watch Replay (även kort serie), Main Menu. Retry som primär knapp är förslag. Poängregler öppna. Ingen ny spelkod godkänd.
+- 🔵 Duo Mode i 3D: koncept, ingen implementation. Legacy Duo – Technical Reference: inventera senaste fungerande äldre kod, Firebase-konfiguration/datamodell, Invite/Accept, anslutning, synk och tidigare arbetsprotokoll. Äldre funktion fungerade enligt Creator; källkod ännu ej verifierad. Anpassa senare till 3D-motorn, inte direkt till Arena 0.61.
+- 🔵 R01 Replay Library: automatisk inspelning, inga notiser under spel; bibliotek under Player Profile/Player Name i Settings, max tre sparade repriser per Player ID. Save Replay, Download Replay; Export Video för sociala medier är förslag. Namnge/radera och välj ersättning när fullt (förslag), ingen automatisk radering. Externa filer räknas enligt föreslagen modell inte mot gränsen.
+- 🔵 S01 Performance End Menu: efter 60 s, Settings-liknande glasdesign, slutnivå och eventuellt New Personal Best; Retry, Watch Replay, Statistics (undermeny), Main Menu. Vid avslutande krasch Retry, Watch Replay även kort serie, Main Menu. Replayreglage och export i separat undermeny; bevara resultat vid navigering. Career använder samma struktur med progression/upplåsning.
 - ⚪ Playable Beta: definiera obligatoriska delmål och verifiera dem före godkännande; inga datum.
 - ⚪ Labs: samla alla labb separat i Development Tree; inventering och exakta länkar återstår. Skilj verktygets tillgänglighet från utvecklingsstatus.
 
+- 🔵 S01 Live Performance Indicator: nickname och diskret bar med nivåtext i realtid under Performance/Career; inga numeriska poäng under hoppning, ingen nivåindikator i Free. Nivånamn, färger och placering öppna.
+- 🔵 S01 Performance Statistics: gemensam statistikmotor för intern bedömning och slutstatistik; hopp, lyckade/unika trick, längsta obrutna serie, Mollis/överhopp, krascher och fördelning mellan artister är föreslagna mätvärden. Statistik skiljs från viktad bedömning.
+- 🔵 S01 Player Profile: Player ID, nickname, personbästa per Arena/Shibuya/Castaway Island, progression och Replay Library. Automatisk uppdatering av personbästa; New Personal Best föreslagen text.
+- 🔵 S01 Career Mode: tredje spelläget. Vid Official Release startar alla tre lägen med endast Arena upplåst; uppnå prestationsgräns i Arena för Shibuya, sedan i Shibuya för Castaway Island. Delade upplåsningar mellan lägen; profilbaserad persistens föreslagen. Låsta miljöer kan bläddras fram i huvudmenyn, gråskala, stort lås, Locked – Unlock in Career Mode. Vid lyckad upplåsning direkt efter rundan: låset öppnas, färger återkommer, New Location Unlocked, endast en gång per spelare/miljö. Ljudeffekt öppen, ingen fanfar beslutad. Trösklar öppna.
+- 🔵 Playable Beta / Local Leaderboard: tidiga betaversioner lokal personlig high score per Player ID och miljö. Förbered data med miljö, läge, spelversion och poängmodellens version; ingen global synk ännu. Separat global testdatabas i sen beta är förslag.
+
 ## Långsiktiga mål (Creator 2026-12-01)
-- 🔵 Official Release: färdig produkt efter beta, datum ej beslutat.
+- 🔵 Official Release: färdig produkt efter flera betaversioner, datum ej beslutat.
+- 🔵 Official Release / Global Leaderboard: ny global lista vid lansering, tävlingsresultat nollställs; gemensam poängmodell, identitet, synk och skydd mot manipulation. Firebase-lösning utreds senare. Bevara sparade repriser om möjligt (förslag).
 - 🔵 App Store: publicering för iOS, krav och distributionsplan återstår.
 - 🔵 Android: publicering för Android, distributionskanal och krav återstår.
 - ⚪ VR: tidigare roadmap-idé, separat framtidsspår, inte releasekrav.
