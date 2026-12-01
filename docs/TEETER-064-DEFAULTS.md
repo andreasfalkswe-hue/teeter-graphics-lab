@@ -4,3 +4,6 @@ Creator approved 2026-12-01: clean startup every time, nickname and achievements
 
 ## Phase B
 Global session-only mute controls parent music/SFX buses and active child SFX. No restore/restart on healthy toggles; if suspended, unmute uses existing unlock/recover. Individual channel preferences and volume retained. Existing sound-first diagnostic start remains in phase B; phase C removes it. Physical audible validation still required.
+
+## Phase C
+Single Start Game tap invokes original Web Audio unlock before concurrent loading and original intro. Removed Audio B diagnostic UI and second gate. If browser rejects unlock, intro proceeds muted; the note can unmute through an explicit tap. Original engine and scenes remain byte-identical. CI verifies source and browser integration, not audible iPhone output. No replay implementation or new animations in this release.

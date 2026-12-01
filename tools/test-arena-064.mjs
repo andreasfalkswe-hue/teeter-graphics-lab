@@ -14,7 +14,7 @@ let p=state();assert.equal(p.playerName,'Tester');assert.equal(p.quality,25);ass
 vm.runInContext("prefs.environments.city.weather='clear';prefs.mode='career';prefs.quality=99;prefs.playerName='Tester';save()",ctx);
 const city=JSON.parse(vm.runInContext('JSON.stringify(scenePrefs(1))',ctx));assert.equal(city.environment.weather,'clear');assert.equal(city.artists[0].level,35);assert.deepEqual(JSON.parse(storage.get('teeter.profile.v1')),{playerName:'Tester'});
 assert.equal(state().artists[0].level,0);
-assert(h.includes('teeter.pb.v1'));assert(h.includes('teeter.career.v1'));assert(h.includes('audioBContinue'));
+assert(h.includes('teeter.pb.v1'));assert(h.includes('teeter.career.v1'));assert(!h.includes('audioBContinue'));assert(h.includes('>START GAME</button>'));assert(!h.includes('AUDIO B · SOUND FIRST'));
 console.log('0.64 defaults/profile/scene configuration checks passed');
 
 const audioSrc=extract('function audioPrefs64(', '\nfunction syncSoundControls(');

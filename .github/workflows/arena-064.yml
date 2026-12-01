@@ -20,3 +20,16 @@ jobs:
       - run: |
           git diff --exit-code ec92545bbcf6d0e12b587f06c7589cd400e369cd HEAD -- arena-061.html arena-062-audio-b.html arena-063-opt.html arena-play-063-opt.html environment-lab menu-lab characters weather-lab performance-062.js
           node tools/test-arena-064.mjs
+  browser:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8765 >/tmp/arena64.log 2>&1 &
+          node tools/browser-arena-064.mjs
