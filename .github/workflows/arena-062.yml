@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['arena-062.html','arena-play-062.html','environment-lab/*-play-062.html','performance-062.js','menu-lab/artist-062.html','tools/test-arena-062.mjs','.github/workflows/arena-062.yml']
+    paths: ['arena-062.html','arena-play-062.html','environment-lab/*-play-062.html','performance-062.js','menu-lab/audio-062.js','menu-lab/artist-062.html','tools/test-arena-062.mjs','.github/workflows/arena-062.yml']
   pull_request:
-    branches: ['review/arena062-base']
+    branches: ['review/arena062-base','review/arena062-audio-base']
 permissions:
   contents: read
 jobs:
@@ -49,20 +49,28 @@ jobs:
           const active=()=>page.waitForFunction(()=>{const s=window.menuLab.state();return s.launchPhase==='playing'&&s.session?.game?.playing&&!s.session.game.intro;},{},{timeout:60000});
           try {
             await page.goto('http://127.0.0.1:8765/arena-062.html');await page.locator('#silentStart').click();await ready();
+            const audioReady=()=>page.waitForFunction(()=>{const a=window.menuLab.state().audio;return a.context==='running'&&a.started&&a.schedulerRunning&&a.musicGain>0;},{},{timeout:15000});
+            const hitTarget=()=>page.locator('#audioUnlock').evaluate(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b});
+            assert.ok(await hitTarget());await page.locator('#audioUnlock').click();await audioReady();
+            const ctx=await page.evaluate(()=>{window.__testOldAudio=window.teeterMenuAudio.gameContext();return window.__testOldAudio.state});assert.equal(ctx,'running');
+            await page.locator('#audioUnlock').click();await audioReady();assert.equal(await page.evaluate(()=>window.teeterMenuAudio.gameContext()!==window.__testOldAudio),true);
             await page.locator('#mode button[data-mode="competition"]').click();await page.locator('#enter').click();await active();
+            assert.equal((await state()).session.game.sharedGameAudio,true);assert.equal((await state()).session.game.audio,'running');assert.ok((await state()).session.game.sfxGain>0);assert.ok(await hitTarget());
+            await page.locator('#audioUnlock').click();await audioReady();await page.waitForFunction(()=>{const g=window.menuLab.state().session?.game;return g?.sharedGameAudio&&g.audio==='running'&&g.sfxGain>0;},{},{timeout:15000});
+
             assert.ok(await page.locator('#performanceHUD').isVisible());assert.ok(await page.locator('#gameRetry').isVisible());assert.equal(await page.locator('#perfDebug').isVisible(),false);
-            await page.locator('#gameRetry').click();await active();assert.equal((await state()).session.game.performance62.events.length,0);
+            await page.locator('#gameRetry').click();await active();await audioReady();assert.equal((await state()).session.game.sharedGameAudio,true);assert.equal((await state()).session.game.performance62.events.length,0);
             await child().evaluate(()=>window.qaFinish62());
             await page.locator('#result62').waitFor({state:'visible',timeout:60000});
             let s=await state();assert.equal(s.session.result.hops,1);assert.equal(s.session.result.crashes,0);assert.ok(s.session.result.total>0);assert.equal(s.session.result.rows[0].assisted,true);
             await page.locator('#resultStats summary').first().click();await page.locator('#advanced62 summary').click();assert.match(await page.locator('#scoreRows').innerText(),/FULL SCORE/);
             await page.screenshot({path:'review-062/result.png'});
             await page.locator('#resultRetry').click();await active();assert.equal((await state()).session.game.performance62.events.length,0);
-            await page.locator('#gameExit').click();await ready();
+            await page.locator('#gameExit').click();await ready();await audioReady();
             await page.locator('#mode button[data-mode="career"]').click();await page.locator('#enter').click();await active();await child().evaluate(()=>window.qaFinish62());await page.locator('#result62').waitFor({state:'visible',timeout:60000});
             assert.match(await page.locator('#careerResult').innerText(),/BEGINNER/);await page.locator('#resultMenu').click();await ready();
             await page.locator('#mode button[data-mode="free"]').click();await page.locator('#enter').click();await active();assert.equal(await page.locator('#performanceHUD').isVisible(),false);assert.equal(await page.locator('#gameRetry').isVisible(),false);assert.equal((await state()).session.game.performance62,null);await page.locator('#gameExit').click();await ready();
-            assert.deepEqual(errors,[]);fs.writeFileSync('review-062/result.json',JSON.stringify({verified:true,errors},null,2));
+            await audioReady();assert.deepEqual(errors,[]);fs.writeFileSync('review-062/result.json',JSON.stringify({verified:true,errors},null,2));
           } finally {await browser.close()}
           JS
       - uses: actions/upload-artifact@v4
