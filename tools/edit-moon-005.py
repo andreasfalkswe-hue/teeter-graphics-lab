@@ -49,7 +49,7 @@ im.save("moon-005-end.png")
 arena=duration("moon-004-arena.mp4")
 assert arena>=25
 # Dissolve begins 4 seconds after speech begins (after first complete quote); no JFK picture afterward.
-ff("-i","media/teeter-logo/0.01-fast.mp4","-i","moon-004-jfk.mp4","-i","moon-004-arena.mp4","-loop","1","-framerate",30,"-t",7.9,"-i","moon-004-end.png","-filter_complex",
+ff("-i","media/teeter-logo/0.01-fast.mp4","-i","moon-004-jfk.mp4","-i","moon-004-arena.mp4","-loop","1","-framerate",30,"-t",7.9,"-i","moon-005-end.png","-filter_complex",
 "[0:v]"+base+",fade=t=out:st=5.45:d=0.55,settb=AVTB[a];[1:v]"+base+",settb=AVTB[b];[2:v]"+base+",settb=AVTB[c];[b][c]xfade=transition=fade:duration=0.8:offset=5.6,format=yuv420p[bc];[a][bc]concat=n=2:v=1:a=0,settb=AVTB[g];[3:v]"+base+",fade=t=out:st=6.8:d=1.1,settb=AVTB[e];[g][e]xfade=transition=fade:duration=1.15:offset="+str(round(INTRO+5.6+arena-1.15,6))+",fps=30,scale=iw:ih:out_range=tv,format=yuv420p[v]",
 "-map","[v]","-an","-r","30","-fps_mode","cfr","-pix_fmt","yuv420p","-color_range","tv","-c:v","libx264","-preset","fast","-crf","18","moon-005-picture.mp4")
 total=duration("moon-005-picture.mp4")
