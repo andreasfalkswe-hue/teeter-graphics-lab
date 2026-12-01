@@ -23,3 +23,5 @@ vm.runInContext('audioPrefs64({music:true,sfx:true,musicVolume:41,sfxVolume:62})
 vm.runInContext('masterMuted64=true;audioPrefs64({music:true,sfx:true,musicVolume:41,sfxVolume:62})',c2);assert.equal(c2.last.music,false);assert.equal(c2.last.sfx,false);assert.equal(c2.last.musicVolume,41);assert.equal(c2.last.sfxVolume,62);
 vm.runInContext('masterMuted64=false;audioPrefs64({music:true,sfx:false,musicVolume:41,sfxVolume:62})',c2);assert.equal(c2.last.music,true);assert.equal(c2.last.sfx,false);
 assert(!h.includes('onclick=enableSound'));console.log('master mute preserves individual channel preferences and volume');
+
+const audio64=fs.readFileSync('audio-064.js','utf8');new vm.Script(audio64);assert(h.includes('src="../audio-064.js"'));assert(audio64.includes('bus.gain.cancelScheduledValues(t);bus.gain.value=value;'));assert(audio64.includes("if(!enabled.sfx||!audio||audio.state!=='running')return;"));

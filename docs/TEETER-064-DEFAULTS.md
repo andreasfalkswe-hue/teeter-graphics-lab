@@ -7,3 +7,6 @@ Global session-only mute controls parent music/SFX buses and active child SFX. N
 
 ## Phase C
 Single Start Game tap invokes original Web Audio unlock before concurrent loading and original intro. Removed Audio B diagnostic UI and second gate. If browser rejects unlock, intro proceeds muted; the note can unmute through an explicit tap. Original engine and scenes remain byte-identical. CI verifies source and browser integration, not audible iPhone output. No replay implementation or new animations in this release.
+
+## Audio diagnostic follow-up
+Run 46693177951: real touch registered, parent music and gameplay child SFX reach zero, idle parent SFX gain reported stale .75 despite target zero. Candidate-only root audio-064.js derived from audio-054.js; change only bus gain assignment and guard SFX generation when disabled. Old adapter/scene files untouched. Browser test still demands both parent buses and child gain actually reach zero, no assertion weakened. Re-run required.
