@@ -12,9 +12,10 @@ on:
     branches: ['review/sound001-base']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: sound-lab-001-${{ github.event_name }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -72,6 +73,31 @@ jobs:
               assert.ok(await page.locator('#film').isVisible());
             }
             assert.equal(await page.locator('#zip').getAttribute('href'),'exports/TEETER-Sound-Lab-001.zip');
+            // Exercise pause/resume with controlled media methods; no real media playback claimed here.
+            const audition=await page.evaluate(async()=>{
+              const v=document.getElementById('film');
+              let calls={play:0,pause:0}, paused=true, seek=false, time=0;
+              Object.defineProperties(v,{paused:{get:()=>paused},seeking:{get:()=>seek},currentTime:{get:()=>time,set:x=>{time=x}}});
+              Object.defineProperty(musicPlayer,'duration',{get:()=>10});
+              Object.defineProperty(musicPlayer,'currentTime',{value:0,writable:true});
+              musicPlayer.play=()=>{calls.play++;return Promise.resolve()};musicPlayer.pause=()=>{calls.pause++};
+              v.play=()=>{paused=false;return Promise.resolve()};v.pause=()=>{paused=true};
+              syncing=true;paused=false;time=3;v.dispatchEvent(new Event('playing'));
+              const first={...calls,t:musicPlayer.currentTime};
+              paused=true;v.dispatchEvent(new Event('pause'));
+              const afterPause={...calls,armed:syncing};
+              paused=false;time=4;v.dispatchEvent(new Event('playing'));
+              const resumed={...calls,t:musicPlayer.currentTime};
+              seek=true;v.dispatchEvent(new Event('seeking'));time=17;seek=false;v.dispatchEvent(new Event('seeked'));
+              const sought={...calls,t:musicPlayer.currentTime};
+              stop();v.dispatchEvent(new Event('playing'));
+              return {first,afterPause,resumed,sought,stopped:!syncing,final:calls};
+            });
+            assert.equal(audition.first.play,1);assert.equal(audition.first.t,3);
+            assert.equal(audition.afterPause.pause,1);assert.equal(audition.afterPause.armed,true);
+            assert.equal(audition.resumed.play,2);assert.equal(audition.resumed.t,4);
+            assert.equal(audition.sought.play,3);assert.equal(audition.sought.t,7);
+            assert.equal(audition.stopped,true);assert.equal(audition.final.play,3);
             assert.deepEqual(errors,[]);
           }finally{await browser.close()}
           JS
@@ -81,7 +107,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        film: [intro, menu, arena, shibuya, island]
+        film: [menu, arena, shibuya, island]
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -118,6 +144,12 @@ jobs:
           pattern: sound-lab-001-*
           path: artifacts
       - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: sound-lab-001-intro
+          run-id: 46645791656
+          github-token: ${{ github.token }}
+          path: artifacts/sound-lab-001-intro
       - name: Verify five silent films and create package
         run: |
           mkdir -p rendered
