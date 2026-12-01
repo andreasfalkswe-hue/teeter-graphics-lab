@@ -51,15 +51,15 @@ arena=duration("moon-004-arena.mp4")
 assert arena>=25
 # Dissolve begins 4 seconds after speech begins (after first complete quote); no JFK picture afterward.
 ff("-i","media/teeter-logo/0.01-fast.mp4","-i","moon-004-jfk.mp4","-i","moon-004-arena.mp4","-loop","1","-framerate",30,"-t",7.2,"-i","moon-004-end.png","-filter_complex",
-"[0:v]"+base+",fade=t=out:st=5.45:d=0.55,settb=AVTB[a];[1:v]"+base+",settb=AVTB[b];[2:v]"+base+",settb=AVTB[c];[b][c]xfade=transition=fade:duration=0.8:offset=5.6,format=yuv420p[bc];[a][bc]concat=n=2:v=1:a=0,settb=AVTB[g];[3:v]"+base+",fade=t=out:st=6.1:d=1.1,settb=AVTB[e];[g][e]xfade=transition=fade:duration=0.45:offset="+str(round(INTRO+5.6+arena-.45,6))+",fps=30,format=yuv420p[v]",
-"-map","[v]","-an","-r","30","-fps_mode","cfr","-pix_fmt","yuv420p","-c:v","libx264","-preset","fast","-crf","18","moon-004-picture.mp4")
+"[0:v]"+base+",fade=t=out:st=5.45:d=0.55,settb=AVTB[a];[1:v]"+base+",settb=AVTB[b];[2:v]"+base+",settb=AVTB[c];[b][c]xfade=transition=fade:duration=0.8:offset=5.6,format=yuv420p[bc];[a][bc]concat=n=2:v=1:a=0,settb=AVTB[g];[3:v]"+base+",fade=t=out:st=6.1:d=1.1,settb=AVTB[e];[g][e]xfade=transition=fade:duration=0.45:offset="+str(round(INTRO+5.6+arena-.45,6))+",fps=30,scale=iw:ih:out_range=tv,format=yuv420p[v]",
+"-map","[v]","-an","-r","30","-fps_mode","cfr","-pix_fmt","yuv420p","-color_range","tv","-c:v","libx264","-preset","fast","-crf","18","moon-004-picture.mp4")
 total=duration("moon-004-picture.mp4")
 assert 48.8<=total<=49.2,total
 # One continuous music bed from the previously approved soundtrack, strongly ducked during JFK.
 ff("-i","moon-004-picture.mp4","-i","teeter-teaser-007-instagram.mp4","-i","moon-004-speech.wav","-filter_complex",
 "[1:a]aresample=48000,apad,volume='if(lt(t,7),0.50,if(lt(t,8),0.50-0.43*(t-7),if(lt(t,28.05),0.07,if(lt(t,30.05),0.07+0.73*(t-28.05)/2,0.80))))':eval=frame,afade=t=in:st=0:d=0.5,afade=t=out:st="+str(total-.6)+":d=0.6[m];[2:a]adelay=8000:all=1,volume=1.1[s];[m][s]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]",
 "-map","0:v:0","-map","[a]","-t",total,"-c:v","copy","-c:a","aac","-b:a","192k","-movflags","+faststart","teeter-moon-004-instagram.mp4")
-ff("-i","teeter-moon-004-instagram.mp4","-vf","scale=540:960,fps=30,format=yuv420p","-r","30","-fps_mode","cfr","-pix_fmt","yuv420p","-c:v","libx264","-preset","fast","-crf","18","-c:a","copy","-movflags","+faststart","teeter-moon-004.mp4")
+ff("-i","teeter-moon-004-instagram.mp4","-vf","scale=540:960:out_range=tv,fps=30,format=yuv420p","-r","30","-fps_mode","cfr","-pix_fmt","yuv420p","-color_range","tv","-c:v","libx264","-preset","fast","-crf","18","-c:a","copy","-movflags","+faststart","teeter-moon-004.mp4")
 for p,wh in [("teeter-moon-004.mp4",(540,960)),("teeter-moon-004-instagram.mp4",(1080,1920))]:
     meta=probe(p);v=next(s for s in meta["streams"] if s["codec_type"]=="video")
     print("Export probe",p,json.dumps(meta),flush=True)
