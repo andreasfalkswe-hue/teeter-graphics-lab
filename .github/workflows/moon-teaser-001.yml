@@ -1,0 +1,59 @@
+name: TEETER Moon Teaser 001 concept render
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/moon-teaser-001.yml
+      - tools/render-moon-001.mjs
+      - tools/edit-moon-001.py
+      - teeter-moon-001.html
+permissions:
+  contents: read
+concurrency:
+  group: moon-teaser-001
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - name: Verify protected game files
+        run: |
+          test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
+          test "$(git hash-object arena-play-061.html)" = 8aa5beae1f26961af14b0f6a48bf2c505a0b3790
+          test "$(git hash-object teeter-teaser-007.html)" = 6c07ccd1ab325b05bc0137b567dc5b5161017107
+          python3 -m py_compile tools/edit-moon-001.py
+          node --check tools/render-moon-001.mjs
+      - name: Render accelerated logo and three Arena Cinematic orbit jumps
+        run: |
+          python3 -m http.server 8765 >/tmp/moon-server.log 2>&1 &
+          node tools/render-moon-001.mjs
+      - name: Cut archival speech and assemble short film
+        run: python3 tools/edit-moon-001.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEETER-Moon-001
+          path: |
+            teeter-moon-001.mp4
+            teeter-moon-001-instagram.mp4
+            teeter-moon-001-render.json
+      - name: Publish only verified concept render
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teeter-moon-001.mp4 teeter-moon-001-instagram.mp4 teeter-moon-001-render.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish verified TEETER Moon 001 concept films"
+          git pull --rebase origin main
+          git push origin HEAD:main
