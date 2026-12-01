@@ -43,4 +43,7 @@ if(!completed||completed.events.length!==1||scoreCalls!==2)throw Error('final ev
 return {scoreCalls,polls:201};
 `;
 console.log('HUD cache',new Function('scoring',mock+hud+check)(S));
+const migration=block(m,'function migrateRecords63(){','migrateRecords63();refresh();save();apply();');
+assert.equal(new Function("const values=new Map([['teeter.pb.062','{\"player\":12.5}'],['teeter.career.062','{\"player\":{\"completed\":3}}']]);const localStorage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};"+migration+"migrateRecords63();if(values.get('teeter.pb.063.opt')!==values.get('teeter.pb.062')||values.get('teeter.career.063.opt')!==values.get('teeter.career.062'))throw Error('migration missing');values.set('teeter.pb.063.opt','{\"player\":15}');migrateRecords63();if(values.get('teeter.pb.062')!=='{\"player\":12.5}'||values.get('teeter.pb.063.opt')!=='{\"player\":15}')throw Error('legacy or new record overwritten');return true;")(),true);
+console.log('Legacy PB/career copy-on-first-use passed; legacy keys unchanged.');
 console.log('All 0.63 static/logic regression tests passed.');

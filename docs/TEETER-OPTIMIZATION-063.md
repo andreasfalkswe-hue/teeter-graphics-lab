@@ -2,7 +2,7 @@
 Creator approval: optimize 0.62 Audio B before feature integration. Not promoted.
 Base commit 1fdea9bc02a0f4bc1ccf24b359eff133c7bcf65b; protected snapshot backup/protected-061-062-2026-12-01 at bb4e924eba39e2fb6852b0b259e38a7c7c00c8fc. Preflight compared all 587 tree entries: only three documentation blobs differed; protected 15 checksums match.
 ## Scope
-Separate menu + three gameplay HTML files, separate preference/PB/career write keys. Preferences migrated from Audio B. No existing game/asset/audio/scoring file modified. Original soundtrack, audio unlock order, Continue gate and synthesis remain intact. No Firebase changes.
+Separate menu + three gameplay HTML files, separate preference/PB/career write keys. Preferences migrated from Audio B; existing personal best and career records copied into separate candidate keys once, never written back to legacy keys. No existing game/asset/audio/scoring file modified. Original soundtrack, audio unlock order, Continue gate and synthesis remain intact. No Firebase changes.
 - Load score module concurrently with scene after Continue, skip repeat scene configuration, avoid unused loader/export modules, skip temporary procedural rig creation in embedded preview (standalone fallback retained).
 - HUD lightweight state and event-count cache, unchanged DOM writes avoided, diagnostic text only when enabled.
 - Preserve exact board flex values; skip redundant geometry updates when unchanged, invalidate after bench geometry. Avoid repeated whole-model traversal in aim (world getters update ancestors), reuse pad inverse matrices, suppress unused embedded lab diagnostics.

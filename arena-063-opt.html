@@ -312,7 +312,12 @@ function syncSoundControls(){const a=window.teeterMenuAudio.state(),p=draft||pre
 function updateSoundButton(){const a=window.teeterMenuAudio.state(),needed=(prefs.sfx&&prefs.sfxVolume>0)||(prefs.music&&prefs.musicVolume>0),healthy=a.started&&a.context==='running'&&a.schedulerRunning&&!a.recoveryNeeded&&!a.returnOffer,b=$('audioUnlock');b.hidden=!needed&&a.wantsSound;b.dataset.healthy=String(healthy);b.textContent=a.wantsSound?(healthy?'♪':'♪ RESTORE SOUND'):'♪ ENABLE SOUND';b.setAttribute('aria-label',a.wantsSound?'Restore sound':'Enable sound');syncSoundControls();}
 window.addEventListener('teeter-audio-state',updateSoundButton);
 async function enableSound(){if(launchPhase==='playing')active?.contentWindow?.integratedGame?.setSfx(prefs.sfx,prefs.sfxVolume);if(await window.teeterMenuAudio.restore()){window.teeterMenuAudio.prefs(draft||prefs);window.teeterMenuAudio.setPhase('done');window.teeterMenuAudio.start();}updateSoundButton();} $('audioUnlock').onclick=$('settingsSoundEnable').onclick=enableSound;
-refresh();save();apply();
+function migrateRecords63(){
+ for(const [target,legacy] of [['teeter.pb.063.opt','teeter.pb.062'],['teeter.career.063.opt','teeter.career.062']]){
+  try{if(localStorage.getItem(target)!==null)continue;const source=localStorage.getItem(legacy);if(source===null)continue;const data=JSON.parse(source);if(data&&typeof data==='object'&&!Array.isArray(data))localStorage.setItem(target,source);}catch{}
+ }
+}
+migrateRecords63();refresh();save();apply();
 document.addEventListener('pointerdown',e=>{if(document.body.dataset.intro!=='done'||busy||dialog.open||e.target.closest('button,a,input,dialog'))return;gesture={x:e.clientX,y:e.clientY,id:e.pointerId};},{passive:true});
 document.addEventListener('pointerup',e=>{if(dialog.open||!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)select(index+(dx<0?1:-1),dx<0?1:-1);});
 document.addEventListener('pointercancel',()=>gesture=null);document.addEventListener('keydown',e=>{if(document.body.dataset.intro!=='done'||busy||dialog.open||e.target.closest?.('input,button,dialog'))return;if(e.key==='ArrowRight')select(index+1,1);if(e.key==='ArrowLeft')select(index-1,-1);});
