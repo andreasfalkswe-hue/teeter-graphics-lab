@@ -17,6 +17,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 - ⚪ Extern speltestfeedback på 0.61.
 
 ## Öppna eller vilande uppgifter
+
+- 🟡 Gemensam artistanimation – blickföljning (Creator, VR Motion 001-test 2026-12-01): båda akrobaterna ska naturligt följa partnern med blicken och subtil huvudrörelse, särskilt när partnern är högt i luften. Begränsa huvudvinkel och mjuka övergångar; prioritera egen landning, balans och trick. Gemensamt för alla miljöer, plattformar och spellägen (mobil, gamepad, VR, framtida multiplayer); i VR får animationen inte styra spelarens headsetkamera. Testa båda artister. Endast backlognotis, ingen implementation eller ändring av skyddade versioner.
+
 - 🔒 Performance Lab 0.03: bevarad poängreferens, integrerad i 0.62; CI 46627971343 success. Kalibrering av verkliga trick, variation och repetition kvar under S01. [Labb](../performance-lab/003.html), [poängprotokoll](PERFORMANCE-SCORING-002.md). 0.02/0.01 historiska reserver.
 - ⚪ Teaser 007: samla och loggför konkret extern Instagram-feedback när den kommer; positiva kommentarer hittills, ingen detaljerad feedback. Separat från speltest.
 - 🟠 A04 Artist Design Lab: två verkliga modeller, Body Shape 0–100 med 50% grundgeometri, gemensamma reglage och touchrotation i 0.01. Tre artist-/stylevarianter via paletter; sex olika anatomier, klädsnitt, ansikte och hår kvar. Inga ändrade hoppmodeller.
