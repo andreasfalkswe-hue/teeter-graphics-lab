@@ -2,7 +2,8 @@
 Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound Lab-fas och slutgodkänd Moon 005. Historiska checkpoints bevaras i projektloggen och Git-historiken. Ingen ny byggorder.
 
 ## Nästa prioriteringar (Creator 2026-12-01)
-- 🔵 R01 Replay Studio och S01 Career/Performance: nästa prioriterade utvecklingsspår. Arena 0.62 Audio B praktiskt godkänd; nästa version ska förena Career och Performance.
+- 🟡 P01 Arena 0.63 Optimization: Creator godkände separat optimering före nya funktioner. 0.63 Optimization skapad i isolerad gren `arena-063-optimization`, [PR31](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/pull/31), head `65fb0127d4f540991fb5d6bda9573c6a5b942aa5`. Första CI verify success (46683452717), senaste head [Actions 46683900207](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/46683900207) in_progress. Codex begärd för senaste head, invänta verifierat resultat. Inte mergead/publicerad vid checkpoint. Kodsimulering identisk i alla tre miljöer (27 Performance/Career, 30 Free); poängcache 2 beräkningar/201 simulerade uppdateringar; separat PB/Career-migrering testad. Samtliga 552 befintliga Git-blobbar oförändrade på kandidatgrenen, 15 skyddade SHA och backupgren verifierade. Ljudmotor, aktivering och gameplaylogik bevarade. Inga Firebase-ändringar. Faktisk iPhone-prestanda och hörbarhet återstår.
+- 🔵 R01 Replay Studio och S01 Career/Performance: planerade efter P01. Arena 0.62 Audio B praktiskt godkänd; Career/Performance förenas i senare separat godkänt bygge.
 - 🟠 Player Name: sista visuella finishen.
 - ⚪ Premiumgrafik: jämför motorer innan val och faktisk motorväxling; bevara befintlig grafikslider och spelmekanik.
 - ⚪ Extern speltestfeedback på 0.61.
