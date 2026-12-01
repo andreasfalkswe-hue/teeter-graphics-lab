@@ -1,0 +1,40 @@
+name: Arena 063 isolated optimization
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*063*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Protected files and all shared resources unchanged
+        run: |
+          git diff --exit-code 1fdea9bc02a0f4bc1ccf24b359eff133c7bcf65b HEAD -- arena-061.html arena-play-061.html arena-062-audio-b.html arena-play-062-audio-b.html environment-lab menu-lab characters weather-lab performance-062.js ':!environment-lab/shibuya-play-063-opt.html' ':!environment-lab/island-play-063-opt.html'
+          test "$(git hash-object menu-lab/audio-054.js)" = 830f662297623ccbad13f59e35ccdc946c92869a
+          test "$(git hash-object performance-062.js)" = 35047e484b9f7134bd0516778df746d1eb6a7fb7
+          node tools/test-arena-063.mjs
+  browser:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
+      - name: Sound-first and 3D integration; baseline and candidate measurements
+        run: |
+          python3 -m http.server 8765 >/tmp/arena63.log 2>&1 &
+          node tools/browser-arena-063.mjs
