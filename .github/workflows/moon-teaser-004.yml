@@ -1,0 +1,79 @@
+name: TEETER Moon Teaser 004 original Arena
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/moon-teaser-004.yml
+      - tools/render-moon-004.mjs
+      - tools/edit-moon-004.py
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: moon-teaser-004
+  cancel-in-progress: false
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify protected versions and frozen render inputs
+        run: |
+          test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
+          test "$(git hash-object teeter-moon-002.mp4)" = 287356a327b0639b7fb8cce503b4a12d8406d834
+          test "$(git hash-object teeter-moon-002-instagram.mp4)" = d571af0bd15cb319c34a21012f551c818e3a3384
+          test "$(git hash-object teeter-teaser-007.html)" = 6c07ccd1ab325b05bc0137b567dc5b5161017107
+          test "$(git hash-object teeter-moon-003.mp4)" = e26b09263bdec20f2b615188fefe9e527db23538
+          test "$(git hash-object teeter-moon-003-instagram.mp4)" = 9b4a52dfbd93c4f8fb90bc3e1699c257b9676ad6
+          python3 -m py_compile tools/edit-moon-004.py
+          node --check tools/render-moon-004.mjs
+          test "$(git hash-object tools/render-moon-004.mjs)" = ca937bb7d365392ff6841e520a054c2ca7ff8046
+          echo "2add88995bab0332de575b7035f624083c5a1c59c5e3d6fabc36cf1d7c5a198a  hype-arena-005.html" | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        with:
+          name: moon-004-jfk
+          run-id: 46642230360
+          github-token: ${{ github.token }}
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          name: moon-004-arena
+          run-id: 46642230360
+          github-token: ${{ github.token }}
+          path: .
+      - name: Verify reused render checks before encoding
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          m=json.loads(pathlib.Path("moon-004-checks.json").read_text())
+          assert type(m["safeFrames"]) is int and m["safeFrames"]>=240
+          assert m["fontSize"]==55 and m["safeArea"]==[108,300,888,1320]
+          assert m["arena"]["count"]==12 and m["arena"]["failures"]==0 and m["arena"]["complete"]
+          assert pathlib.Path("moon-004-arena.mp4").stat().st_size>0
+          PY
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - run: python3 tools/edit-moon-004.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TEETER-Moon-004
+          path: |
+            teeter-moon-004.mp4
+            teeter-moon-004-instagram.mp4
+            teeter-moon-004-render.json
+            moon-004-end.png
+          if-no-files-found: error
+      - name: Publish only verified candidate
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teeter-moon-004.mp4 teeter-moon-004-instagram.mp4 teeter-moon-004-render.json
+          git commit -m "Publish verified Moon Teaser 004 candidate"
+          git pull --rebase origin main
+          git push origin HEAD:main
