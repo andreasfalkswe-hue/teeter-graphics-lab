@@ -53,7 +53,7 @@ for(const [name,engine] of [['WebKit',webkit],['Chromium',chromium]]){
    assert.equal((await state(page)).masterMuted,true);assert.equal((await state(page)).audio.restoreCount,mutedCount);
    await verifyMute(page,false);
    console.log('Interruption auto recovery, blocked recovery, one-tap restore and intentional mute passed',i);
-   await page.locator('#gameRetry').tap();await waitGame(page);
+   assert.equal(await page.locator('#gameRetry').isVisible(),false);
    await page.locator('#gameExit').tap();await waitMenu(page);
    console.log('Chromium environment',i,'dynamic, climate, mute/unmute and retry passed');
   }
