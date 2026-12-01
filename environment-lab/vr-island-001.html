@@ -1273,8 +1273,8 @@ function vrRender(frame){
   if(head){head.getWorldPosition(vrOffset);vrEye=T.MathUtils.clamp(vrOffset.y-vrPos.y+.08,1.15,1.9);}
  }
  root.getWorldPosition(vrPos);vrPos.y+=vrEye;
- vrRig.rotation.set(0,vrYaw,0);vrOffset.copy(vrOrigin).applyQuaternion(vrRig.quaternion);
- vrRig.position.copy(vrPos).sub(vrOffset);vrRig.updateMatrixWorld(true);
+ xrRig.rotation.set(0,vrYaw,0);vrOffset.copy(vrOrigin).applyQuaternion(xrRig.quaternion);
+ xrRig.position.copy(vrPos).sub(vrOffset);xrRig.updateMatrixWorld(true);
  camera.position.set(0,0,0);camera.quaternion.identity();camera.updateMatrixWorld(true);
  // Hide only the local avatar during the stereo render; simulation is untouched.
  const visible=root.visible;root.visible=false;
@@ -1282,7 +1282,7 @@ function vrRender(frame){
 }
 function vrEnd(){
  vrSession=null;vrBody=null;vrOrigin=null;padRelease();padBlocked=false;
- if(camera.parent===vrRig)vrRig.remove(camera);
+ if(camera.parent===xrRig)xrRig.remove(camera);
  if(playing)togglePlay();playCamera();
  vrButton.hidden=false;vrButton.disabled=false;vrInfo.hidden=false;vrEntering=false;
 }
@@ -1297,7 +1297,7 @@ vrButton.onclick=async()=>{
   session.addEventListener('visibilitychange',()=>{if(session.visibilityState!=='visible')padRelease();});
   session.addEventListener('inputsourceschange',padRelease);
   if(playing)togglePlay();
-  vrRig.add(camera);camera.position.set(0,0,0);camera.quaternion.identity();
+  xrRig.add(camera);camera.position.set(0,0,0);camera.quaternion.identity();
   await r.xr.setSession(session);
   if(vrSession!==session)return;
   togglePlay();introStart=-1;vrBody=bodies[0];vrOrigin=null;padNeedsNeutral=true;padBlocked=false;
