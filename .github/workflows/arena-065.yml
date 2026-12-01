@@ -1,0 +1,35 @@
+name: Arena 065 audio recovery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*065*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test -z "$(git diff --name-only --diff-filter=MD dac020f2d5f0978aa391104facf75513a4ac7499 HEAD)"
+          node tools/test-arena-065.mjs
+  browser:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8765 >/tmp/arena64.log 2>&1 &
+          node tools/browser-arena-065.mjs
