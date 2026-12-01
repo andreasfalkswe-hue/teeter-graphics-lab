@@ -1,0 +1,133 @@
+{
+  "version": "moon-001",
+  "run_id": "46617657904",
+  "run_attempt": "1",
+  "source_commit": "2137075fdd9415738240f1262148548f68644df5",
+  "duration": 24.29,
+  "archive": {
+    "source": "https://commons.wikimedia.org/wiki/File:President_Kennedy%27s_Speech_at_Rice_University.ogv",
+    "captions": "https://commons.wikimedia.org/wiki/TimedText:President_Kennedy%27s_Speech_at_Rice_University.ogv.en.srt",
+    "file_sha256": "ece7197aa425857b56f7e3d014ece5853e9d7b501cc90f7978decfd613f47264",
+    "cuts_seconds": [
+      [
+        543.42,
+        546.31
+      ],
+      [
+        558.9,
+        562.55
+      ]
+    ],
+    "note": "Two edited authentic excerpts; timing from Commons captions, requires audible/visual approval."
+  },
+  "video_sha256": "0c570d4c14e04f3fcbdc793f3f19ec3b0f1c11d759eba32bee4c0ade5fbbab39",
+  "instagram_sha256": "28c53669abbb4c6839140b836440a0227d47cefe68269257ba0a258a5327a01d",
+  "sources": {
+    "logo-lab/teaser-007.html": "0752736b024c0771bfbe43d1bb372f8594f3b0636fc65bd46d66a73b4c20daef",
+    "hype-arena-005.html": "2add88995bab0332de575b7035f624083c5a1c59c5e3d6fabc36cf1d7c5a198a",
+    "teeter-teaser-007-instagram.mp4": "ae0831c17c7580ebf86bd59cd352f785566e9793fa15793e3c251788033880ec",
+    "media/teeter-logo/0.01-original.mp4": "d063264a028d5225572fd8dffe14e6f260a0de9123d880a14fb2fc4d463547f4",
+    "media/teeter-logo/0.01-fast.mp4": "4c40061429d91853c87c33e9bf318c31e8e35a98dcbc1c1cba0cc1a8175513cc",
+    "tools/render-moon-001-retry.mjs": "0f238abc19895e9ba2e7602a4bd4c4e6f2a51b5d50dcda3042aed4fd06efa0bb",
+    "tools/edit-moon-001-retry.py": "a45e8986de3a4bb22de1c5a4a28f363ea21b666a848bef9066fef183bf797292",
+    ".github/workflows/moon-teaser-001.yml": "4d48474b6877592447699096b82cf97421c0f045a4614db916b7e5aa9780ef6f"
+  },
+  "checks": {
+    "intro": {
+      "clock": 15.266666666666667,
+      "blocks": 21,
+      "impact": true,
+      "playing": false,
+      "fall": 0.20943951023931953,
+      "cssAngle": -12,
+      "morph": 1,
+      "assembled": 21,
+      "pile": {
+        "minFloor": -0.08306234460667483,
+        "maxDepartureHeight": 0.4916778366698982,
+        "nonFinite": 0,
+        "contactSteps": 1157,
+        "settledAtTwo": 20,
+        "rate": 120
+      },
+      "remaining": 0
+    },
+    "arena": {
+      "env": "arena",
+      "clock": 7.899999999999982,
+      "count": 3,
+      "phase": "press",
+      "complete": true,
+      "apexHeld": false,
+      "apexClock": -1,
+      "riseClock": 0,
+      "colorReveal": 0,
+      "stretchPeak": 0,
+      "airProgress": null,
+      "failures": 0,
+      "landings": [
+        {
+          "count": 1,
+          "flips": 2.0102454306677084,
+          "twists": 1.0099349726235236,
+          "forward": false,
+          "transfer": false,
+          "quality": 0.766673734797587,
+          "phase": "press"
+        },
+        {
+          "count": 2,
+          "flips": 1.009546710516514,
+          "twists": 0,
+          "forward": true,
+          "transfer": false,
+          "quality": 0.9194051405346131,
+          "phase": "press"
+        },
+        {
+          "count": 3,
+          "flips": 2.0102454306677084,
+          "twists": 2.018665684736305,
+          "forward": false,
+          "transfer": true,
+          "quality": 0.6361614999958467,
+          "phase": "press"
+        }
+      ],
+      "quality": 100,
+      "climate": {
+        "env": "arena",
+        "applied": true,
+        "weatherMode": null,
+        "timeMode": null,
+        "lighting": 1,
+        "cloud": 0,
+        "storm": 0,
+        "nightBlend": 0,
+        "lightingBlend": 1,
+        "middleBlend": 0,
+        "clock": 18.433400000000084,
+        "phase": "indoor",
+        "dayAge": null,
+        "dayCycleSeconds": null,
+        "weatherAge": 0,
+        "weatherChanges": 0,
+        "weatherFrom": 0,
+        "weatherTo": 0,
+        "weatherProgress": 0,
+        "weatherDwell": 15,
+        "weatherTransition": 7,
+        "quality": 100,
+        "rain": null,
+        "triangles": 60654,
+        "drawCalls": 103,
+        "pixelRatio": 1
+      },
+      "camera": [
+        -3.041009694059026,
+        7.155359644756501,
+        -6.193727475489943
+      ]
+    }
+  }
+}

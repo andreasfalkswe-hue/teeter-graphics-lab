@@ -1,0 +1,17 @@
+{
+  "design": "TEETER Logo Animation 0.01",
+  "source_run": 46526910803,
+  "source_artifact": 15432516615,
+  "source_commit": "ebcedc9d3d16c5ac12b1002dc97c42fb3fe6039b",
+  "silent": true,
+  "variants": {
+    "0.01-fast.mp4": {
+      "duration": 6.0,
+      "sha256": "4c40061429d91853c87c33e9bf318c31e8e35a98dcbc1c1cba0cc1a8175513cc"
+    },
+    "0.01-original.mp4": {
+      "duration": 15.3,
+      "sha256": "d063264a028d5225572fd8dffe14e6f260a0de9123d880a14fb2fc4d463547f4"
+    }
+  }
+}
