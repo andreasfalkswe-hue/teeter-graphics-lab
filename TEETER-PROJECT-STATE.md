@@ -607,3 +607,7 @@ Moon 002 (run 46624854190 success) visually reviewed by Creator: missing clear f
 
 ## Creator-test – Audio B
 2026-12-01 – Creator godkänner Arena 0.62 Audio B i praktiskt iPhone-test: START WITH SOUND fungerar, musik fortsätter efter CONTINUE TO GAME, SFX fungerar under spel, poängsystem/spelkänsla, resultatstatistik och spelarnamn fungerar. Ljudregression löst i praktiskt test, exakt rotorsak ej fastställd. Behåll Audio B som fungerande referens; senare städa startsidans Enable/Restore Sound och extra startsteg utan att riskera ljudet. Ingen spelkod ändras. Kvar separat: PR25 poseklassificering P2 och Career/Performance-sammanslagning inför 0.63. [Godkänd testversion](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-062-audio-b.html).
+
+
+## Checkpoint – Moon 004 nedladdningsgrind
+Codex PR29 P2: saknat safeFrames kunde passera nedladdningsgrind; korrigerat i båda HTML-filerna med Number.isInteger och >=240, nio predikattester passerade, källkod återläst. Main cfe2257253d47db76b62118a7ba5316410b3bef2; review fe840006b8ce601414845d8bf65cec4f03facdc6, ny Codex begärd. Renderjobb 46642230360 oförändrat.
