@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const h=fs.readFileSync('arena-064-defaults.html','utf8');
+for(const m of h.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
+const extract=(a,b)=>{const i=h.indexOf(a),j=h.indexOf(b,i);assert(i>=0&&j>i);return h.slice(i,j);};
+const snippet=extract('const defaultArtist=', 'function menuAtmosphereReady')+extract('function loadPlayerName64(', '\nlet draft=') ;
+const storage=new Map([['teeter.arena.063.opt',JSON.stringify({playerName:'Tester',quality:100,gameplayCamera:'orbit',music:false,artists:[{body:99}],environments:{city:{weather:'clear',time:'night'}}})],['teeter.career.v1',JSON.stringify({'["Tester"]':{artistLevel:35,completed:3}})]]);
+const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+const ctx=vm.createContext({localStorage,structuredClone,storageKey:'teeter.profile.v1',clamp:(v,m)=>Math.max(0,Math.min(m,v)),local62:k=>JSON.parse(localStorage.getItem(k)||'{}')});
+vm.runInContext(snippet,ctx);
+const state=()=>JSON.parse(vm.runInContext('JSON.stringify(prefs)',ctx));
+let p=state();assert.equal(p.playerName,'Tester');assert.equal(p.quality,25);assert.equal(p.gameplayCamera,'dynamic');assert.equal(p.artists[0].body,50);assert.equal(p.artists[0].level,0);assert.equal(p.music,true);assert.equal(p.environments.city.weather,'storm');
+vm.runInContext("prefs.environments.city.weather='clear';prefs.mode='career';prefs.quality=99;prefs.playerName='Tester';save()",ctx);
+const city=JSON.parse(vm.runInContext('JSON.stringify(scenePrefs(1))',ctx));assert.equal(city.environment.weather,'clear');assert.equal(city.artists[0].level,35);assert.deepEqual(JSON.parse(storage.get('teeter.profile.v1')),{playerName:'Tester'});
+assert.equal(state().artists[0].level,0);
+assert(h.includes('teeter.pb.v1'));assert(h.includes('teeter.career.v1'));assert(h.includes('audioBContinue'));
+console.log('0.64 defaults/profile/scene configuration checks passed');

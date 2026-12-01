@@ -1,0 +1,22 @@
+name: Arena 064 session defaults
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*064*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git diff --exit-code ec92545bbcf6d0e12b587f06c7589cd400e369cd HEAD -- arena-061.html arena-062-audio-b.html arena-063-opt.html arena-play-063-opt.html environment-lab menu-lab characters weather-lab performance-062.js
+          node tools/test-arena-064.mjs
