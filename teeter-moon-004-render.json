@@ -1,0 +1,515 @@
+{
+  "render_run_id": 46642230360,
+  "endcard_seconds": 7.2,
+  "disclaimer": [
+    "JFK archival footage: Rice University, 1962.",
+    "Source: NASA / Wikimedia Commons.",
+    "Public domain (U.S.). No affiliation with or",
+    "endorsement by NASA or the Kennedy family is implied."
+  ],
+  "safe_area": [
+    108,
+    300,
+    888,
+    1320
+  ],
+  "version": "moon-004",
+  "run_id": "46656849233",
+  "source_commit": "a06a3342502dd404821cbe35a2bf28761d368959",
+  "duration": 49.0,
+  "video_sha256": "3c1ad15840e9cc8e49a1716e24222ef62f47175db9122099410d34ccbc175536",
+  "instagram_sha256": "02ee5369bf93d31c01160eb7fcb16eac7386d8f27d1f06ffe7c3ee0d33190023",
+  "checks": {
+    "plan": [
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        0,
+        1
+      ],
+      [
+        2,
+        1,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        0,
+        0
+      ],
+      [
+        3,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        1,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        0,
+        1
+      ]
+    ],
+    "arena": {
+      "env": "arena",
+      "clock": 30.633333333334015,
+      "count": 12,
+      "phase": "press",
+      "complete": true,
+      "apexHeld": false,
+      "apexClock": -1,
+      "riseClock": 0,
+      "colorReveal": 0,
+      "stretchPeak": 0,
+      "airProgress": null,
+      "failures": 0,
+      "landings": [
+        {
+          "count": 1,
+          "flips": 1.009546710516514,
+          "twists": 0,
+          "forward": true,
+          "transfer": false,
+          "quality": 0.9194051405346131,
+          "phase": "press"
+        },
+        {
+          "count": 2,
+          "flips": 2.0102454306677084,
+          "twists": 1.0099349726235236,
+          "forward": false,
+          "transfer": false,
+          "quality": 0.766673734797587,
+          "phase": "press"
+        },
+        {
+          "count": 3,
+          "flips": 2.0102454306677084,
+          "twists": 2.018665684736305,
+          "forward": false,
+          "transfer": true,
+          "quality": 0.6361614999958467,
+          "phase": "press"
+        },
+        {
+          "count": 4,
+          "flips": 2.0083118730679153,
+          "twists": 1.012129659547324,
+          "forward": false,
+          "transfer": false,
+          "quality": 0.7283404225310098,
+          "phase": "press"
+        },
+        {
+          "count": 5,
+          "flips": 2.9970717282977186,
+          "twists": 0,
+          "forward": false,
+          "transfer": false,
+          "quality": 0.8512695021448936,
+          "phase": "press"
+        },
+        {
+          "count": 6,
+          "flips": 2.021125772076527,
+          "twists": 2.0342046700734087,
+          "forward": false,
+          "transfer": false,
+          "quality": 0.632992517154578,
+          "phase": "press"
+        },
+        {
+          "count": 7,
+          "flips": 3.0164800268002194,
+          "twists": 1.016798848318622,
+          "forward": false,
+          "transfer": false,
+          "quality": 0.7139302043341823,
+          "phase": "press"
+        },
+        {
+          "count": 8,
+          "flips": 1.0167925916986547,
+          "twists": 0,
+          "forward": true,
+          "transfer": false,
+          "quality": 0.9290114601656819,
+          "phase": "press"
+        },
+        {
+          "count": 9,
+          "flips": 2.0102454306677084,
+          "twists": 1.0099349726235236,
+          "forward": false,
+          "transfer": false,
+          "quality": 0.766673734797587,
+          "phase": "press"
+        },
+        {
+          "count": 10,
+          "flips": 3.0070141648118094,
+          "twists": 0,
+          "forward": false,
+          "transfer": false,
+          "quality": 0.8693847669915076,
+          "phase": "press"
+        },
+        {
+          "count": 11,
+          "flips": 3.0070141648118094,
+          "twists": 1.0099349726235236,
+          "forward": false,
+          "transfer": false,
+          "quality": 0.7296691646281358,
+          "phase": "press"
+        },
+        {
+          "count": 12,
+          "flips": 2.0102454306677084,
+          "twists": 2.018665684736305,
+          "forward": false,
+          "transfer": true,
+          "quality": 0.6361614999958467,
+          "phase": "press"
+        }
+      ],
+      "quality": 100,
+      "climate": {
+        "env": "arena",
+        "applied": true,
+        "weatherMode": null,
+        "timeMode": null,
+        "lighting": 0,
+        "cloud": 0,
+        "storm": 0,
+        "nightBlend": 0,
+        "lightingBlend": 1.1468395350716314e-53,
+        "middleBlend": 0,
+        "clock": 41.15442533333357,
+        "phase": "indoor",
+        "dayAge": null,
+        "dayCycleSeconds": null,
+        "weatherAge": 0,
+        "weatherChanges": 0,
+        "weatherFrom": 0,
+        "weatherTo": 0,
+        "weatherProgress": 0,
+        "weatherDwell": 15,
+        "weatherTransition": 7,
+        "quality": 100,
+        "rain": null,
+        "triangles": 60606,
+        "drawCalls": 102,
+        "pixelRatio": 1
+      },
+      "camera": [
+        3.7792258692411265,
+        7.155359644756501,
+        5.772993316231941
+      ]
+    },
+    "preflight": [
+      {
+        "plan": [
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            2,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            0,
+            0
+          ],
+          [
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            2,
+            1,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            0,
+            1
+          ]
+        ],
+        "state": {
+          "env": "arena",
+          "clock": 30.633333333334015,
+          "count": 12,
+          "phase": "press",
+          "complete": true,
+          "apexHeld": false,
+          "apexClock": -1,
+          "riseClock": 0,
+          "colorReveal": 0,
+          "stretchPeak": 0,
+          "airProgress": null,
+          "failures": 0,
+          "landings": [
+            {
+              "count": 1,
+              "flips": 1.009546710516514,
+              "twists": 0,
+              "forward": true,
+              "transfer": false,
+              "quality": 0.9194051405346131,
+              "phase": "press"
+            },
+            {
+              "count": 2,
+              "flips": 2.0102454306677084,
+              "twists": 1.0099349726235236,
+              "forward": false,
+              "transfer": false,
+              "quality": 0.766673734797587,
+              "phase": "press"
+            },
+            {
+              "count": 3,
+              "flips": 2.0102454306677084,
+              "twists": 2.018665684736305,
+              "forward": false,
+              "transfer": true,
+              "quality": 0.6361614999958467,
+              "phase": "press"
+            },
+            {
+              "count": 4,
+              "flips": 2.0083118730679153,
+              "twists": 1.012129659547324,
+              "forward": false,
+              "transfer": false,
+              "quality": 0.7283404225310098,
+              "phase": "press"
+            },
+            {
+              "count": 5,
+              "flips": 2.9970717282977186,
+              "twists": 0,
+              "forward": false,
+              "transfer": false,
+              "quality": 0.8512695021448936,
+              "phase": "press"
+            },
+            {
+              "count": 6,
+              "flips": 2.021125772076527,
+              "twists": 2.0342046700734087,
+              "forward": false,
+              "transfer": false,
+              "quality": 0.632992517154578,
+              "phase": "press"
+            },
+            {
+              "count": 7,
+              "flips": 3.0164800268002194,
+              "twists": 1.016798848318622,
+              "forward": false,
+              "transfer": false,
+              "quality": 0.7139302043341823,
+              "phase": "press"
+            },
+            {
+              "count": 8,
+              "flips": 1.0167925916986547,
+              "twists": 0,
+              "forward": true,
+              "transfer": false,
+              "quality": 0.9290114601656819,
+              "phase": "press"
+            },
+            {
+              "count": 9,
+              "flips": 2.0102454306677084,
+              "twists": 1.0099349726235236,
+              "forward": false,
+              "transfer": false,
+              "quality": 0.766673734797587,
+              "phase": "press"
+            },
+            {
+              "count": 10,
+              "flips": 3.0070141648118094,
+              "twists": 0,
+              "forward": false,
+              "transfer": false,
+              "quality": 0.8693847669915076,
+              "phase": "press"
+            },
+            {
+              "count": 11,
+              "flips": 3.0070141648118094,
+              "twists": 1.0099349726235236,
+              "forward": false,
+              "transfer": false,
+              "quality": 0.7296691646281358,
+              "phase": "press"
+            },
+            {
+              "count": 12,
+              "flips": 2.0102454306677084,
+              "twists": 2.018665684736305,
+              "forward": false,
+              "transfer": true,
+              "quality": 0.6361614999958467,
+              "phase": "press"
+            }
+          ],
+          "quality": 100,
+          "climate": {
+            "env": "arena",
+            "applied": true,
+            "weatherMode": null,
+            "timeMode": null,
+            "lighting": 0,
+            "cloud": 0,
+            "storm": 0,
+            "nightBlend": 0,
+            "lightingBlend": 1.1468395350716314e-53,
+            "middleBlend": 0,
+            "clock": 41.15003333333357,
+            "phase": "indoor",
+            "dayAge": null,
+            "dayCycleSeconds": null,
+            "weatherAge": 0,
+            "weatherChanges": 0,
+            "weatherFrom": 0,
+            "weatherTo": 0,
+            "weatherProgress": 0,
+            "weatherDwell": 15,
+            "weatherTransition": 7,
+            "quality": 100,
+            "rain": null,
+            "triangles": 60478,
+            "drawCalls": 75,
+            "pixelRatio": 1
+          },
+          "camera": [
+            3.7792258692411265,
+            7.155359644756501,
+            5.772993316231941
+          ]
+        }
+      }
+    ],
+    "typography": "Original game reveal CSS, sampled zoom/fade, larger for vertical film",
+    "captionStart": 21.033333333334014,
+    "captionDuration": 4.4,
+    "safeFrames": 264,
+    "safeArea": [
+      108,
+      300,
+      888,
+      1320
+    ],
+    "fontSize": 55
+  },
+  "archive": {
+    "source": "https://commons.wikimedia.org/wiki/File:President_Kennedy%27s_Speech_at_Rice_University.ogv",
+    "captions": "https://commons.wikimedia.org/wiki/TimedText:President_Kennedy%27s_Speech_at_Rice_University.ogv.en.srt",
+    "continuous_audio_seconds": [
+      543.0,
+      563.05
+    ],
+    "speech_start": 8.0,
+    "arena_dissolve_start": 11.6,
+    "visual_lead": 2.0
+  },
+  "visual_approval": "pending"
+}
