@@ -1,0 +1,109 @@
+name: TEETER Moon Teaser 004 original Arena
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/moon-teaser-004.yml
+      - tools/render-moon-004.mjs
+      - tools/edit-moon-004.py
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: moon-teaser-004
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - name: Verify protected versions and prepare JFK
+        run: |
+          test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
+          test "$(git hash-object teeter-moon-002.mp4)" = 287356a327b0639b7fb8cce503b4a12d8406d834
+          test "$(git hash-object teeter-moon-002-instagram.mp4)" = d571af0bd15cb319c34a21012f551c818e3a3384
+          test "$(git hash-object teeter-teaser-007.html)" = 6c07ccd1ab325b05bc0137b567dc5b5161017107
+          test "$(git hash-object teeter-moon-003.mp4)" = e26b09263bdec20f2b615188fefe9e527db23538
+          test "$(git hash-object teeter-moon-003-instagram.mp4)" = 9b4a52dfbd93c4f8fb90bc3e1699c257b9676ad6
+          python3 -m py_compile tools/edit-moon-004.py
+          node --check tools/render-moon-004.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: moon-003-jfk
+          run-id: 46636506256
+          github-token: ${{ github.token }}
+          path: .
+      - name: Check previously successful JFK preparation
+        run: |
+          mv moon-003-jfk.mp4 moon-004-jfk.mp4
+          mv moon-003-speech.wav moon-004-speech.wav
+          python3 - <<'PY'
+          import json,subprocess
+          for p,target in [('moon-004-jfk.mp4',6.4),('moon-004-speech.wav',20.05)]:
+              m=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_format','-of','json',p]))
+              assert abs(float(m['format']['duration'])-target)<.15
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moon-004-jfk
+          path: |
+            moon-004-jfk.mp4
+            moon-004-speech.wav
+          if-no-files-found: error
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Validate and render one continuous original Arena sequence
+        run: |
+          python3 -m http.server 8765 >/tmp/moon-server.log 2>&1 &
+          node tools/render-moon-004.mjs
+          ffmpeg -hide_banner -loglevel error -y -framerate 30 -i moon-004-frames/%04d.jpg -an -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p moon-004-arena.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moon-004-arena
+          path: |
+            moon-004-arena.mp4
+            moon-004-checks.json
+            moon-004-preflight.json
+          if-no-files-found: warn
+  edit:
+    needs: [prepare, render]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: moon-004-*
+          merge-multiple: true
+          path: .
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - run: python3 tools/edit-moon-004.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEETER-Moon-004
+          path: |
+            teeter-moon-004*
+            moon-004-end.png
+          if-no-files-found: error
+      - name: Publish only verified candidate
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teeter-moon-004.mp4 teeter-moon-004-instagram.mp4 teeter-moon-004-render.json
+          git commit -m "Publish verified Moon Teaser 004 candidate"
+          git pull --rebase origin main
+          git push origin HEAD:main
