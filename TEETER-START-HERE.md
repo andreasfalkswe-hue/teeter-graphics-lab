@@ -42,3 +42,6 @@ Startfras: ”Starta TEETER-projektet via GitHub. Läs TEETER-START-HERE.md i an
 
 ## Senaste Creator-godkännande
 2026-12-01 – Creator godkänner Arena 0.62 Audio B i praktiskt iPhone-test: START WITH SOUND fungerar, musik fortsätter efter CONTINUE TO GAME, SFX fungerar under spel, poängsystem/spelkänsla, resultatstatistik och spelarnamn fungerar. Ljudregression löst i praktiskt test, exakt rotorsak ej fastställd. Behåll Audio B som fungerande referens; senare städa startsidans Enable/Restore Sound och extra startsteg utan att riskera ljudet. Ingen spelkod ändras. Kvar separat: PR25 poseklassificering P2 och Career/Performance-sammanslagning inför 0.63. [Godkänd testversion](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-062-audio-b.html).
+
+
+Vid ljudarbete eller ljudregression: läs alltid [TEETER ljudhistorik](docs/TEETER-AUDIO-HISTORY.md).
