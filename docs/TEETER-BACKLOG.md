@@ -49,6 +49,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 - 🔵 Career Mode / Miljöupplåsningar inför Official Release: börja i Arena, prestationsgräns låser upp Shibuya, därefter Castaway Island. Delas mellan lägen, låst miljö i gråskala med stort lås och Locked – Unlock in Career Mode. Vid första upplåsning: lås öppnas, färger återkommer, New Location Unlocked. Trösklar och ljud öppna; ingen fanfar beslutad.
 - 🔵 Playable Beta / Local Leaderboard: tidiga betaversioner lokal personlig high score per Player ID och miljö. Förbered data med miljö, läge, spelversion och poängmodellens version; ingen global synk ännu. Separat global testdatabas i sen beta är förslag.
 
+
+- 🔵 Replay Studio / Cinematic Replay – Enhanced Graphics (Creator 2026-12-01): När replay utvecklas, utred separat högkvalitativ grafikprofil med bättre ljus, skuggor, material, reflektioner och filmiska kameror. Använd de fem Sound Lab 0.01 MP4-sekvenserna som visuell målbild. Utred även långsammare/offline-rendering vid eventuell videoexport, separat från realtidsreplay. Gameplay behåller prioritet på respons och stabila 60 FPS; ändra inte fysik, trick eller score. Påminn Creator vid start av Replay Studio. Utredningspunkt, ingen implementation eller kvalitetsgaranti ännu.
+
 ## Långsiktiga mål (Creator 2026-12-01)
 - 🔵 Official Release: färdig produkt efter flera betaversioner, datum ej beslutat.
 - 🔵 Official Release / Global Leaderboard: ny global lista vid lansering, tävlingsresultat nollställs; gemensam poängmodell, identitet, synk och skydd mot manipulation. Firebase-lösning utreds senare. Bevara sparade repriser om möjligt (förslag).
