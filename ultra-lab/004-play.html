@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TEETER Ultra Lab 004</title>
+<style>html,body{margin:0;background:#101319;color:white;font:14px system-ui;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}#bar{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;align-items:center;gap:8px;pointer-events:none}button,a{pointer-events:auto;background:#202632df;color:white;border:1px solid #777;border-radius:8px;padding:10px;font:inherit;text-decoration:none;touch-action:manipulation}#status{background:#101319c9;padding:5px;border-radius:4px}#start{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);padding:16px 25px}#start[hidden]{display:none}</style>
+<iframe id="stage" title="Arena"></iframe><div id="bar"><span id="status">Laddar…</span><a id="other"></a><button id="exit" hidden>Exit</button></div><button id="start" disabled>Spela</button>
+<script>
+(async()=>{
+const variant=new URLSearchParams(location.search).get('v')==='b'?'b':'a', stage=document.getElementById('stage'),status=document.getElementById('status'),start=document.getElementById('start'),exit=document.getElementById('exit'),other=document.getElementById('other');
+other.href='?v='+ (variant==='a'?'b':'a');other.textContent=variant==='a'?'Testa B':'Testa A';
+const label=variant==='a'?'A · Referens':'B · Filmisk';
+const config={mode:'free',quality:25,gameplayCamera:'dynamic',sfx:false,sfxVolume:0,environment:{lighting:0},artists:[{body:50,height:60,face:0,style:0,level:0,id:0},{body:50,height:40,face:0,style:0,level:0,id:0}]};
+try{
+const url=new URL('../arena-play-065-audio.html',location.href), response=await fetch(url);if(!response.ok)throw Error('Källfil '+response.status);
+let source=await response.text();
+const marker='r.render(scene,camera);';
+if(source.split(marker).length!==2)throw Error('Render hook mismatch');
+if(variant==='b')source=source.replace(marker,`if(playing){
+labFill.intensity*=1.65;labKey.intensity*=1.30;labRim.intensity*=1.55;
+r.toneMappingExposure*=1.08;
+for(const rig of followRigs){rig.beam.material.uniforms.opacity.value*=.55;}
+wood.roughness=.48;floor.roughness=.78;
+}r.render(scene,camera);`);
+source=source.replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="'+new URL('.',url).href+'">');
+source=source.replace('</style>','</style><style>header,footer,#status,#fps{display:none!important}</style>');
+stage.srcdoc=source;
+const deadline=Date.now()+45000;
+while(!stage.contentWindow?.arena49?.ready?.()||!stage.contentWindow?.integratedGame){if(Date.now()>deadline)throw Error('Modellerna laddades inte');await new Promise(r=>setTimeout(r,150));}
+const game=stage.contentWindow.integratedGame;stage.contentWindow.menuScene.apply(config);
+start.disabled=false;status.textContent=label;
+start.onclick=()=>{try{if(!game.start(config))throw Error('Start misslyckades');start.hidden=true;exit.hidden=false;}catch(e){status.textContent=e.message;}};
+exit.onclick=()=>{game.stop();start.hidden=false;exit.hidden=true;status.textContent=label;};
+setInterval(()=>{if(!start.hidden)return;const s=game.hudState();status.textContent=label+' · '+s.fps+' · '+s.count+' hopp';},1000);
+}catch(e){status.textContent='Fel: '+e.message;}
+})();
+</script></html>
