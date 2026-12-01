@@ -553,3 +553,6 @@ Roller överenskomna: användaren Game Director & Creator; ChatGPT Lead Develope
 
 ## Avslut av arbetsdagen
 Användaren bekräftade färdig Teaser 007 och fungerande Instagram-nedladdning via teeter-teaser-007-download.html (commit 7a4e79a7d8f695bfe84200291a51319715f19f8c). Godkände städning av utvecklingsprotokoll. Historiska backlog-checkpoints bevaras i Git-historiken, tidigare backlog blob 775746f22056fca999683dff913b7e1cfc672f18. Osäkra integrationspunkter kräver kontroll mot 0.61 innan ny byggorder. Ingen spelkod ändrad.
+
+## Checkpoint – Instagram-publicering 2026-12-01
+2026-12-01: Game Director & Creator bekräftar visuellt godkännande av Instagram-versionen av Teaser 007 samt att den publicerats på Instagram. Positiva kommentarer rapporterade, men ännu ingen konkret feedback; invänta och loggför sådan separat från speltestfeedback.
