@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TEETER Ultra Lab 005</title>
+<style>html,body{margin:0;background:#101319;color:white;font:14px system-ui;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}#bar{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;align-items:center;gap:8px;pointer-events:none}button,a{pointer-events:auto;background:#202632df;color:white;border:1px solid #777;border-radius:8px;padding:10px;font:inherit;text-decoration:none;touch-action:manipulation}#status{background:#101319c9;padding:5px;border-radius:4px}#start{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);padding:16px 25px}#start[hidden]{display:none}</style>
+<iframe id="stage" title="Arena"></iframe><div id="bar"><span id="status">Laddar…</span><a id="other"></a><button id="exit" hidden>Exit</button></div><button id="start" disabled>Spela</button>
+<script>
+(async()=>{
+const stage=document.getElementById('stage'),status=document.getElementById('status'),start=document.getElementById('start'),exit=document.getElementById('exit'),other=document.getElementById('other');
+other.href='004-play.html?v=b';other.textContent='Jämför A';
+const label='B · Ultra 0.05';
+const config={mode:'free',quality:25,gameplayCamera:'dynamic',sfx:false,sfxVolume:0,environment:{lighting:0},artists:[{body:50,height:60,face:0,style:0,level:0,id:0},{body:50,height:40,face:0,style:0,level:0,id:0}]};
+try{
+const url=new URL('../arena-play-065-audio.html',location.href), response=await fetch(url);if(!response.ok)throw Error('Källfil '+response.status);
+let source=await response.text();
+const replacements=[["function frame(now){","let ultraLightNodes=null,ultraShadows=null,ultraFrame=0,ultraWarmStarted=false,ultraShadowTimes=new Map();window.ultra005={warm:'pending',shadowUpdates:0,programs:0};\nfunction ultraLightEach(fn){if(!ultraLightNodes){const nodes=[];scene.traverse(o=>{if(o.userData.archBeam||o.isLight&&!o.userData.prelude)nodes.push(o);});if(ready)ultraLightNodes=nodes;nodes.forEach(fn);}else ultraLightNodes.forEach(fn);}\nfunction frame(now){"],["scene.traverse(o=>{if(o.userData.archBeam)","ultraLightEach(o=>{if(o.userData.archBeam)"],["r.render(scene,camera);","if(playing){\nlabFill.intensity*=1.65;labKey.intensity*=1.30;labRim.intensity*=1.55;\nr.toneMappingExposure*=1.08;\nfor(const rig of followRigs){rig.beam.material.uniforms.opacity.value*=.55;}\nwood.roughness=.48;floor.roughness=.78;\n// Preserve the same light contribution with a stable shader light count.\nfor(const q of [...rigTests,...followRigs]){if(!q.l.visible)q.l.intensity=0;q.l.visible=true;}\n// Keep full shadow resolution; distribute shadow refreshes across frames.\nif(!ultraShadows){ultraShadows=[];scene.traverse(o=>{if(o.isLight&&o.castShadow&&o.shadow)ultraShadows.push(o.shadow);});}\nultraFrame++;\nfor(let i=0;i<ultraShadows.length;i++){const sh=ultraShadows[i],last=ultraShadowTimes.get(sh)??-Infinity,age=now-last;sh.autoUpdate=false;if(!sh.map||age>=37||(age>=25&&(ultraFrame+i)%2===0)){sh.needsUpdate=true;ultraShadowTimes.set(sh,now);window.ultra005.shadowUpdates++;}}\n}else if(ultraShadows){for(const sh of ultraShadows){sh.autoUpdate=true;}ultraShadowTimes.clear();}\nif(ready&&!ultraWarmStarted){ultraWarmStarted=true;const lights=[...rigTests,...followRigs].map(q=>q.l),old=lights.map(l=>l.visible);\ntry{lights.forEach(l=>l.visible=true);Promise.resolve(r.compileAsync(scene,camera)).then(()=>window.ultra005.warm='compiled',()=>window.ultra005.warm='failed');}catch(e){window.ultra005.warm='failed';}finally{lights.forEach((l,i)=>l.visible=old[i]);}}\nr.render(scene,camera);window.ultra005.programs=r.info.programs?.length??0;"]];
+for(const [a,b] of replacements){if(source.split(a).length!==2)throw Error('Källfilens renderkod har ändrats');source=source.replace(a,b);}
+source=source.replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="'+new URL('.',url).href+'">');
+source=source.replace('</style>','</style><style>header,footer,#status,#fps{display:none!important}</style>');
+stage.srcdoc=source;
+const deadline=Date.now()+45000;
+while(!stage.contentWindow?.arena49?.ready?.()||!stage.contentWindow?.integratedGame){if(Date.now()>deadline)throw Error('Modellerna laddades inte');await new Promise(r=>setTimeout(r,150));}
+const game=stage.contentWindow.integratedGame;stage.contentWindow.menuScene.apply(config);
+status.textContent='Förbereder grafik…';const warmDeadline=Date.now()+6000;while(stage.contentWindow.ultra005?.warm==='pending'&&Date.now()<warmDeadline)await new Promise(r=>setTimeout(r,100));
+start.disabled=false;status.textContent=label;
+start.onclick=()=>{try{if(!game.start(config))throw Error('Start misslyckades');start.hidden=true;exit.hidden=false;}catch(e){status.textContent=e.message;}};
+exit.onclick=()=>{game.stop();start.hidden=false;exit.hidden=true;status.textContent=label;};
+setInterval(()=>{if(!start.hidden)return;const s=game.hudState();status.textContent=label+' · '+s.fps+' · '+s.count+' hopp';},1000);
+}catch(e){status.textContent='Fel: '+e.message;}
+})();
+</script></html>
