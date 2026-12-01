@@ -35,10 +35,14 @@ for line,y,size,bold,col in [("FALKFIRE",865,86,True,(222,194,132)),("IN DEVELOP
     box=d.textbbox((540,y),line,font=f,anchor="mm")
     assert 108<=box[0] and box[2]<=888 and 300<=box[1] and box[3]<=1320
     d.text((540,y),line,font=f,anchor="mm",fill=col)
-notice=["JFK archival footage: Rice University, 1962.", "Source: NASA / Wikimedia Commons.", "Public domain (U.S.). No affiliation with or", "endorsement by NASA or the Kennedy family is implied."]
-f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",26)
+notice=["JFK archival footage: Rice University, 1962.", "Source: NASA / Wikimedia Commons.", "Public domain (U.S.). No affiliation with or", "endorsement by NASA or the", "Kennedy family is implied."]
+notice_size=26
+f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",notice_size)
+while max(d.textlength(line,font=f) for line in notice)>680:
+    notice_size-=1
+    f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",notice_size)
 for i,line in enumerate(notice):
-    xy=(540,1190+i*32); box=d.textbbox(xy,line,font=f,anchor="ma")
+    xy=(540,1160+i*30); box=d.textbbox(xy,line,font=f,anchor="ma")
     assert 108<=box[0] and box[2]<=888 and 300<=box[1] and box[3]<=1320,box
     d.text(xy,line,font=f,anchor="ma",fill=(175,178,183))
 im.save("moon-005-end.png")
@@ -48,7 +52,7 @@ assert arena>=25
 ff("-i","media/teeter-logo/0.01-fast.mp4","-i","moon-004-jfk.mp4","-i","moon-004-arena.mp4","-loop","1","-framerate",30,"-t",7.9,"-i","moon-004-end.png","-filter_complex",
 "[0:v]"+base+",fade=t=out:st=5.45:d=0.55,settb=AVTB[a];[1:v]"+base+",settb=AVTB[b];[2:v]"+base+",settb=AVTB[c];[b][c]xfade=transition=fade:duration=0.8:offset=5.6,format=yuv420p[bc];[a][bc]concat=n=2:v=1:a=0,settb=AVTB[g];[3:v]"+base+",fade=t=out:st=6.8:d=1.1,settb=AVTB[e];[g][e]xfade=transition=fade:duration=1.15:offset="+str(round(INTRO+5.6+arena-1.15,6))+",fps=30,scale=iw:ih:out_range=tv,format=yuv420p[v]",
 "-map","[v]","-an","-r","30","-fps_mode","cfr","-pix_fmt","yuv420p","-color_range","tv","-c:v","libx264","-preset","fast","-crf","18","moon-005-picture.mp4")
-total=duration("moon-004-picture.mp4")
+total=duration("moon-005-picture.mp4")
 assert 48.8<=total<=49.2,total
 # Recreate the exact original TEETER score arrangement, but separate the logo thump.
 # The silent fast intro is the original 15.3 s intro retimed with setpts=PTS*0.365.
@@ -91,7 +95,7 @@ def write_score():
     with wave.open('moon-005-score.wav','wb') as f:
         f.setnchannels(1);f.setsampwidth(2);f.setframerate(sr);f.writeframes((np.clip(bed,-.99,.99)*32767).astype('<i2').tobytes())
 write_score()
-# Longer duck (6.2–9.2 s); 15% of pre-speech music gain -> 0.075? use 0.15 absolute,
+# Longer duck (6.2–9.2 s); absolute gain 0.15 instead of the previous 0.07,
 # rise under the final phrase from 26.4 s, reach full gameplay level at 29.1 s.
 # Preserve intelligibility and original speech timing.
 ff("-i","moon-005-picture.mp4","-i","moon-005-score.wav","-i","moon-004-speech.wav","-filter_complex",
