@@ -18,6 +18,10 @@ När användaren startar TEETER, gör följande utan att begära att användaren
 5. Ge en kort överlämning med nästa steg. Om historiken inte är tillgänglig, använd GitHub-checkpointen och fråga endast om den specifika uppgift som inte går att återställa. Ingen generell begäran om att kopiera hela chatten.
 6. Vid längre arbetsmoment och inför chattbyte: uppdatera projektloggen och ersätt startfilens aktuella status. Spara även viktiga ännu ej beslutade resonemang som sådana, senaste användarfeedback, godkänd omfattning, väntande resultat och nästa steg. Inga privata eller orelaterade personuppgifter i det publika repot.
 
+## Samordning mellan chattar
+- Creator vill kunna stänga flera parallella TEETER-chattar och fortsätta i ett nytt fönster med samma arbetsläge. GitHub är gemensam projektkälla; läs senaste main innan varje ändring, använd aktuellt blob-SHA, bevara andra chattars nyare beslut. Vid konflikt läs om och förena, skriv inte över pågående arbete.
+- Följ manualens labbprincip: små interna labb för AI:s detaljarbete, direkt hämtbara individuella filer till Creator, undvik omfattande exportpaket och onödiga väntesteg. Avslutad/vilande fas återöppnas inte automatiskt.
+
 ## Förbättra profilen
 Lägg till korta, konkreta samarbetsmönster när användaren uttrycker en preferens eller ett mönster tydligt bekräftas. Markera osäkra tolkningar som sådana. Ersätt föråldrade mönster, undvik chattutskrifter och duplicerad historik. Profilen är inte en garanti för identisk AI-personlighet eller tillgång till alla tidigare samtal.
 
