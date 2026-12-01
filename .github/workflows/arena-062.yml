@@ -1,0 +1,72 @@
+name: Arena 062 Performance integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['arena-062.html','arena-play-062.html','environment-lab/*-play-062.html','performance-062.js','menu-lab/artist-062.html','tools/test-arena-062.mjs','.github/workflows/arena-062.yml']
+  pull_request:
+    branches: ['review/arena062-base']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Protected sources and numerical tests
+        run: |
+          test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
+          test "$(git hash-object arena-play-061.html)" = 8aa5beae1f26961af14b0f6a48bf2c505a0b3790
+          test "$(git hash-object environment-lab/shibuya-play-061.html)" = 140eb25a142fde95794795206cbcebc242a119cc
+          test "$(git hash-object environment-lab/island-play-061.html)" = 4f14d90972196c3d96535ca1644b2f6d71baf7f8
+          test "$(git hash-object performance-lab/003.html)" = a9b378a5397a5f929b7e16d9beb6c3c48f18b2ee
+          node tools/test-arena-062.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Real browser integration with test-only accelerated finish
+        run: |
+          mkdir -p review-062
+          python3 -m http.server 8765 >/tmp/arena62-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          await page.route(/\/(?:arena|shibuya|island)-play-062\.html(?:\?.*)?$/,async route=>{
+            const response=await route.fetch(),html=await response.text();
+            const hook="window.qaFinish62=()=>{if(!playing||introStart>=0||!perf62||perf62.finishing)throw Error('not ready');game.startPress=true;for(let i=0;i<100&&game.phase!=='air';i++)playFrame(.01);if(game.phase!=='air')throw Error('no flight');game.t=game.duration*.88;game.rot=5.8;game.spin=true;game.flipVel=3;game.poseWeights.tuck=4;perf62.deadline=performance.now()-1;};";
+            assert.ok(html.includes('</script></html>'));
+            await route.fulfill({response,body:html.replace('</script></html>',hook+'</script></html>')});
+          });
+          const state=()=>page.evaluate(()=>window.menuLab.state());
+          const child=()=>page.frames().find(f=>/\/(?:arena|shibuya|island)-play-062\.html/.test(f.url()));
+          const ready=()=>page.waitForFunction(()=>window.menuLab?.state().ready&&!window.menuLab.state().busy&&window.menuLab.state().scene?.applied,{},{timeout:120000});
+          const active=()=>page.waitForFunction(()=>{const s=window.menuLab.state();return s.launchPhase==='playing'&&s.session?.game?.playing&&!s.session.game.intro;},{},{timeout:60000});
+          try {
+            await page.goto('http://127.0.0.1:8765/arena-062.html');await page.locator('#silentStart').click();await ready();
+            await page.locator('#mode button[data-mode="competition"]').click();await page.locator('#enter').click();await active();
+            assert.ok(await page.locator('#performanceHUD').isVisible());assert.ok(await page.locator('#gameRetry').isVisible());assert.equal(await page.locator('#perfDebug').isVisible(),false);
+            await page.locator('#gameRetry').click();await active();assert.equal((await state()).session.game.performance62.events.length,0);
+            await child().evaluate(()=>window.qaFinish62());
+            await page.locator('#result62').waitFor({state:'visible',timeout:60000});
+            let s=await state();assert.equal(s.session.result.hops,1);assert.equal(s.session.result.crashes,0);assert.ok(s.session.result.total>0);assert.equal(s.session.result.rows[0].assisted,true);
+            await page.locator('#resultStats summary').first().click();await page.locator('#advanced62 summary').click();assert.match(await page.locator('#scoreRows').innerText(),/FULL SCORE/);
+            await page.screenshot({path:'review-062/result.png'});
+            await page.locator('#resultRetry').click();await active();assert.equal((await state()).session.game.performance62.events.length,0);
+            await page.locator('#gameExit').click();await ready();
+            await page.locator('#mode button[data-mode="career"]').click();await page.locator('#enter').click();await active();await child().evaluate(()=>window.qaFinish62());await page.locator('#result62').waitFor({state:'visible',timeout:60000});
+            assert.match(await page.locator('#careerResult').innerText(),/BEGINNER/);await page.locator('#resultMenu').click();await ready();
+            await page.locator('#mode button[data-mode="free"]').click();await page.locator('#enter').click();await active();assert.equal(await page.locator('#performanceHUD').isVisible(),false);assert.equal(await page.locator('#gameRetry').isVisible(),false);assert.equal((await state()).session.game.performance62,null);await page.locator('#gameExit').click();await ready();
+            assert.deepEqual(errors,[]);fs.writeFileSync('review-062/result.json',JSON.stringify({verified:true,errors},null,2));
+          } finally {await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-062-integration
+          path: review-062/
