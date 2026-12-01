@@ -19,6 +19,8 @@ Läs [huvudversionsregistret](docs/TEETER-HUVUDVERSIONER.md) för senaste färdi
 - 🔒 Hype Teaser 006: render 46523591141 success, manifest verified. [Reserv](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-hype-006.html). Användaren såg fortfarande inte skylten; 007 korrigerar också Codex P2 (felaktiga frikopplade kolliderare).
 - 🔒 **Teaser 007** tekniskt och visuellt godkänd. Teaser 007: användaren (Game Director & Creator) gav uttryckligt visuellt godkännande: 'Jag har tittat på videon och jag är jättenöjd.' Codex PR 19 completed, inga findings, source ebcedc9d3d16c5ac12b1002dc97c42fb3fe6039b. Actions 46526910803 success, alla fem jobb. Manifest fba4bf11ff0529820c9157b88936a5a557427b2d verifierat; web MP4 0ad63790eed447144e8c4fea0003cc7cc84f7bc2, Instagram MP4 122c138af674ab8d87903df68db7980ce4b52432 finns i main. Skyddad huvudprodukt. Instagram-nedladdning därefter bekräftad av användaren via separat nedladdningssida. Official Trailer separat, oförändrad. 005/006 reserver. [Webbfilm](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-teaser-007.html). [Instagram](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-teaser-007-instagram.mp4).
 
+- 2026-12-01: Game Director & Creator bekräftar visuellt godkännande av Instagram-versionen av Teaser 007 samt att den publicerats på Instagram. Positiva kommentarer rapporterade, men ännu ingen konkret feedback; invänta och loggför sådan separat från speltestfeedback.
+
 ## Nästa steg
 ⚡ Teaser färdig; backlog rensad från historiska checkpoints. Rekommenderat nästa spår: grafikmotorjämförelse. Invänta nästa prioritering från Game Director & Creator. Vilande: premiumgrafikmotor, replay/tutorial, Player Name-polish. Ingen ny spelkod utan godkännande.
 
