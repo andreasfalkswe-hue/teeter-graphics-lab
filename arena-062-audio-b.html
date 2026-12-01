@@ -325,9 +325,9 @@ window.menuLab={state:()=>({index,name:envs[index].name,busy,transitions,lastDir
  withSound=await new Promise(resolve=>{let pending=false,attempted=false,done=false;
  const finish=v=>{if(done)return;done=true;clearInterval(diag);resolve(v);};
  const diag=setInterval(describeAudioB,250);
- $('soundStart').onclick=async()=>{if(pending||done)return;pending=true;$('soundStart').disabled=true;try{window.teeterMenuAudio.prefs(prefs);window.teeterMenuAudio.setPhase('present');const ok=await (attempted?window.teeterMenuAudio.restore():window.teeterMenuAudio.unlock());attempted=true;if(ok)window.teeterMenuAudio.start();describeAudioB();$('soundStart').textContent='♪ RETRY SOUND';$('audioBContinue').hidden=false;}finally{pending=false;$('soundStart').disabled=false;}};
+ $('soundStart').onclick=async()=>{if(pending||done)return;pending=true;$('soundStart').disabled=true;try{window.teeterMenuAudio.prefs(prefs);window.teeterMenuAudio.setPhase('present');const ok=await (attempted?window.teeterMenuAudio.restore():window.teeterMenuAudio.unlock());attempted=true;if(ok)window.teeterMenuAudio.start();describeAudioB();$('soundStart').textContent='♪ RETRY SOUND';$('silentStart').hidden=true;$('audioBContinue').hidden=false;}finally{pending=false;$('soundStart').disabled=false;}};
  $('audioBContinue').onclick=()=>finish(window.teeterMenuAudio.state().context==='running');
- $('silentStart').onclick=()=>{if(attempted)return finish(window.teeterMenuAudio.state().context==='running');finish(false);};
+ $('silentStart').onclick=()=>{if(pending)return;if(attempted)return finish(window.teeterMenuAudio.state().context==='running');finish(false);};
  });
  $('soundGate').hidden=true;
  // Only now load the scoring code and 3D iframe; the initial sound stage is identical 061 synthesis, independent of both.
