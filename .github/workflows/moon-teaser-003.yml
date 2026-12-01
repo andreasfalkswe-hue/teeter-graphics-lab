@@ -1,0 +1,89 @@
+name: TEETER Moon Teaser 003 original Arena
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/moon-teaser-003.yml
+      - tools/render-moon-003.mjs
+      - tools/edit-moon-003.py
+permissions:
+  contents: read
+concurrency:
+  group: moon-teaser-003
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - name: Verify protected versions and prepare JFK
+        run: |
+          test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
+          test "$(git hash-object teeter-moon-002.mp4)" = 287356a327b0639b7fb8cce503b4a12d8406d834
+          test "$(git hash-object teeter-moon-002-instagram.mp4)" = d571af0bd15cb319c34a21012f551c818e3a3384
+          test "$(git hash-object teeter-teaser-007.html)" = 6c07ccd1ab325b05bc0137b567dc5b5161017107
+          python3 -m py_compile tools/edit-moon-003.py
+          node --check tools/render-moon-003.mjs
+          python3 tools/edit-moon-003.py --prepare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moon-003-jfk
+          path: |
+            moon-003-jfk.mp4
+            moon-003-speech.wav
+          if-no-files-found: error
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Validate and render one continuous original Arena sequence
+        run: |
+          python3 -m http.server 8765 >/tmp/moon-server.log 2>&1 &
+          node tools/render-moon-003.mjs
+          ffmpeg -hide_banner -loglevel error -y -framerate 30 -i moon-003-frames/%04d.jpg -an -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p moon-003-arena.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moon-003-arena
+          path: |
+            moon-003-arena.mp4
+            moon-003-checks.json
+            moon-003-preflight.json
+          if-no-files-found: warn
+  edit:
+    needs: [prepare, render]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: moon-003-*
+          merge-multiple: true
+          path: .
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - run: python3 tools/edit-moon-003.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEETER-Moon-003
+          path: teeter-moon-003*
+          if-no-files-found: error
+      - name: Publish only verified candidate
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teeter-moon-003.mp4 teeter-moon-003-instagram.mp4 teeter-moon-003-render.json
+          git commit -m "Publish verified Moon Teaser 003 candidate"
+          git pull --rebase origin main
+          git push origin HEAD:main
