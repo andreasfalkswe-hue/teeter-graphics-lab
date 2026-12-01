@@ -72,3 +72,5 @@ Följ TEETER-ARBETSMANUAL.md och START-HERE. Kontrollera aktuell spelkod och sen
 
 
 - 🔵 L01 Framtida extern ljuddesigner: originalmusik och SFX, separat ljudmaterial från aktiveringslogik. [TEETER ljudhistorik](TEETER-AUDIO-HISTORY.md).
+
+- 🔵 L01 Sound Lab (framtida idé): full kreativ kontroll över alla ljud, utbytbara assets, triggers, miljöprofiler, djur/atmosfär, hopp/swoosh, meny, musik och mix; separat från fysik och aktivering. Se [ljudhistorik](TEETER-AUDIO-HISTORY.md). Ej byggorder.
