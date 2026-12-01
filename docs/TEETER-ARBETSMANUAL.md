@@ -88,3 +88,7 @@ Under aktivt arbete kontrolleras Codex och GitHub Actions vid varje naturlig kon
 
 ## Instagram-export
 Rendera direkt i 1080×1920, 9:16, 30 fps, MP4 H.264/AAC, utan startsida eller webbläsar-UI. Kontrollera hela filmen och logotypernas säkerhetsmarginaler mot publiceringsformatet; undvik beskärning av skärminspelning. Sikta på högst 60 sekunder för våra kortfilmer. Leverera separat Safari-nedladdningssida med download-attribut och kopierbar länk. Kontrollera faktisk fil och användarens nedladdning; Instagram-gränssnittets beskärning kräver separat visuell kontroll.
+
+
+## Development Tree – obligatorisk kontinuitet (2026-12-01)
+[Development Tree](../development-tree.html) är en visuell vy, inte en parallell sanningskälla. Backlog äger öppna uppgifter och aktuella designbeslut, huvudversionsregistret godkända produkter, projektloggen historik och manualen arbetsregler. Vid varje ny TEETER-chatt, även kort startfras, läs START-HERE, kontrollera källor och trädet, rapportera avvikelser och åtgärda verifierade dokumentkonflikter. Vid varje ny idé, beslut, test eller godkännande uppdatera rätt källdokument utan separat påminnelse, läs tillbaka och kontrollera att trädet återspeglar ändringen; skilj idé från bygggodkännande. Grönt godkänt, gult pågående, blått planerat, rött verifierat korrigeringsbehov, ofyllt ej påbörjat/ej verifierat med tydlig text. Labs separat. Automatisk visning läser källor vid sidladdning; ingen garanti om bakgrundsarbete eller åtkomst i ny chatt. Skydda godkända produkter.
