@@ -105,3 +105,27 @@ Rendera direkt i 1080×1920, 9:16, 30 fps, MP4 H.264/AAC, utan startsida eller w
 
 ## Återanvändning av renderat filmmaterial
 Återanvänd befintliga godkända rena delklipp; tempo ändras i redigering utan ny 3D-rendering. Rendera endast nytt/ändrat material. Testa externa mediekällor och redigeringsfilter före dyr rendering; spara verifierade delklipp som separata artefakter före montage. Separata jobb så att misslyckad slutredigering kan köras om utan ny rendering. TEETER Logo Animation 0.01: original och snabb variant av samma design, utan musik/överlagd förklaringstext; bevara filer och manifest, nästa design får 0.02 utan överskrivning.
+
+
+## Obligatorisk versionsspärr – Arena 0.61 och 0.62 (2026-12-01)
+Creator kräver extra försiktighet efter ljudregressionen. 0.61 är skyddad huvudprodukt, 0.62 Audio B fungerande iPhone-testreferens. Båda ska förbli spelbara. Original 062 och Fix A bevaras som historik, inte ljudbaslinje. Säkerhetsgren `backup/protected-061-062-2026-12-01` vid bb4e924eba39e2fb6852b0b259e38a7c7c00c8fc.
+- Före varje spelbygge: verifiera nedanstående blob-SHA och inventera transitiva beroenden (JS, CSS, assets, ljud, iframe, lagringsnycklar). Skydda även delade beroenden: ändra aldrig befintlig fil som används av en godkänd version; skapa versionsspecifik kopia och referera endast från ny kandidat. Behåll gamla URL:er och backupgrenar. Ingen force-push, radering eller överskrivning av skyddade referenser.
+- Nästa spelbygge utgår från Audio B i nya versionsfiler (0.63 eller senare enligt godkänd scope). Separata lagringsnycklar, ingen Firebase-ändring utan uttryckligt godkännande. Läs ljudhistoriken före ändring. Isolera ljudaktivering från ljudmaterial och övrig integration.
+- Efter varje bygge: verifiera samma SHA igen, testa kandidatens ljud före/efter Continue, musik och SFX i spel, Retry/Exit och appväxling; jämför med 061 och Audio B på fysisk iPhone innan ljudrelaterad kandidat godkänns. Automatiska tester/Codex ersätter inte hörbart Creator-test. Vid avvikelse stoppa och utred; återställ inte blint över nyare arbete.
+- Snapshot omfattar hela repot vid commit ovan; listan är kontrollpunkter, inte fullständig beroendeinventering. GitHub-gren är backup, inte tekniskt skrivskydd.
+
+- `arena-061.html` — `6111d66579c94e6b7d3065b7c35df9fc6aa5be9a`
+- `arena-play-061.html` — `8aa5beae1f26961af14b0f6a48bf2c505a0b3790`
+- `environment-lab/shibuya-play-061.html` — `140eb25a142fde95794795206cbcebc242a119cc`
+- `environment-lab/island-play-061.html` — `4f14d90972196c3d96535ca1644b2f6d71baf7f8`
+- `arena-062-audio-b.html` — `b9a41994980ffa889d9a65b21feb0434a7555810`
+- `arena-play-062-audio-b.html` — `73df3ed429db85b39b636340c8191d5e7eefe1ed`
+- `environment-lab/shibuya-play-062-audio-b.html` — `5fd66a4cbff852b175ce793fdbf29fbb340017de`
+- `environment-lab/island-play-062-audio-b.html` — `0f8b2c07bad4fc4f2ad670ff5b36fc5955ec27c5`
+- `menu-lab/audio-054.js` — `830f662297623ccbad13f59e35ccdc946c92869a`
+- `performance-062.js` — `35047e484b9f7134bd0516778df746d1eb6a7fb7`
+- `arena-062.html` — `b77e1270403bedde5b7b78487287d2d7266a6ff0`
+- `arena-play-062.html` — `cc8428057141c7a4e6ea8d654de9abe3a070058a`
+- `environment-lab/shibuya-play-062.html` — `d3689c1dedf7c0e735f10ef4874e95f9cd366516`
+- `environment-lab/island-play-062.html` — `3623f10a2fc0d8c5f92cfeeb9753ee6660fbeb84`
+- `menu-lab/audio-062.js` — `e8f1dbf119b0850ab601f2f02bcb9a38e1443c22`
