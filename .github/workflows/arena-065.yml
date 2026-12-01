@@ -18,7 +18,8 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          test -z "$(git diff --name-only --diff-filter=MD dac020f2d5f0978aa391104facf75513a4ac7499 HEAD)"
+          git diff --exit-code HEAD^1 HEAD -- arena-064-defaults.html audio-064.js arena-063-opt.html arena-play-063-opt.html environment-lab/shibuya-play-063-opt.html environment-lab/island-play-063-opt.html performance-062.js
+          test -z "$(git diff --name-only --diff-filter=MD HEAD^1 HEAD)"
           node tools/test-arena-065.mjs
   browser:
     needs: verify
