@@ -35,6 +35,12 @@ Aktuell efter Arena 0.61 och Teaser 007. Historiska checkpoints bevaras i projek
 - ⚪ Playable Beta: definiera obligatoriska delmål och verifiera dem före godkännande; inga datum.
 - ⚪ Labs: samla alla labb separat i Development Tree; inventering och exakta länkar återstår. Skilj verktygets tillgänglighet från utvecklingsstatus.
 
+## Långsiktiga mål (Creator 2026-12-01)
+- 🔵 Official Release: färdig produkt efter beta, datum ej beslutat.
+- 🔵 App Store: publicering för iOS, krav och distributionsplan återstår.
+- 🔵 Android: publicering för Android, distributionskanal och krav återstår.
+- ⚪ VR: tidigare roadmap-idé, separat framtidsspår, inte releasekrav.
+
 ## Skyddade referenser
 Arena 0.61, Teaser 007, Official Trailer separat, Menu Lab 0.11, Master Lab 0.14. Individuell benmotorik integrerad i 051/052; inte ny uppgift. Väder och meny redan utvecklade; verifiera specifika kvarstående behov, bygg inte om på grund av äldre status. Instagram 007 nedladdning bekräftad av användaren.
 
