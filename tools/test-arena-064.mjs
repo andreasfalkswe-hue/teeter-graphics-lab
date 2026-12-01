@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const h=fs.readFileSync('arena-064-defaults.html','utf8');
 for(const m of h.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 const extract=(a,b)=>{const i=h.indexOf(a),j=h.indexOf(b,i);assert(i>=0&&j>i);return h.slice(i,j);};
-const snippet=extract('const defaultArtist=', 'function menuAtmosphereReady')+extract('function loadPlayerName64(', '\nlet draft=') ;
+const snippet=extract('const defaultArtist=', 'function menuAtmosphereReady')+extract('function loadPlayerName64(', '\nconst qualityName=') ;
 const storage=new Map([['teeter.arena.063.opt',JSON.stringify({playerName:'Tester',quality:100,gameplayCamera:'orbit',music:false,artists:[{body:99}],environments:{city:{weather:'clear',time:'night'}}})],['teeter.career.v1',JSON.stringify({'["Tester"]':{artistLevel:35,completed:3}})]]);
 const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
 const ctx=vm.createContext({localStorage,structuredClone,storageKey:'teeter.profile.v1',clamp:(v,m)=>Math.max(0,Math.min(m,v)),local62:k=>JSON.parse(localStorage.getItem(k)||'{}')});
