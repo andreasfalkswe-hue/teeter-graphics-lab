@@ -1,0 +1,98 @@
+name: TEETER Moon Teaser 005 edit only
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/moon-teaser-005.yml
+      - tools/edit-moon-005.py
+      - tools/export-moon-005-instagram.py
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: moon-teaser-005
+  cancel-in-progress: false
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify protected versions and frozen render inputs
+        run: |
+          test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
+          test "$(git hash-object teeter-moon-002.mp4)" = 287356a327b0639b7fb8cce503b4a12d8406d834
+          test "$(git hash-object teeter-moon-002-instagram.mp4)" = d571af0bd15cb319c34a21012f551c818e3a3384
+          test "$(git hash-object teeter-teaser-007.html)" = 6c07ccd1ab325b05bc0137b567dc5b5161017107
+          test "$(git hash-object teeter-moon-003.mp4)" = e26b09263bdec20f2b615188fefe9e527db23538
+          test "$(git hash-object teeter-moon-003-instagram.mp4)" = 9b4a52dfbd93c4f8fb90bc3e1699c257b9676ad6
+          test "$(git hash-object teeter-moon-004.mp4)" = 6fbcee2ed5b0f5d48be1582a5edbd821eb13b4cb
+          test "$(git hash-object teeter-moon-004-instagram.mp4)" = 30833b71915c24ddd8a111c1aa14b45035342ed7
+          python3 -m py_compile tools/edit-moon-005.py tools/export-moon-005-instagram.py
+          node --check tools/render-moon-004.mjs
+          test "$(git hash-object tools/render-moon-004.mjs)" = ca937bb7d365392ff6841e520a054c2ca7ff8046
+          echo "2add88995bab0332de575b7035f624083c5a1c59c5e3d6fabc36cf1d7c5a198a  hype-arena-005.html" | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        with:
+          name: moon-004-jfk
+          run-id: 46642230360
+          github-token: ${{ github.token }}
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          name: moon-004-arena
+          run-id: 46642230360
+          github-token: ${{ github.token }}
+          path: .
+      - name: Verify reused render checks before encoding
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          m=json.loads(pathlib.Path("moon-004-checks.json").read_text())
+          assert type(m["safeFrames"]) is int and m["safeFrames"]>=240
+          assert m["fontSize"]==55 and m["safeArea"]==[108,300,888,1320]
+          assert m["arena"]["count"]==12 and m["arena"]["failures"]==0 and m["arena"]["complete"]
+          assert pathlib.Path("moon-004-arena.mp4").stat().st_size>0
+          PY
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil python3-numpy python3-scipy fonts-dejavu-core
+      - run: python3 tools/edit-moon-005.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TEETER-Moon-005-web
+          path: |
+            teeter-moon-005.mp4
+            teeter-moon-005-render.json
+            moon-005-end.png
+            moon-005-picture.mp4
+            moon-005-audio.m4a
+          if-no-files-found: warn
+      - name: Publish web version first
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teeter-moon-005.mp4 teeter-moon-005-render.json
+          git commit -m "Publish verified Moon 005 web preview"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - run: python3 tools/export-moon-005-instagram.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TEETER-Moon-005-instagram
+          path: |
+            teeter-moon-005-instagram.mp4
+            teeter-moon-005-render.json
+          if-no-files-found: warn
+      - name: Publish verified Instagram file separately
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git add teeter-moon-005-instagram.mp4 teeter-moon-005-render.json
+          git commit -m "Publish verified Moon 005 Instagram"
+          git pull --rebase origin main
+          git push origin HEAD:main
