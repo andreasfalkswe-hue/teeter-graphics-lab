@@ -13,7 +13,7 @@ for(const prefix of prefixes){
  for(const [a,b] of [['function playFrame(dt)','let wind=null'],['function hitSound(kind','const G=9.81'],['function rotationFX(dt,air)','const beamWork='],['function unlockAudio()',"document.addEventListener('pointerdown',unlockAudio"]])assert.equal(block(candidate,a,b),block(old,a,b),prefix+' '+a);
  const simulate=s=>new Function(setup+block(s,'/* Arena 062 timed performance telemetry','let wind=null')+simulation)();
  assert.deepEqual(simulate(candidate),simulate(old),prefix+' simulation');
- const snapshot=new Function(setup+block(candidate,'/* Arena 062 timed performance telemetry','let wind=null')+`perf62Start('competition');perf62Go();const a=perf62State(0);if(a.events!==undefined)throw Error('unchanged events copied');perf62.events.push({t:1,poseWeights:{tuck:1}});const b=perf62State(0);if(b.events.length!==1||perf62State(1).events!==undefined)throw Error('new event not delivered once');b.events[0].poseWeights.tuck=99;if(perf62State().events[0].poseWeights.tuck!==1)throw Error('event mutable');return true;`)();
+ const snapshot=new Function(setup+block(candidate,'/* Arena 062 timed performance telemetry','let wind=null')+`perf62Start('competition');perf62Go();const first63=perf62State(0);if(first63.events!==undefined)throw Error('unchanged events copied');perf62.events.push({t:1,poseWeights:{tuck:1}});const next63=perf62State(0);if(next63.events.length!==1||perf62State(1).events!==undefined)throw Error('new event not delivered once');next63.events[0].poseWeights.tuck=99;if(perf62State().events[0].poseWeights.tuck!==1)throw Error('event mutable');return true;`)();
  assert.equal(snapshot,true);syntax(candidate);
  console.log(prefix,'simulation, audio-source invariants, lightweight state and syntax passed');
 }
