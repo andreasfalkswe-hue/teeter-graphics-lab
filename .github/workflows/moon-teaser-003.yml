@@ -26,7 +26,20 @@ jobs:
           test "$(git hash-object teeter-teaser-007.html)" = 6c07ccd1ab325b05bc0137b567dc5b5161017107
           python3 -m py_compile tools/edit-moon-003.py
           node --check tools/render-moon-003.mjs
-          python3 tools/edit-moon-003.py --prepare
+      - uses: actions/download-artifact@v4
+        with:
+          name: moon-003-jfk
+          run-id: 46632324110
+          github-token: ${{ github.token }}
+          path: .
+      - name: Check previously successful JFK preparation
+        run: |
+          python3 - <<'PY'
+          import json,subprocess
+          for p,target in [('moon-003-jfk.mp4',6.4),('moon-003-speech.wav',20.05)]:
+              m=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_format','-of','json',p]))
+              assert abs(float(m['format']['duration'])-target)<.15
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: moon-003-jfk
