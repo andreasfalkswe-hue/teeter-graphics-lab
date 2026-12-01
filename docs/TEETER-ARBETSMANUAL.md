@@ -6,7 +6,7 @@ Läs [TEETER-BACKLOG.md](TEETER-BACKLOG.md) vid varje nytt arbetspass och efter 
 
 
 **Obligatorisk ingång:** Läs [TEETER-START-HERE.md](../TEETER-START-HERE.md) först. Uppdatera den korta startfilen vid varje betydande avslut, bygge, test och beslut samt inför chattbyte. Projektloggen behåller historiken.
-Uppdaterad 2026-11-29. Gäller TEETER:s samtliga delprojekt och nya chattar. Läs ihop med TEETER-PROJECT-STATE.md, senaste checkpoint och aktuell användarfeedback.
+Uppdaterad 2026-12-01. Gäller TEETER:s samtliga delprojekt och nya chattar. Läs ihop med TEETER-PROJECT-STATE.md, senaste checkpoint och aktuell användarfeedback.
 
 ## Labbprincip – enkla labb, snabb iteration och direkt leverans (2026-12-01)
 Creator-beslut: labben är interna utvecklingshjälpmedel för AI:s detaljarbete före integration i spelet, inte separata slutprodukter. Denna regel preciserar och har företräde framför generella bygg- och publiceringsrutiner för interna labb.
@@ -44,7 +44,7 @@ Creator-beslut: labben är interna utvecklingshjälpmedel för AI:s detaljarbete
 ## 4. Påminnelser i varje byggpass
 - Före bygge: rekommenderad nivå med ⚡/⚖️/🧠, exakt vad som ska ändras, vad som bevaras, större risker och om Firebase/behörigheter behöver användarbeslut.
 - Under bygge: korta faktiska lägesrapporter med färgprick. Fortsätt med nästa oberoende godkända uppgift när CI väntar. Ett uttryckligt bygggodkännande räcker för hela avtalade fasen. Be inte om nytt "varsågod och bygg" för varje mellanpunkt. Inga extra funktioner utan stöd i godkänd plan.
-- Efter bygge: 🔒 tidigare godkänd version sparad (bekräfta SHA); kopierbara Safari-länkar till ny kandidat och reserv; 🟣/🟢 faktisk teknisk teststatus inklusive eventuell Codex-medverkan eller avsaknad; 🟡 en kort visuell checklista som fokuserar på de nya ändringarna, inte gamla regressionsuppgifter; öppna fel, begränsningar och självvalda beslut; uppdaterad projektlogg.
+- Efter bygge: 🔒 tidigare godkänd version sparad (bekräfta SHA); kopierbara Safari-länkar till ny kandidat och reserv när interaktion krävs, annars direkt hämtbara filer enligt labbprincipen; 🟣/🟢 faktisk teknisk teststatus inklusive eventuell Codex-medverkan eller avsaknad; 🟡 en kort visuell checklista som fokuserar på de nya ändringarna, inte gamla regressionsuppgifter; öppna fel, begränsningar och självvalda beslut; uppdaterad projektlogg.
 - Efter användarens test: spara positiv och negativ feedback exakt, uppdatera färgstatus, frys godkända delar, åtgärda endast det som godkänts. Versionsgrönt först när båda grindar passerats.
 - Inför chattbyte eller avslut: skriv checkpoint med senaste versioner, commit/SHA, faktisk teststatus, kvarstående uppgifter, användarens beslut, nästa rekommenderade nivå. Läs alltid denna manual och loggen vid nästa arbetspass.
 - Kostnadsram 0 EUR. Säkerhetskritiska ändringar, större ändringar av godkänd design eller produktionsdata kräver tydlig förvarning och överenskommelse. Lägg inte känsliga uppgifter i publikt repo.
@@ -57,7 +57,7 @@ Creator-beslut: labben är interna utvecklingshjälpmedel för AI:s detaljarbete
 🟡 Ditt visuella test: endast förändrade delar
 🟢 Helt klar först efter teknisk verifiering och visuellt godkännande
 🟠/🔴 Kvarstående förbättringar eller hinder: konkret
-Kandidat- och reservlänkar ska vara direkt kopierbara till Safari.
+Kandidat- och reservlänkar för interaktiva byggen ska vara direkt kopierbara till Safari; för interna visuella labb gäller direkt filleverans enligt labbprincipen.
 
 ## 🔄 Självständigt långtidsarbete och parallella projekt
 - Föreslå proaktivt sammanhängande arbetspaket när flera uppgifter kan genomföras självständigt. Ange rekommenderad intelligensnivå, omfattning, skyddade referenser, vilka kontroller assistenten utför och vid vilken beslutspunkt användarens återkoppling faktiskt krävs.
@@ -88,7 +88,7 @@ Föreslå konkret vid behov: ”Vi har också pratat om X, som fortfarande är p
 Varje byggspecifikation/beredskapsbesked och byggöverlämning avslutas med samlad aktuell byggstatus och rekommenderad intelligensnivå för nästa konkreta steg (⚡ Direkt, ⚖️ Balanserad, 🧠 Hög). Ange även vad som inväntas och skyddade versioner. Rekommendera nivå men ändra inte användarens modellinställning; ingen ny byggbekräftelse för redan godkänt arbete.
 
 ## Dokumentdisciplin (2026-11-30)
-TEETER-START-HERE.md är alltid första ingången och ska ersättas med aktuell status, högst cirka 1–2 sidor; inga ackumulerade checkpoints. Projektloggen bevarar historiken, manualen permanenta regler och backloggen öppna uppgifter. Läs senaste relevanta checkpoint, inte hela historiken rutinmässigt. Äldre status får aldrig övertrumfa senare verifierade fakta. Vid uppdatering: kontrollera aktuell blob-SHA, spara och läs tillbaka. Äldre startfraser som börjar med projektloggen ersätts av startfilens aktuella startfras.
+TEETER-START-HERE.md är alltid första ingången och ska ersättas med aktuell status, högst cirka 1–2 sidor; inga ackumulerade checkpoints. Projektloggen bevarar historiken, manualen permanenta regler och backloggen öppna uppgifter. Läs senaste relevanta checkpoint, inte hela historiken rutinmässigt. Äldre status får aldrig övertrumfa senare verifierade fakta. Vid uppdatering: läs senaste main och aktuell blob-SHA, bevara nyare beslut från andra chattar, spara och läs tillbaka. Vid konflikt, läs om och harmonisera innan skrivning. Avslutade/vilande faser återöppnas inte utan nytt uppdrag. Äldre startfraser som börjar med projektloggen ersätts av startfilens aktuella startfras.
 
 ## Produktidentitet vid namnbyte
 Produktens utvecklingslinje, inte filnamnet eller visningsnamnet, avgör vilken huvudversion som ersätts i registret. Vid godkänd efterföljare uppdateras samma produktrad med nytt namn, version och direktlänk; tidigare filer bevaras som reserver. Exempel: Hype 006 ersätter Hype 005 efter teknisk verifiering och användarens slutgodkännande även om den får ett helt nytt namn. Official Trailer är en separat produktlinje. Namnbyte i sig är inte bygg- eller publiceringsgodkännande.
