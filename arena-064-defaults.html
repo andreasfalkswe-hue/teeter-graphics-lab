@@ -321,7 +321,7 @@ function syncSoundControls(){const p=draft||prefs;for(const k of ['music','sfx']
 function updateSoundButton(){const a=window.teeterMenuAudio.state(),b=$('audioUnlock');b.hidden=false;b.dataset.healthy=String(a.context==='running');b.dataset.muted=String(masterMuted64);b.textContent='♪';b.setAttribute('aria-label',masterMuted64?'Turn sound on':'Mute all sound');b.setAttribute('aria-pressed',String(!masterMuted64));syncSoundControls();}
 window.addEventListener('teeter-audio-state',updateSoundButton);
 async function toggleSound64(){if(soundToggleBusy64)return;masterMuted64=!masterMuted64;const a=window.teeterMenuAudio;audioPrefs64(draft||prefs);if(launchPhase==='playing')active?.contentWindow?.integratedGame?.setSfx(!masterMuted64&&prefs.sfx,prefs.sfxVolume);updateSoundButton();
- if(!masterMuted64&&(!a.state().started||a.state().context!=='running'||a.state().recoveryNeeded)){soundToggleBusy64=true;try{if(await a.unlock())a.start();else{masterMuted64=true;audioPrefs64(draft||prefs);}}finally{soundToggleBusy64=false;updateSoundButton();}}
+ if(!masterMuted64&&(!a.state().started||a.state().context!=='running'||a.state().recoveryNeeded)){soundToggleBusy64=true;try{if(await a.unlock())a.start();else{masterMuted64=true;audioPrefs64(draft||prefs);if(launchPhase==='playing')active?.contentWindow?.integratedGame?.setSfx(false,prefs.sfxVolume);}}finally{soundToggleBusy64=false;updateSoundButton();}}
 }
 $('audioUnlock').onclick=toggleSound64;
 function migrateRecords64(){
