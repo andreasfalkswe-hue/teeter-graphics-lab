@@ -8,6 +8,7 @@ Aktuell efter Arena 0.61 och Teaser 007. Historiska checkpoints bevaras i projek
 - ⚪ Extern speltestfeedback på 0.61.
 
 ## Öppna eller vilande uppgifter
+- 🟡 Labs / Performance Lab 0.01: separat kandidat för 60 s scoring-simulator, preliminära justerbara trickvärden, variation, kontinuitet, repetitionsavdrag, samspel, kraschavdrag, statistik, live-nivå, grafisk förhandsvisning och isolerad befintlig 3D-referens. Ingen koppling till Arena-score, Replay eller Firebase. Källkod och modelltest verifierade, Codex PR 20 pågår, webbläsare/visuellt test återstår. [Öppna labbet](../performance-lab/001.html).
 - ⚪ Teaser 007: samla och loggför konkret extern Instagram-feedback när den kommer; positiva kommentarer hittills, ingen detaljerad feedback. Separat från speltest.
 - 🟠 A04 Artist Design Lab: två verkliga modeller, Body Shape 0–100 med 50% grundgeometri, gemensamma reglage och touchrotation i 0.01. Tre artist-/stylevarianter via paletter; sex olika anatomier, klädsnitt, ansikte och hår kvar. Inga ändrade hoppmodeller.
 - ⚪ A05 Level Beginner–Professional: nuvarande godkända motorik är referens 100%, mindre kontrollerad armföring/balans/hållning på lägre nivåer. Framtida Master/Artist Lab, ingen implementation eller poängpåverkan godkänd.
