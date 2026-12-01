@@ -643,3 +643,27 @@ Export 46662995625 stoppade på kvarvarande filreferens moon-004-end.png; korrig
 
 ## Checkpoint 2026-12-01 – samlad överlämning mellan chattar
 Creator vill stänga parallella chattar och återstarta TEETER via en enda aktuell GitHub-ingång. Backup backup/docs-before-harmonization-2026-12-01 vid 000f981554b0c3528ae651b30fd8c496813e8903. START-HERE ersatt med kort nuläge (e86ae225); backlog harmoniserad (1dc84c7), ljudhistorik slutstatus (5738cbe), samarbetsprofil (c6d6200), Development Tree (2a95ccc), arbetsmanual (fbd5bfa1da90d7a25a3550619586b7db5dc9c7bf). Samtliga ändringar återlästa. Historik bevarad. Sound Lab 0.01 vilande efter fem individuella MP4 till Creator; verifierat Actions 46650334872: fyra renderjobb och verify success, publish failure job 142691496110 i package-script rad 26, exakt avvikande pix_fmt/fps/frame count okänt. Codex PR30 senaste bbd92c8 completed utan nya/aktuella unresolved findings, äldre P2-tråd outdated. Ingen paketfix eller omrendering. Moon 005 slutgodkänd separat produkt, Teaser 007 och Official Trailer bevarade. Arena 0.62 Audio B praktiskt godkänd testreferens; Arena 0.61 kvar i huvudversionsregistret (ingen uttrycklig formell promotion i detta uppdrag). Nästa planerade spår Career/Performance-sammanslagning, PR25 posefix och Replay Studio; invänta Creators val och bygggodkännande. Ingen spelkod, media, Firebase eller huvudversionsregister ändrat. Rekommenderad nivå ⚡ Direkt för uppstart, 🧠 Hög för större integration. Ny chatt följer START-HERE, verifierar åtkomst och läser senaste källor; full åtkomst till alla gamla chattar eller verktyg kan inte garanteras.
+
+
+## Obligatorisk versionsspärr – Arena 0.61 och 0.62 (2026-12-01)
+Creator kräver extra försiktighet efter ljudregressionen. 0.61 är skyddad huvudprodukt, 0.62 Audio B fungerande iPhone-testreferens. Båda ska förbli spelbara. Original 062 och Fix A bevaras som historik, inte ljudbaslinje. Säkerhetsgren `backup/protected-061-062-2026-12-01` vid bb4e924eba39e2fb6852b0b259e38a7c7c00c8fc.
+- Före varje spelbygge: verifiera nedanstående blob-SHA och inventera transitiva beroenden (JS, CSS, assets, ljud, iframe, lagringsnycklar). Skydda även delade beroenden: ändra aldrig befintlig fil som används av en godkänd version; skapa versionsspecifik kopia och referera endast från ny kandidat. Behåll gamla URL:er och backupgrenar. Ingen force-push, radering eller överskrivning av skyddade referenser.
+- Nästa spelbygge utgår från Audio B i nya versionsfiler (0.63 eller senare enligt godkänd scope). Separata lagringsnycklar, ingen Firebase-ändring utan uttryckligt godkännande. Läs ljudhistoriken före ändring. Isolera ljudaktivering från ljudmaterial och övrig integration.
+- Efter varje bygge: verifiera samma SHA igen, testa kandidatens ljud före/efter Continue, musik och SFX i spel, Retry/Exit och appväxling; jämför med 061 och Audio B på fysisk iPhone innan ljudrelaterad kandidat godkänns. Automatiska tester/Codex ersätter inte hörbart Creator-test. Vid avvikelse stoppa och utred; återställ inte blint över nyare arbete.
+- Snapshot omfattar hela repot vid commit ovan; listan är kontrollpunkter, inte fullständig beroendeinventering. GitHub-gren är backup, inte tekniskt skrivskydd.
+
+- `arena-061.html` — `6111d66579c94e6b7d3065b7c35df9fc6aa5be9a`
+- `arena-play-061.html` — `8aa5beae1f26961af14b0f6a48bf2c505a0b3790`
+- `environment-lab/shibuya-play-061.html` — `140eb25a142fde95794795206cbcebc242a119cc`
+- `environment-lab/island-play-061.html` — `4f14d90972196c3d96535ca1644b2f6d71baf7f8`
+- `arena-062-audio-b.html` — `b9a41994980ffa889d9a65b21feb0434a7555810`
+- `arena-play-062-audio-b.html` — `73df3ed429db85b39b636340c8191d5e7eefe1ed`
+- `environment-lab/shibuya-play-062-audio-b.html` — `5fd66a4cbff852b175ce793fdbf29fbb340017de`
+- `environment-lab/island-play-062-audio-b.html` — `0f8b2c07bad4fc4f2ad670ff5b36fc5955ec27c5`
+- `menu-lab/audio-054.js` — `830f662297623ccbad13f59e35ccdc946c92869a`
+- `performance-062.js` — `35047e484b9f7134bd0516778df746d1eb6a7fb7`
+- `arena-062.html` — `b77e1270403bedde5b7b78487287d2d7266a6ff0`
+- `arena-play-062.html` — `cc8428057141c7a4e6ea8d654de9abe3a070058a`
+- `environment-lab/shibuya-play-062.html` — `d3689c1dedf7c0e735f10ef4874e95f9cd366516`
+- `environment-lab/island-play-062.html` — `3623f10a2fc0d8c5f92cfeeb9753ee6660fbeb84`
+- `menu-lab/audio-062.js` — `e8f1dbf119b0850ab601f2f02bcb9a38e1443c22`
