@@ -216,6 +216,7 @@ function loadPlayerName64(storage){
 }
 function careerArtistLevel64(name){const record=local62('teeter.career.v1')?.[JSON.stringify([name||'PLAYER'])];return Number.isFinite(record?.artistLevel)?clamp(record.artistLevel,100):0;}
 try{prefs.playerName=loadPlayerName64(localStorage);}catch{}
+let draft=null,pane='main',advancedExpanded=false,artistFrame=null,lastLaunch=null,launchCount=0,toastTimer=null,closing=false,applyCount=0;
 function save(){try{localStorage.setItem(storageKey,JSON.stringify({playerName:prefs.playerName}));}catch{}}
 const qualityName=q=>q<=25?'Original':q<=50?'Enhanced':q<=75?'High':'Ultra';
 function refresh(){const p=draft||prefs,indoor=index===0,e=p.environments[envKeys[index]];$('mode').dataset.mode=prefs.mode;modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===prefs.mode)));$('quality').value=p.quality;$('quality').setAttribute('aria-valuetext',p.quality+'%');$('qualityOut').textContent=p.quality+'%';$('quality').style.setProperty('--level',p.quality+'%');$('qualityTier').textContent=qualityName(p.quality)+' · applied in gameplay';$('gameplayCamera').dataset.mode=p.gameplayCamera;for(const b of $('gameplayCamera').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.camera===p.gameplayCamera));$('cameraNote').textContent=p.gameplayCamera==='orbit'?'Slow 360° rotation · auto zoom':'Adaptive camera · auto zoom';
