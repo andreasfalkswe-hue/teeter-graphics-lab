@@ -48,6 +48,7 @@ await page.route(/\/[^/]*-play-062-audio-b\.html(?:\?.*)?$/,async route=>{
 });
 let sceneFrame, firstCount=0, lastState=null, cameraStart=null,cameraEnd=null, climate=null;
 const hashes=[];
+const cdp=scenes[id]?await page.context().newCDPSession(page):null;
 fs.mkdirSync('sound-frames',{recursive:true});
 try{
  if(scenes[id]){
@@ -101,7 +102,12 @@ try{
     }
    },t);
   }
-  const bytes=await page.screenshot({path:'sound-frames/'+String(i).padStart(4,'0')+'.jpg',type:'jpeg',quality:92,timeout:60000});
+  const filename='sound-frames/'+String(i).padStart(4,'0')+'.jpg';
+  let bytes;
+  if(cdp){
+   const shot=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:92,fromSurface:true,captureBeyondViewport:false});
+   bytes=Buffer.from(shot.data,'base64');assert.ok(bytes.length>1000,'Empty capture');fs.writeFileSync(filename,bytes);
+  }else bytes=await page.screenshot({path:filename,type:'jpeg',quality:92,timeout:60000});
   if(i===0||i===Math.floor(frames/4)||i===Math.floor(frames/2)||i===frames-1)hashes.push(crypto.createHash('sha256').update(bytes).digest('hex'));
   if(i%300===0)console.log(id,i,'/',frames,lastState);
  }
