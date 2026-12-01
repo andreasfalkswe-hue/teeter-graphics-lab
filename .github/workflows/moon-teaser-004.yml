@@ -14,12 +14,15 @@ concurrency:
   group: moon-teaser-004
   cancel-in-progress: false
 jobs:
-  prepare:
+  edit:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
-      - name: Verify protected versions and prepare JFK
+      - name: Verify protected versions and frozen render inputs
         run: |
           test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
           test "$(git hash-object teeter-moon-002.mp4)" = 287356a327b0639b7fb8cce503b4a12d8406d834
@@ -29,66 +32,30 @@ jobs:
           test "$(git hash-object teeter-moon-003-instagram.mp4)" = 9b4a52dfbd93c4f8fb90bc3e1699c257b9676ad6
           python3 -m py_compile tools/edit-moon-004.py
           node --check tools/render-moon-004.mjs
+          test "$(git hash-object tools/render-moon-004.mjs)" = ca937bb7d365392ff6841e520a054c2ca7ff8046
+          echo "2add88995bab0332de575b7035f624083c5a1c59c5e3d6fabc36cf1d7c5a198a  hype-arena-005.html" | sha256sum -c -
       - uses: actions/download-artifact@v4
-        with:
-          name: moon-003-jfk
-          run-id: 46636506256
-          github-token: ${{ github.token }}
-          path: .
-      - name: Check previously successful JFK preparation
-        run: |
-          mv moon-003-jfk.mp4 moon-004-jfk.mp4
-          mv moon-003-speech.wav moon-004-speech.wav
-          python3 - <<'PY'
-          import json,subprocess
-          for p,target in [('moon-004-jfk.mp4',6.4),('moon-004-speech.wav',20.05)]:
-              m=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_format','-of','json',p]))
-              assert abs(float(m['format']['duration'])-target)<.15
-          PY
-      - uses: actions/upload-artifact@v4
         with:
           name: moon-004-jfk
-          path: |
-            moon-004-jfk.mp4
-            moon-004-speech.wav
-          if-no-files-found: error
-  render:
-    needs: prepare
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
-      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
-      - name: Validate and render one continuous original Arena sequence
-        run: |
-          python3 -m http.server 8765 >/tmp/moon-server.log 2>&1 &
-          node tools/render-moon-004.mjs
-          ffmpeg -hide_banner -loglevel error -y -framerate 30 -i moon-004-frames/%04d.jpg -an -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p moon-004-arena.mp4
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: moon-004-arena
-          path: |
-            moon-004-arena.mp4
-            moon-004-checks.json
-            moon-004-preflight.json
-          if-no-files-found: warn
-  edit:
-    needs: [prepare, render]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
+          run-id: 46642230360
+          github-token: ${{ github.token }}
+          path: .
       - uses: actions/download-artifact@v4
         with:
-          pattern: moon-004-*
-          merge-multiple: true
+          name: moon-004-arena
+          run-id: 46642230360
+          github-token: ${{ github.token }}
           path: .
+      - name: Verify reused render checks before encoding
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          m=json.loads(pathlib.Path("moon-004-checks.json").read_text())
+          assert type(m["safeFrames"]) is int and m["safeFrames"]>=240
+          assert m["fontSize"]==55 and m["safeArea"]==[108,300,888,1320]
+          assert m["arena"]["count"]==12 and m["arena"]["failures"]==0 and m["arena"]["complete"]
+          assert pathlib.Path("moon-004-arena.mp4").stat().st_size>0
+          PY
       - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
       - run: python3 tools/edit-moon-004.py
       - uses: actions/upload-artifact@v4
