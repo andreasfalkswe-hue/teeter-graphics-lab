@@ -1,0 +1,11 @@
+# TEETER – teknisk ljudhistorik
+## L01-INC-001 – regression 0.61 → 0.62 (2026-12-01)
+Status: praktiskt löst, rotorsak ej fastställd.
+- Creator bekräftade på samma iPhone att 0.61 hade fungerande ljud, medan 0.62 saknade både musik och SFX och Restore Sound inte fungerade.
+- Audio Fix A: gemensam AudioContext, ny restore, åtkomlig knapp. Actions 46634724099 och Codex PR27 godkända, men Creator rapporterade fortsatt tystnad. Automatiska tester räcker alltså inte för att bevisa hörbart iPhone-ljud.
+- Audio B: återanvänd exakt audio-054.js från 0.61, ursprungliga 0.62 gameplayfiler, aktivera musik före scoring-script och 3D-iframe, separat Continue to Game, migrera 061:s ljudpreferenser vid första besöket. Creator bekräftade hörbar musik före/efter Continue, SFX, poäng, statistik och spelarnamn. Ingen säker slutsats om vilken av ändringarna som löste felet.
+- Referenser: [0.61](../arena-061.html), [Audio B](../arena-062-audio-b.html), [PR27](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/pull/27), [PR28](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/pull/28), [Audio B Actions](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/46636302308). Audio B source 702d469711e380dd97d18eef87e1dca2a139819f; audio-054 blob 830f662297623ccbad13f59e35ccdc946c92869a. Backup branches arena-062-before-audio-fix och arena-062-before-audio-isolation under backup/.
+## Vid framtida ljudregression
+Läs denna historik innan ändringar. Jämför fungerande version på samma fysiska enhet; kontrollera sparade ljudvärden, faktisk ljudaktivering från användargest, context state och scheduler, musik före 3D/scoring, SFX i spel, Retry/Exit och appväxling. Isolera en förändring i taget, skydda fungerande versioner, skilj hörbart Creator-test från automatiska kontroller. Förenkla ljud-UI först när fungerande aktivering kan bevaras.
+## Framtida ljuddesign – idé, ej byggorder
+Creator planerar samarbete med verklig musiker/ljuddesigner. Importera originalmusik och separata ljudeffekter, definiera loopar, triggers, volymbalans, musik/SFX-reglage, miljöljud och övergångar. Behåll fungerande aktiverings- och återställningslogik separat från ljudmaterial. Önskvärt: WAV-master, optimerade leveransformat efter plattformstest, dokumenterade rättigheter och krediter. Ingen implementation eller ljudbeställning godkänd ännu.
