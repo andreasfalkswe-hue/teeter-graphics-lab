@@ -1,0 +1,55 @@
+name: TEETER Moon Teaser 002 edit only
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/moon-teaser-002.yml
+      - tools/edit-moon-002.py
+permissions:
+  contents: write
+  actions: read
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: moon-001-prepared
+          run-id: 46617657904
+          github-token: ${{ github.token }}
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          name: moon-001-arena-clean
+          run-id: 46617657904
+          github-token: ${{ github.token }}
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          name: hype-shot-city
+          run-id: 46526910803
+          github-token: ${{ github.token }}
+          path: shots
+      - uses: actions/download-artifact@v4
+        with:
+          name: hype-shot-island
+          run-id: 46526910803
+          github-token: ${{ github.token }}
+          path: shots
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - run: python3 -m py_compile tools/edit-moon-002.py && python3 tools/edit-moon-002.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEETER-Moon-002
+          path: teeter-moon-002*
+      - name: Publish verified candidate
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teeter-moon-002.mp4 teeter-moon-002-instagram.mp4 teeter-moon-002-render.json
+          git commit -m "Publish Moon Teaser 002"
+          git pull --rebase origin main
+          git push origin HEAD:main
