@@ -1,5 +1,5 @@
 # TEETER – START HÄR
-Uppdaterad 2026-11-30. Detta är en kort aktuell överlämning, inte historik. Ersätt innehållet vid varje checkpoint; lägg aldrig till historiska checkpoints här.
+Uppdaterad 2026-12-01. Detta är en kort aktuell överlämning, inte historik. Ersätt innehållet vid varje checkpoint; lägg aldrig till historiska checkpoints här.
 
 ## Uppstart (obligatorisk)
 1. Kontrollera faktisk GitHub-åtkomst till andreasfalkswe-hue/teeter-graphics-lab, main.
@@ -7,7 +7,8 @@ Uppdaterad 2026-11-30. Detta är en kort aktuell överlämning, inte historik. E
 3. Läs [samarbetsprofilen](docs/TEETER-SAMARBETSPROFIL.md) och följ dess kontinuitetskontroll: sök tillgänglig tidigare TEETER-kontext efter pågående arbete och senaste feedback utan att be användaren kopiera chatten.
 4. Läs senaste relevanta checkpoint i [projektloggen](TEETER-PROJECT-STATE.md) (slutet av filen; äldre avsnitt är historik).
 5. Läs relevanta öppna punkter i [backloggen](docs/TEETER-BACKLOG.md). Kontrollera senaste commits, aktuella filer och CI innan statusbesked. Vid planering: [roadmap](docs/3D-ROADMAP-0.47.md), [projektkarta](docs/PROJECT-MAP-2026-11-29.md), [designbeslut](docs/DESIGN-DECISIONS-2026-11-30.md).
-6. Rapportera kort åtkomst, skyddade referenser, senaste kandidat, väntande tester och nästa steg. Påminn om 1–3 relevanta öppna uppgifter. Fråga inte efter information som finns i dokumenten.
+6. Läs [Development Tree](development-tree.html), kontrollera dess källor och harmonisera senaste beslut med backlog, huvudversionsregister och projektlogg. Kontrollera faktisk åtkomst och rapportera eventuella avvikelser.
+7. Rapportera kort åtkomst, skyddade referenser, senaste kandidat, väntande tester och nästa steg. Påminn om 1–3 relevanta öppna uppgifter. Fråga inte efter information som finns i dokumenten.
 
 ## Aktuella huvudprodukter
 Läs [huvudversionsregistret](docs/TEETER-HUVUDVERSIONER.md) för senaste färdiga huvudprodukter. Uppdatera registret vid slutgiltigt produktgodkännande; ersätt föregående rad, inga labb eller kandidater.
@@ -22,7 +23,7 @@ Läs [huvudversionsregistret](docs/TEETER-HUVUDVERSIONER.md) för senaste färdi
 - 2026-12-01: Game Director & Creator bekräftar visuellt godkännande av Instagram-versionen av Teaser 007 samt att den publicerats på Instagram. Positiva kommentarer rapporterade, men ännu ingen konkret feedback; invänta och loggför sådan separat från speltestfeedback.
 
 ## Nästa steg
-⚡ Teaser färdig; backlog rensad från historiska checkpoints. Rekommenderat nästa spår: grafikmotorjämförelse. Invänta nästa prioritering från Game Director & Creator. Vilande: premiumgrafikmotor, replay/tutorial, Player Name-polish. Ingen ny spelkod utan godkännande.
+⚡ Teaser färdig; backlog rensad från historiska checkpoints. Creator har prioriterat Replay Studio och Performance Mode 2026-12-01. Läs R01/S01 och dagens designbeslut i backloggen. Kontrollera befintlig kod före byggorder. Vilande: premiumgrafikmotor, tutorial, Player Name-polish. Ingen ny spelkod utan godkännande.
 
 ## Arbetskontrakt i korthet
 0 EUR. Användaren styr vision och visuellt godkännande; AI ansvarar för teknik, tester och versionssäkring. ⚡ Direkt / ⚖️ Balanserad / 🧠 Hög. Skydda godkända versioner, ge kandidat- och reservlänkar, skilj tekniska tester från visuellt godkännande. Fortsätt redan godkänt oberoende arbete utan onödiga bekräftelser. Verifiera verktyg och behörigheter i varje session; tidigare åtkomst är inte garanti. Firebase-administration och direkt Codex-delegering ej verifierade. Ingen påstådd bakgrundsexekvering utan faktisk funktion.
