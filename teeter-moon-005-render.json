@@ -13,7 +13,7 @@
   "version": "moon-005",
   "run_id": "46667512964",
   "source_commit": "bb5ea981d5c833c57a45047ef88475ff455d1c13",
-  "duration": 49.0,
+  "duration": 49,
   "video_sha256": "b51e104f784b4389936acdcabe2c60b783ad084b43f7bead76898ae1156a98bd",
   "checks": {
     "plan": [
@@ -500,12 +500,12 @@
     "source": "https://commons.wikimedia.org/wiki/File:President_Kennedy%27s_Speech_at_Rice_University.ogv",
     "captions": "https://commons.wikimedia.org/wiki/TimedText:President_Kennedy%27s_Speech_at_Rice_University.ogv.en.srt",
     "continuous_audio_seconds": [
-      543.0,
+      543,
       563.05
     ],
-    "speech_start": 8.0,
+    "speech_start": 8,
     "arena_dissolve_start": 11.6,
-    "visual_lead": 2.0
+    "visual_lead": 2
   },
   "audio": {
     "impact_seconds": 4.766666666666667,
@@ -516,6 +516,7 @@
     "rise_start": 26.4,
     "rise_end": 29.1
   },
-  "visual_approval": "pending",
-  "instagram_sha256": "9bdfd574cf071a676e15936f528fe660cda19221c48e61c888b86e3fca1514db"
+  "visual_approval": "approved",
+  "instagram_sha256": "9bdfd574cf071a676e15936f528fe660cda19221c48e61c888b86e3fca1514db",
+  "creator_approval_date": "2026-12-01"
 }
