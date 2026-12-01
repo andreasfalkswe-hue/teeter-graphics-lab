@@ -8,6 +8,16 @@ Läs [TEETER-BACKLOG.md](TEETER-BACKLOG.md) vid varje nytt arbetspass och efter 
 **Obligatorisk ingång:** Läs [TEETER-START-HERE.md](../TEETER-START-HERE.md) först. Uppdatera den korta startfilen vid varje betydande avslut, bygge, test och beslut samt inför chattbyte. Projektloggen behåller historiken.
 Uppdaterad 2026-11-29. Gäller TEETER:s samtliga delprojekt och nya chattar. Läs ihop med TEETER-PROJECT-STATE.md, senaste checkpoint och aktuell användarfeedback.
 
+## Labbprincip – enkla labb, snabb iteration och direkt leverans (2026-12-01)
+Creator-beslut: labben är interna utvecklingshjälpmedel för AI:s detaljarbete före integration i spelet, inte separata slutprodukter. Denna regel preciserar och har företräde framför generella bygg- och publiceringsrutiner för interna labb.
+- Välj minsta fungerande isolerade testmiljö. Bygg inte avancerade menyer, exportverktyg, publiceringsflöden eller omfattande CI enbart för labbets egen skull.
+- Leverera i första hand direkt hämtbara individuella filer i chatten (MP4, bilder eller andra relevanta originalfiler); använd enkla Safari-testlänkar när interaktion krävs. Verifiera att filerna faktiskt finns och är åtkomliga. Separat Pages-publicering är inte ett krav för intern återkoppling.
+- Anpassa verifieringen till uppgiftens risk och syfte. Grundläggande fil-/funktionskontroll räcker för enkla visuella prov; separat Codex-granskning och full regressionssvit behövs inte rutinmässigt för lågrisklabb. Redovisa vad som faktiskt testats och skilj teknisk kontroll från Creators visuella godkännande.
+- Leverera färdiga delartefakter utan att invänta oberoende jobb eller ett komplett paket. Återanvänd renderat material och korrigera endast felande delsteg; undvik omrendering och onödig väntan. Sound Lab: separata videofiler till Creator/ljudproducent, utan krav på att hela labbet publicerats.
+- Bevara godkända referenser, isolera labb från spelkod och dokumentera godkända funktioner inför integration. Först efter Creator-godkännande och godkänd integrationsscope förs funktionerna in i spelet.
+- Vid större integrationer och slutprodukter kvarstår höga krav på versionssäkring, relevanta regressionstester, Codex-granskning där tillgänglig och motiverad, samt tekniskt och visuellt godkännande. Ingen sänkning av produktkvalitet eller säkerhetskrav.
+- Håll även labbrapportering och dokumentation proportionerlig: kort status, direkt leverans, relevanta hinder och nästa steg. Princip: enkla labb, snabba iterationer, direkt leverans, kontrollerad integration.
+
 ## 1. Intelligensnivå och visuellt statussystem
 - ⚡ Direkt: status, länkar, enkel feedback, små textändringar.
 - ⚖️ Balanserad: normal kodning, menyer, grafik, ljud, avgränsad felsökning.
