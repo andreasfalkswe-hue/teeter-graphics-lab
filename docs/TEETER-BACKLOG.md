@@ -41,6 +41,12 @@ Aktuell efter Arena 0.61 och Teaser 007. Historiska checkpoints bevaras i projek
 - 🔵 Android: publicering för Android, distributionskanal och krav återstår.
 - ⚪ VR: tidigare roadmap-idé, separat framtidsspår, inte releasekrav.
 
+## Releaseberedskap – lång sikt (Creator 2026-12-01)
+- 🔵 Official Release / Teknik: utred paketering av befintligt webbspel för iOS och Android, native-integration, signering, byggkedja, enhetstestning, prestanda, offline och uppdateringar.
+- 🔵 App Store / Google Play: utred företagskonton, avgifter, verifiering, testkrav, butiksmaterial, åldersklassning, granskningsregler och publiceringsprocess.
+- 🔵 Official Release / Juridik: utred Finland/EU och målmarknader; GDPR, integritetspolicy, dataminimering, barn och åldersgränser, konsumentskydd, licenser för kod/musik/grafik, varumärke, eventuella köp och annonser. Kontrollera faktiska krav mot officiella källor innan release; juridisk rådgivning vid behov.
+- 🔵 Official Release / Lanseringschecklista: dokumentera ansvar, kostnader, beslut, verifieringsbevis och blockerare; ingen publicering eller betalning utan Creator-godkännande. Inga datum eller affärsmodell beslutade.
+
 ## Skyddade referenser
 Arena 0.61, Teaser 007, Official Trailer separat, Menu Lab 0.11, Master Lab 0.14. Individuell benmotorik integrerad i 051/052; inte ny uppgift. Väder och meny redan utvecklade; verifiera specifika kvarstående behov, bygg inte om på grund av äldre status. Instagram 007 nedladdning bekräftad av användaren.
 
