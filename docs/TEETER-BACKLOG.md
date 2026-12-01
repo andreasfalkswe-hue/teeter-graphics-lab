@@ -1,7 +1,8 @@
 # TEETER – Levande utvecklingslista
 Aktuell efter Arena 0.61 och Teaser 007. Historiska checkpoints bevaras i projektloggen och Git-historiken. Ingen ny byggorder.
 
-## Nästa prioriteringar (förslag)
+## Nästa prioriteringar (Creator 2026-12-01)
+- 🔵 R01 Replay Studio och S01 Performance Mode: dagens prioriterade utvecklingsspår; kontrollera Arena 0.61 före byggorder.
 - 🟠 Player Name: sista visuella finishen.
 - ⚪ Premiumgrafik: jämför motorer innan val och faktisk motorväxling; bevara befintlig grafikslider och spelmekanik.
 - ⚪ Extern speltestfeedback på 0.61.
@@ -23,6 +24,16 @@ Aktuell efter Arena 0.61 och Teaser 007. Historiska checkpoints bevaras i projek
 - ⚪ F01 Framtida apprelease iOS/Android, VR och agentlabb enligt roadmap; inte krav för nuvarande menytest.
 - 🟠 A02/C01/E01–E03: kontrollera endast eventuella kvarvarande miljö-, kamera- och armproblem mot 0.61 innan ny byggorder; äldre labbstatus är inte aktuell spelstatus.
 - ⚪ Falkfire webbplattform och 3D Public Beta; inga datum beslutade.
+
+## Designbeslut och utvecklingsgrenar 2026-12-01
+- 🟡 Spelfysik: kontinuerlig förfining av etablerad grund.
+- 🟡 Artister och animation: kontinuerlig förfining av etablerad grund.
+- 🟡 Grafik och miljöer: kontinuerlig förfining av etablerad grund.
+- 🔵 Duo Mode i 3D: idéstadium, ej påbörjad implementation enligt Creator; äldre 2D-förebild, teknisk status ej verifierad.
+- 🔵 R01: automatisk inspelning utan notiser under Performance; visa replayval först efter 60 s eller avslutande krasch. Free: begränsad historik utan fast sessionsgräns. Kameror statisk/Orbit/Dynamic; sparfunktion och Replay Library under Player Name i Settings. Datum, namn, poäng, radering och export/delning är förslag, ej fastställda krav.
+- 🔵 S01: Performance Mode, 60 s; Crash & Recovery Menu vid avslutande krasch: Retry (samma inställningar), Watch Replay (även kort serie), Main Menu. Retry som primär knapp är förslag. Poängregler öppna. Ingen ny spelkod godkänd.
+- ⚪ Playable Beta: definiera obligatoriska delmål och verifiera dem före godkännande; inga datum.
+- ⚪ Labs: samla alla labb separat i Development Tree; inventering och exakta länkar återstår. Skilj verktygets tillgänglighet från utvecklingsstatus.
 
 ## Skyddade referenser
 Arena 0.61, Teaser 007, Official Trailer separat, Menu Lab 0.11, Master Lab 0.14. Individuell benmotorik integrerad i 051/052; inte ny uppgift. Väder och meny redan utvecklade; verifiera specifika kvarstående behov, bygg inte om på grund av äldre status. Instagram 007 nedladdning bekräftad av användaren.
