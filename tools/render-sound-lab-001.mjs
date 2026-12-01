@@ -20,6 +20,8 @@ for(const [path,sha] of Object.values(scenes)){
  assert.equal(html.split(old).length,2);
  html=html.replace(old,'function frame(now){if(window.__soundCaptureManual&&!window.__soundCaptureStep)return;if(!window.__soundCaptureManual)requestAnimationFrame(frame);');
  assert.equal(html.split('</script></html>').length,2);
+ const draw='r.render(scene,camera);';assert.equal(html.split(draw).length,2);
+ html=html.replace(draw,`if(!window.__soundCaptureManual||window.__soundCaptureDraw){r.render(scene,camera);if(window.__soundCaptureManual&&window.__soundCaptureRead){window.__soundCaptureImage=r.domElement.toDataURL('image/jpeg',.92);window.__soundCaptureSize=[r.domElement.width,r.domElement.height];}}`);
  // Render-only hooks, injected by Playwright; no changes to any game source on disk.
  const hook=`
  window.soundCapture={
@@ -27,10 +29,12 @@ for(const [path,sha] of Object.values(scenes)){
     Object.defineProperty(performance,'now',{configurable:true,value:()=>clock});
     this.next=()=>{clock+=1000/30;return clock};
   },
-  step(){const now=this.next();if(playing&&introStart<0){if(game.phase==='wait'||game.phase==='settling')game.startPress=true;
+  step(draw=true,read=false){const now=this.next();if(playing&&introStart<0){if(game.phase==='wait'||game.phase==='settling')game.startPress=true;
     if(game.phase==='press'){game.pressAt=now;game.launchAt=game.energy<.76?now:0;}}
-    window.__soundCaptureStep=true;try{frame(now)}finally{window.__soundCaptureStep=false}
-    return playing?{count:game.count,phase:game.phase,rot:game.rot,tw:game.tw,energy:game.energy,intro:introStart>=0}:null;
+    window.__soundCaptureDraw=draw;window.__soundCaptureRead=read;window.__soundCaptureImage=null;
+    window.__soundCaptureStep=true;try{frame(now)}finally{window.__soundCaptureStep=false;window.__soundCaptureRead=false}
+    const state=playing?{count:game.count,phase:game.phase,rot:game.rot,tw:game.tw,energy:game.energy,intro:introStart>=0,orbit:window.integratedGame.state().camera.orbitAngle}:null;
+    return {state,image:window.__soundCaptureImage,size:window.__soundCaptureSize};
   }
  };
  `;
@@ -48,7 +52,7 @@ await page.route(/\/[^/]*-play-062-audio-b\.html(?:\?.*)?$/,async route=>{
 });
 let sceneFrame, firstCount=0, lastState=null, cameraStart=null,cameraEnd=null, climate=null;
 const hashes=[];
-const cdp=scenes[id]?await page.context().newCDPSession(page):null;
+let orbitTravel=0,orbitPrevious=null;
 fs.mkdirSync('sound-frames',{recursive:true});
 try{
  if(scenes[id]){
@@ -61,14 +65,14 @@ try{
   assert.equal(await page.evaluate(config=>window.integratedGame.start(config),{...baseConfig,environment}),true);
   await page.evaluate(()=>window.soundCapture.begin());
   for(let i=0;i<165;i++){
-   lastState=await page.evaluate(()=>window.soundCapture.step());
+   lastState=(await page.evaluate(()=>window.soundCapture.step(false))).state;
    assert.notEqual(lastState.phase,'failure');
   }
   assert.equal(lastState.intro,false);
   firstCount=lastState.count;
   const state=await page.evaluate(()=>window.integratedGame.state());
   assert.equal(state.gameplayCamera,'orbit');assert.equal(state.quality,100);assert.equal(state.sfx,false);
-  cameraStart=state.camera.orbitAngle;climate=state.climate;sceneFrame=page;
+  cameraStart=state.camera.orbitAngle;orbitPrevious=cameraStart;climate=state.climate;sceneFrame=page;
  }else{
   await page.addInitScript(()=>{if(top===self)localStorage.setItem('teeter.arena.062.audioB',JSON.stringify({quality:100,music:false,sfx:false,mode:'competition',gameplayCamera:'orbit',environments:{arena:{lighting:0}}}));});
   await page.goto(origin+'arena-062-audio-b.html',{timeout:90000});
@@ -86,10 +90,11 @@ try{
  }
  for(let i=0;i<frames;i++){
   const t=i/fps;
-  lastState=await sceneFrame.evaluate(()=>window.soundCapture.step());
+  const result=await sceneFrame.evaluate(read=>window.soundCapture.step(true,read),!!scenes[id]);lastState=result.state;
   if(scenes[id]){
    assert.ok(lastState&&!lastState.intro&&lastState.phase!=='failure');
    assert.ok(Math.abs(lastState.rot)<.001&&Math.abs(lastState.tw)<.001,'Unexpected rotation');
+   const delta=(lastState.orbit-orbitPrevious+2*Math.PI)%(2*Math.PI);assert.ok(delta<.1,'Orbit discontinuity');orbitTravel+=delta;orbitPrevious=lastState.orbit;
   }else if(id==='intro'){
    await page.evaluate(t=>{
     const phase=t<.85?'present':t<2.25?'title':t<2.90?'tilt':t<3.55?'fade':'reveal';
@@ -104,21 +109,20 @@ try{
   }
   const filename='sound-frames/'+String(i).padStart(4,'0')+'.jpg';
   let bytes;
-  if(cdp){
-   const shot=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:92,fromSurface:true,captureBeyondViewport:false});
-   bytes=Buffer.from(shot.data,'base64');assert.ok(bytes.length>1000,'Empty capture');fs.writeFileSync(filename,bytes);
-  }else bytes=await page.screenshot({path:filename,type:'jpeg',quality:92,timeout:60000});
+  if(scenes[id]){
+   assert.deepEqual(result.size,[1920,1080]);assert.ok(result.image?.startsWith('data:image/jpeg;base64,'),'Canvas capture missing');bytes=Buffer.from(result.image.split(',')[1],'base64');assert.ok(bytes.length>1000,'Empty capture');fs.writeFileSync(filename,bytes);
+  }else bytes=await page.screenshot({path:filename,type:'jpeg',quality:92,timeout:120000});
   if(i===0||i===Math.floor(frames/4)||i===Math.floor(frames/2)||i===frames-1)hashes.push(crypto.createHash('sha256').update(bytes).digest('hex'));
   if(i%300===0)console.log(id,i,'/',frames,lastState);
  }
  if(scenes[id]){
   const state=await page.evaluate(()=>window.integratedGame.state());cameraEnd=state.camera.orbitAngle;
   assert.ok(lastState.count-firstCount>=20,'Too few jumps');
-  const travelled=(cameraEnd-cameraStart+2*Math.PI)%(2*Math.PI);
+  const travelled=orbitTravel;
   // 0.105 rad/s = roughly one full revolution in 60 seconds; sampling wraps at 2π.
-  assert.ok(Math.min(travelled,2*Math.PI-travelled)<.15,'Orbit did not complete expected revolution');
+  assert.ok(Math.abs(travelled-6.3)<.15,'Orbit did not complete expected revolution');
  }
  assert.ok(new Set(hashes).size>=3,'Frames are not visibly changing');
  assert.deepEqual(errors,[]);
- fs.writeFileSync('capture.json',JSON.stringify({id,frames,fps,quality:100,source:scenes[id]?.[0]??'arena-062-audio-b.html',landings:scenes[id]?lastState.count-firstCount:null,crashes:scenes[id]?0:null,straightOnly:!!scenes[id],cameraStart,cameraEnd,climate,hashes},null,2));
+ fs.writeFileSync('capture.json',JSON.stringify({id,frames,fps,quality:100,source:scenes[id]?.[0]??'arena-062-audio-b.html',landings:scenes[id]?lastState.count-firstCount:null,crashes:scenes[id]?0:null,straightOnly:!!scenes[id],cameraStart,cameraEnd,orbitTravel,climate,hashes},null,2));
 }finally{await browser.close()}
