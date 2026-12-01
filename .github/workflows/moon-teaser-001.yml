@@ -5,41 +5,135 @@ on:
     branches: [main]
     paths:
       - .github/workflows/moon-teaser-001.yml
-      - tools/render-moon-001.mjs
-      - tools/edit-moon-001.py
+      - tools/render-moon-001-retry.mjs
+      - tools/edit-moon-001-retry.py
       - teeter-moon-001.html
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: moon-teaser-001
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
-  render:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - name: Verify protected files and syntax
+        run: |
+          test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
+          test "$(git hash-object arena-play-061.html)" = 8aa5beae1f26961af14b0f6a48bf2c505a0b3790
+          test "$(git hash-object teeter-teaser-007.html)" = 6c07ccd1ab325b05bc0137b567dc5b5161017107
+          python3 -m py_compile tools/edit-moon-001-retry.py
+          node --check tools/render-moon-001-retry.mjs
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('teeter-teaser-007-instagram.mp4')
+          m=json.loads(pathlib.Path('teeter-teaser-007-render.json').read_text())
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==m['instagram_sha256']
+          PY
+      - name: Verify actual JFK cut before any 3D rendering
+        run: python3 tools/edit-moon-001-retry.py --prepare
+      - uses: actions/download-artifact@v4
+        with:
+          name: hype-shot-intro
+          run-id: 46526910803
+          github-token: ${{ github.token }}
+          path: previous-intro
+      - name: Archive approved silent logo and accelerate in editing
+        run: |
+          mkdir -p media/teeter-logo
+          python3 - <<'PY'
+          import json,subprocess,pathlib,shutil
+          p=pathlib.Path('previous-intro/intro.mp4')
+          m=json.loads(pathlib.Path('teeter-teaser-007-render.json').read_text())
+          state=json.loads(pathlib.Path('previous-intro/intro.json').read_text())
+          assert state==m['checks']['intro'] and state['assembled']==21 and state['morph']==1
+          v=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)]))
+          assert len(v['streams'])==1 and v['streams'][0]['codec_type']=='video'
+          assert (v['streams'][0]['width'],v['streams'][0]['height'])==(1080,1920)
+          assert 15.2<float(v['format']['duration'])<15.4
+          target=pathlib.Path('media/teeter-logo/0.01-original.mp4')
+          if target.exists(): assert target.read_bytes()==p.read_bytes(), 'Protected logo version differs'
+          else: shutil.copyfile(p,target)
+          pathlib.Path('moon-logo-checks.json').write_text(json.dumps(state))
+          PY
+          if [ ! -f media/teeter-logo/0.01-fast.mp4 ]; then
+            ffmpeg -hide_banner -loglevel error -y -i media/teeter-logo/0.01-original.mp4 -an -vf 'setpts=PTS*0.365,fps=30,tpad=stop_mode=clone:stop_duration=0.6' -t 6 -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -movflags +faststart media/teeter-logo/0.01-fast.mp4
+          fi
+          python3 - <<'PY'
+          import json,subprocess,pathlib,hashlib
+          m={'design':'TEETER Logo Animation 0.01','source_run':46526910803,'source_artifact':15432516615,'source_commit':'ebcedc9d3d16c5ac12b1002dc97c42fb3fe6039b','silent':True,'variants':{}}
+          for p in pathlib.Path('media/teeter-logo').glob('0.01-*.mp4'):
+            v=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)]))
+            assert len(v['streams'])==1 and v['streams'][0]['codec_type']=='video'
+            assert (v['streams'][0]['width'],v['streams'][0]['height'])==(1080,1920)
+            d=float(v['format']['duration']);assert (5.95<d<6.05) if 'fast' in p.name else (15.2<d<15.4)
+            m['variants'][p.name]={'duration':d,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
+          assert len(m['variants'])==2
+          pathlib.Path('media/teeter-logo/0.01.json').write_text(json.dumps(m,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moon-001-prepared
+          path: |
+            media/teeter-logo/0.01-*.mp4
+            media/teeter-logo/0.01.json
+            moon-logo-checks.json
+            moon-archive.json
+            moon-jfk-0.mp4
+            moon-jfk-1.mp4
+          if-no-files-found: error
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: moon-001-prepared
+          path: .
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
-      - name: Verify protected game files
-        run: |
-          test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
-          test "$(git hash-object arena-play-061.html)" = 8aa5beae1f26961af14b0f6a48bf2c505a0b3790
-          test "$(git hash-object teeter-teaser-007.html)" = 6c07ccd1ab325b05bc0137b567dc5b5161017107
-          python3 -m py_compile tools/edit-moon-001.py
-          node --check tools/render-moon-001.mjs
-      - name: Render accelerated logo and three Arena Cinematic orbit jumps
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Render only three new Arena Cinematic orbit jumps
         run: |
           python3 -m http.server 8765 >/tmp/moon-server.log 2>&1 &
-          node tools/render-moon-001.mjs
-      - name: Cut archival speech and assemble short film
-        run: python3 tools/edit-moon-001.py
+          node tools/render-moon-001-retry.mjs
+          ffmpeg -hide_banner -loglevel error -y -framerate 30 -i moon-frames/arena/%04d.jpg -an -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p moon-arena-clean.mp4
+          python3 - <<'PY'
+          import json,subprocess
+          p=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json','moon-arena-clean.mp4']))
+          assert 7.85<float(p['format']['duration'])<7.95
+          assert p['streams'][0]['width']==1080 and p['streams'][0]['height']==1920
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moon-001-arena-clean
+          path: |
+            moon-arena-clean.mp4
+            moon-checks.json
+          if-no-files-found: error
+  edit:
+    needs: [prepare, render]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: moon-001-*
+          path: .
+          merge-multiple: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - name: Assemble verified prepared clips
+        run: python3 tools/edit-moon-001-retry.py
       - uses: actions/upload-artifact@v4
         with:
           name: TEETER-Moon-001
@@ -47,13 +141,14 @@ jobs:
             teeter-moon-001.mp4
             teeter-moon-001-instagram.mp4
             teeter-moon-001-render.json
-      - name: Publish only verified concept render
+          if-no-files-found: error
+      - name: Publish only verified films and reusable silent logo assets
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add teeter-moon-001.mp4 teeter-moon-001-instagram.mp4 teeter-moon-001-render.json
+          git add teeter-moon-001.mp4 teeter-moon-001-instagram.mp4 teeter-moon-001-render.json media/teeter-logo/0.01-original.mp4 media/teeter-logo/0.01-fast.mp4 media/teeter-logo/0.01.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish verified TEETER Moon 001 concept films"
+          git commit -m "Publish verified TEETER Moon 001 and reusable logo 0.01"
           git pull --rebase origin main
           git push origin HEAD:main
