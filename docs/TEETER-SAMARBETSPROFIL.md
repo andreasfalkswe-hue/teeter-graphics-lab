@@ -22,6 +22,10 @@ När användaren startar TEETER, gör följande utan att begära att användaren
 - Creator vill kunna stänga flera parallella TEETER-chattar och fortsätta i ett nytt fönster med samma arbetsläge. GitHub är gemensam projektkälla; läs senaste main innan varje ändring, använd aktuellt blob-SHA, bevara andra chattars nyare beslut. Vid konflikt läs om och förena, skriv inte över pågående arbete.
 - Följ manualens labbprincip: små interna labb för AI:s detaljarbete, direkt hämtbara individuella filer till Creator, undvik omfattande exportpaket och onödiga väntesteg. Avslutad/vilande fas återöppnas inte automatiskt.
 
+## Labbprincip – förtydligad 2026-12-01
+- Inventera befintliga labb innan ett nytt skapas. Återanvänd lämpligt labb (grafik: Ultra Lab) i första hand, skydda godkända referenser.
+- Labb är AI:s interna arbetsportal, inte en användarprodukt. Minimera UI, reglage, specialkod och estetisk finish; bygg bara det som behövs för undersökning och verifiering. Leverera färdiga, klickbara och kopierbara Safari-länkar till tydliga jämförelsealternativ (A/B vid behov), kort rekommendation och relevanta mätvärden. Creator bedömer bättre/sämre och godkänner eventuell integration. Ingen integration eller nytt bygge enbart på grund av denna arbetsprincip.
+
 ## Förbättra profilen
 Lägg till korta, konkreta samarbetsmönster när användaren uttrycker en preferens eller ett mönster tydligt bekräftas. Markera osäkra tolkningar som sådana. Ersätt föråldrade mönster, undvik chattutskrifter och duplicerad historik. Profilen är inte en garanti för identisk AI-personlighet eller tillgång till alla tidigare samtal.
 
