@@ -1,0 +1,39 @@
+name: Ultra 008 Sound Lab reference
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ultra-008-reference.yml'
+      - 'tools/browser-ultra-008.mjs'
+      - 'ultra-lab/008-play.html'
+      - 'ultra-lab/premium-008.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git hash-object arena-play-065-audio.html)" = 98d67b9c6a9242ef27d4706e8d795f101ca4a28f
+          test "$(git hash-object environment-lab/shibuya-play-065-audio.html)" = e4587ef316f28bdfb7b262ecf9d17568f3b85d50
+          test "$(git hash-object environment-lab/island-play-065-audio.html)" = 92789cea50d91a25473b81a65eb70d0f776d30ae
+          test "$(git hash-object arena-play-062-audio-b.html)" = 73df3ed429db85b39b636340c8191d5e7eefe1ed
+          test "$(git hash-object environment-lab/shibuya-play-062-audio-b.html)" = 5fd66a4cbff852b175ce793fdbf29fbb340017de
+          test "$(git hash-object environment-lab/island-play-062-audio-b.html)" = 0f8b2c07bad4fc4f2ad670ff5b36fc5955ec27c5
+          test "$(git hash-object menu-lab/premium-055.js)" = d0ea4c0a2600e83cc65df8cc6c479a0d241bbb1c
+          node --check tools/browser-ultra-008.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/ultra008.log 2>&1 &
+          node tools/browser-ultra-008.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultra-008-reference
+          path: test-output/ultra-008/
