@@ -66,8 +66,8 @@ city$('cityQuality').onchange=e=>setCityLevel(e.target.value);city$('cityReset')
 setCityLevel('medium');
 document.addEventListener('visibilitychange',()=>{citySamples=[];cityLast=0;});
 const ambientCity=new T.HemisphereLight(0xb5d2ff,0x57616d,1.0);ambientCity.userData.prelude=true;scene.add(ambientCity);
-const cityReplayInitial=crowd.map(p=>({pos:p.pos,dir:p.dir}));
-function cityReplayLegacy(t){for(let i=0;i<crowd.length;i++){const p=crowd[i],q=cityReplayInitial[i],len=25+2*p.queue;let pos=q.pos,dir=q.dir,clock=0;const end=Math.min(Math.max(0,t),3600);while(clock<end){const cycle=clock%76,walk=cycle<12,step=Math.min(end-clock,walk?12-cycle:76-cycle);if(step<=1e-8){clock+=1e-6;continue;}let left=step;if(walk||pos>0){while(left>1e-8){const reach=(len-pos)/p.pace;if(left<reach){pos+=left*p.pace;break;}left-=reach;pos=0;dir*=-1;if(!walk)break;}}clock+=step;}p.pos=pos;p.dir=dir;}}
+const cityReplayInitial=crowd.map(p=>({pos:p.pos,dir:p.dir})),cityReplayCars=cars.map(c=>c.s);
+function cityReplayLegacy(t){for(let i=0;i<crowd.length;i++){const p=crowd[i],q=cityReplayInitial[i],len=25+2*p.queue;let pos=q.pos,dir=q.dir,clock=0;const end=Math.min(Math.max(0,t),3600);while(clock<end){const cycle=clock%76,walk=cycle<12,step=Math.min(end-clock,walk?12-cycle:76-cycle);if(step<=1e-8){clock+=1e-6;continue;}let left=step;if(walk||pos>0){while(left>1e-8){const reach=(len-pos)/p.pace;if(left<reach){pos+=left*p.pace;break;}left-=reach;pos=0;dir*=-1;if(!walk)break;}}clock+=step;}p.pos=pos;p.dir=dir;}for(let i=0;i<cars.length;i++){const c=cars[i];c.s=(cityReplayCars[i]+Math.max(0,t)*c.pace)%96;}}
 function cityFrame(now,dt){
 const cfg=levels[cityLevel],moving=city$('cityMotion').checked;if(moving)cityTime+=dt;const phase=cityTime%76,walk=phase<12,axis=phase>=43&&phase<55?0:phase>=61&&phase<70?1:-1;
 peopleRoot.visible=city$('cityPeople').checked;trafficRoot.visible=city$('cityCars').checked;signRoot.visible=city$('citySigns').checked;detailRoot.visible=city$('cityDetail').checked;r.shadowMap.enabled=city$('cityShadows').checked;
