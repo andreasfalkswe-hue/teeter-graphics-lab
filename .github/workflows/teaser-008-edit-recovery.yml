@@ -1,0 +1,134 @@
+name: TEETER Teaser 008 edit-only color-range recovery
+on:
+  pull_request:
+    paths:
+      - .github/workflows/teaser-008-edit-recovery.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: teaser008-shot-*
+          run-id: 46872142766
+          github-token: ${{ github.token }}
+          path: shots
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: hype-shot-intro
+          run-id: 46526910803
+          github-token: ${{ github.token }}
+          path: shots
+      - name: Install video encoder
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Verify original shot bytes, counts and decode before editing
+        run: |
+          cd shots
+          sha256sum -c <<'HASHES'
+          60ac9ac3bfd4e1a63b951438824df940b1233a47631ca7ba57ebcce7591baf0f  arena.mp4
+          93bb28a500ddc06038d8b58b4a058f801beda81651f2bd75addeb72dcc1b50c5  city.mp4
+          799389f06072174a382ef57b3bd5c0d50c1066bdc2e74d71ad329a983286e617  island.mp4
+          10ca4d1b45e3bcaf081871f6ee4f0d0880e240e6b3b7204f15be336f838866e0  arena.json
+          fcbdd2be7e45503a2c6062c0132b64e66943a3fcd1ede32a3e3bfabad9501a31  city.json
+          787f57be327e3431378c1c1e144755fc46f15251425e65f2af8dbe6692b3c826  island.json
+          HASHES
+          python3 - <<'PY'
+          import json,subprocess
+          for shot,frames in [('arena',237),('city',156),('island',456)]:
+              p=shot+'.mp4'
+              v=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',p]))['streams'][0]
+              print(shot,json.dumps(v),flush=True)
+              assert (v['width'],v['height'],v['r_frame_rate'],v['codec_name'],int(v['nb_frames']))==(1080,1920,'30/1','h264',frames)
+              assert v['pix_fmt'] in ('yuvj420p','yuv420p')
+              state=json.load(open(shot+'.json')); assert not state['errors'] and state['result']['failures']==0
+              subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
+          PY
+      - name: Verify approved reusable intro
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,subprocess
+          state=json.loads(pathlib.Path('shots/intro.json').read_text())
+          original=json.loads(pathlib.Path('teeter-teaser-007-render.json').read_text())
+          assert state==original['checks']['intro'] and state['assembled']==21 and state['morph']==1
+          v=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','shots/intro.mp4']))['streams'][0]
+          assert (v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==(1080,1920,'30/1',459)
+          PY
+      - run: python3 -m pip install numpy scipy pillow
+      - name: Original theme and title frames
+        run: |
+          python3 - <<'PY'
+          import numpy as np, wave, math, re, base64, pathlib
+          from scipy.signal import butter,sosfilt
+          from PIL import Image
+          import io
+          html=pathlib.Path('logo-lab/teaser-007.html').read_text()
+          payload=re.search(r'<img alt="" src="data:image/[^;]+;base64,([^"]+)"',html).group(1)
+          icon=Image.open(io.BytesIO(base64.b64decode(payload))).convert('RGBA')
+          icon.resize((round(icon.width*60/icon.height),60),Image.Resampling.LANCZOS).save('falkfire.png')
+          sr=44100; duration=42.4; audio=np.zeros(int(sr*duration),dtype=np.float64)
+          chords=[[38,50,53,57,62],[34,46,50,53,58],[41,53,57,60,65],[36,48,52,55,60]]
+          def note(m,when,d,amp,kind,cut):
+            N=int(d*sr);t=np.arange(N)/sr;f=440*2**((m-69)/12);ph=(t*f)%1
+            y=(2*ph-1) if kind=='saw' else (1-4*np.abs(ph-.5))
+            y=sosfilt(butter(2,cut,fs=sr,output='sos'),y)
+            env=np.interp(t,[0,min(.1,d*.2),max(.11,d*.70),d],[0,amp,amp,0]);j=int(when*sr);k=min(N,len(audio)-j)
+            if k>0:audio[j:j+k]+=y[:k]*env[:k]
+          def drum(when,amp,impact=False):
+            d=.65 if impact else .38;t=np.arange(int(d*sr))/sr;f=(150 if impact else 100)*np.exp(-t*4);y=np.sin(2*np.pi*np.cumsum(f)/sr)*amp*np.minimum(t/.009,1)*np.exp(-t*(6 if impact else 12));j=int(when*sr);k=min(len(y),len(audio)-j)
+            if k>0:audio[j:j+k]+=y[:k]
+          for b in range(int(duration/.46)+1):
+            t=.04+b*.46;step=b%8;ch=chords[(b//8)%4];power=.38 if t<13.05 else .75
+            if step==0:
+              for i,m in enumerate(ch):note(m,t,3.55,.009*power,'saw',420 if i<2 else 1100);note(m+12,t,3.55,.005*power,'tri',1800)
+            note(ch[step%4+1]+12,t,.39,.010*power,'tri',2200)
+            if step%4==0 or step==6:drum(t,.055*power*(.35 if t>33.3 else 1))
+            if t>29.3 and step in (0,4):note(ch[4]+12,t,1.7,.009,'tri',2100);note(ch[2]+12,t,1.7,.006,'saw',1200)
+          drum(13.05,.3072,True)
+          audio=sosfilt(butter(2,3500,fs=sr,output='sos'),audio);audio*=np.minimum(1,np.maximum(0,(duration-np.arange(len(audio))/sr)/2.0));audio*=.8/max(.001,np.max(np.abs(audio)))
+          with wave.open('score.wav','wb') as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(sr);f.writeframes((audio*32767).astype('<i2').tobytes())
+          PY
+      - name: Edit and mix cinematic video
+        run: |
+          ffmpeg -hide_banner -loglevel error -y -filter_complex_threads 1 -i shots/intro.mp4 -i shots/arena.mp4 -i shots/city.mp4 -i shots/island.mp4 -i score.wav -i falkfire.png -filter_complex "[0:v]scale=iw:ih:in_range=auto:out_range=tv,settb=AVTB,format=yuv444p[a];[1:v]scale=iw:ih:in_range=auto:out_range=tv,settb=AVTB,format=yuv444p[b];[2:v]scale=iw:ih:in_range=auto:out_range=tv,hue=s=0,eq=brightness=0.07:contrast=1.04,settb=AVTB,format=yuv444p[c];[3:v]scale=iw:ih:in_range=auto:out_range=tv,fade=t=out:st=14.75:d=0.45,settb=AVTB,format=yuv444p[d];[a][b]xfade=transition=fade:duration=0.4:offset=14.9[ab];[ab][c]xfade=transition=fade:duration=0.4:offset=22.4[abc];[abc][d]xfade=transition=fade:duration=0.4:offset=27.2[base];[base][5:v]overlay=x=24:y=20:format=auto:enable='lt(t,37.2)',scale=iw:ih:out_range=tv,format=yuv420p[v]" -map "[v]" -map 4:a -c:v libx264 -preset medium -crf 17 -color_range tv -c:a aac -b:a 192k -movflags +faststart -shortest teeter-teaser-008-instagram.mp4
+          ffmpeg -hide_banner -loglevel error -y -i teeter-teaser-008-instagram.mp4 -vf scale=540:960:in_range=auto:out_range=tv,format=yuv420p -c:v libx264 -preset medium -crf 17 -color_range tv -c:a copy -movflags +faststart teeter-teaser-008.mp4
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -show_entries format=duration,size teeter-teaser-008.mp4
+          python3 - <<'PY'
+          import json,subprocess
+          p=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json','teeter-teaser-008.mp4']))
+          v=next(s for s in p['streams'] if s['codec_type']=='video');assert (v['width'],v['height'])==(540,960);assert v['r_frame_rate']=='30/1';assert any(s['codec_type']=='audio' for s in p['streams']);assert 42.1<float(p['format']['duration'])<42.7
+          ig=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json','teeter-teaser-008-instagram.mp4']))
+          iv=next(s for s in ig['streams'] if s['codec_type']=='video');assert (iv['width'],iv['height'])==(1080,1920);assert iv['r_frame_rate']=='30/1';assert any(s['codec_type']=='audio' for s in ig['streams']);assert abs(float(ig['format']['duration'])-float(p['format']['duration']))<.1
+          PY
+          ffmpeg -hide_banner -i teeter-teaser-008.mp4 -af volumedetect -vn -f null - 2>&1 | tail -n 8
+      - name: Decode final exports and check delivery format
+        run: |
+          python3 - <<'PY'
+          import json,subprocess
+          for p,w,h in [('teeter-teaser-008.mp4',540,960),('teeter-teaser-008-instagram.mp4',1080,1920)]:
+              v=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',p]))['streams']
+              a=next(x for x in v if x['codec_type']=='audio'); b=next(x for x in v if x['codec_type']=='video')
+              assert a['codec_name']=='aac' and (b['width'],b['height'],b['codec_name'],b['pix_fmt'],b['r_frame_rate'])==(w,h,'h264','yuv420p','30/1')
+              subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
+          PY
+      - name: Record verified render provenance
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          paths=['logo-lab/teaser-007.html','environment-lab/teaser-shibuya-007-qa005.html','hype-arena-005-qa005.html','environment-lab/teaser-island-007-qa005.html','.github/workflows/teaser-008-qa.yml','.github/workflows/teaser-008-edit-recovery.yml']
+          result={'visual_approval':'pending','reused_intro_run':46526910803,'qa005_run':46862058204,'reused_shot_run':46872142766,'color_range_recovery':True,'run_id':os.environ['GITHUB_RUN_ID'],'run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'source_commit':os.environ['GITHUB_SHA'],'instagram_sha256':hashlib.sha256(pathlib.Path('teeter-teaser-008-instagram.mp4').read_bytes()).hexdigest(),'video_sha256':hashlib.sha256(pathlib.Path('teeter-teaser-008.mp4').read_bytes()).hexdigest(),'sources':{p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in paths},'checks':{p.stem:json.loads(p.read_text()) for p in pathlib.Path('shots').glob('*.json')}}
+          pathlib.Path('teeter-teaser-008-render.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEETER-Teaser-008-recovered-candidate
+          path: |
+            teeter-teaser-008.mp4
+            teeter-teaser-008-instagram.mp4
+            teeter-teaser-008-render.json
