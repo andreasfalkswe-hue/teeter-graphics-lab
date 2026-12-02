@@ -299,7 +299,7 @@ let profileCache67='';
 function renderProfile67(name){
  const rec=record66(name),fingerprint=JSON.stringify([C66.id(name),rec,index]);if(fingerprint===profileCache67)return;profileCache67=fingerprint;
  const sum=$('profileSummary67'),runs=$('profileRuns67'),replays=$('profileReplays67'),extra=$('advancedReplays67');
- sum.textContent=C66.progress(rec.xp).level.toUpperCase()+' · '+rec.xp+' XP · '+rec.completed+' COMPLETED ROUNDS';
+ sum.textContent=C66.progress(rec.xp).level.toUpperCase()+' · '+rec.xp+' XP · '+rec.completed+' COMPLETED ROUNDS';const pb=rec.pb[envKeys[index]];sum.append(document.createElement('br'),document.createTextNode(envs[index].name+' · PERSONAL BEST '+(Number.isFinite(pb)?C66.visible(pb):'—')));
  runs.replaceChildren();replays.replaceChildren();extra.replaceChildren();
  function add(host,tag,txt,cls){const node=document.createElement(tag);node.textContent=txt;if(cls)node.className=cls;host.append(node);return node;}
  for(let i=0;i<envKeys.length;i++){const key=envKeys[i],pb=rec.pb[key],list=Array.isArray(rec.top[key])?rec.top[key]:[];
