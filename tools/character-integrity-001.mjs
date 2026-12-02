@@ -4,24 +4,33 @@ import {chromium} from 'playwright';
 import {execFileSync,spawnSync} from 'node:child_process';
 const spec=JSON.parse(process.env.QA_SPEC);
 const {file,kind,quality=100,seconds,frames=seconds*30}=spec;
-// Preserve failing original evidence; run corrected-start diagnostic even on failure.
+// Run the preserved original as an explicit negative control and the actual new versioned source as the candidate.
 if(kind!=='game'&&!process.env.QA_VARIANT){
- const variants=['original','seeded-duration']; const outcomes=[];
+ const variants=['original','candidate']; const outcomes=[];
  for(const variant of variants){
   const child=spawnSync(process.execPath,[new URL(import.meta.url).pathname],{stdio:'inherit',env:{...process.env,QA_VARIANT:variant}});
   outcomes.push({variant,status:child.status,signal:child.signal,error:child.error?.message??null});
  }
  fs.mkdirSync('evidence/'+spec.id,{recursive:true});
  fs.writeFileSync('evidence/'+spec.id+'/variant-comparison.json',JSON.stringify(outcomes,null,2));
- console.log('QA004 teaser comparison',JSON.stringify(outcomes));
+ console.log('QA005 original-negative/candidate-positive comparison',JSON.stringify(outcomes));
  process.exit(outcomes.every(x=>x.status===0)?0:1);
 }
 const variant=process.env.QA_VARIANT||'game';
-const out='evidence/'+spec.id+(variant==='seeded-duration'?'/diagnostic':'');
+assert.ok(kind==='game'?variant==='game':['original','candidate'].includes(variant),'Invalid QA variant');
+const out='evidence/'+spec.id+(variant==='candidate'?'/candidate':'');
 fs.mkdirSync(out+'/raw',{recursive:true});
-const source=fs.readFileSync(file,'utf8');
-const sha=execFileSync('git',['hash-object',file],{encoding:'utf8'}).trim();
-assert.equal(sha,spec.sha,'Protected source mismatch');
+const original=fs.readFileSync(file,'utf8');
+const originalSha=execFileSync('git',['hash-object',file],{encoding:'utf8'}).trim();
+assert.equal(originalSha,spec.sha,'Protected source mismatch');
+const renderFile=variant==='candidate'?file.replace(/\.html$/,'-qa005.html'):file;
+const source=fs.readFileSync(renderFile,'utf8');
+const sha=execFileSync('git',['hash-object',renderFile],{encoding:'utf8'}).trim();
+if(variant==='candidate'){
+ const from="phase:'press',t:.19,angle:limit,rot:0,tw:0,count:0,quality:1,energy:1,streak:8",to="phase:'press',t:.19,duration:.78+1.57,angle:limit,rot:0,tw:0,count:0,quality:1,energy:1,streak:8";
+ assert.equal(original.split(from).length,2,'Unique correction anchor');
+ assert.equal(source,original.replace(from,to),'Candidate must contain exactly the validated duration correction');
+}
 const moon=JSON.parse(fs.readFileSync('teeter-moon-005-render.json','utf8'));
 const originalHype=fs.readFileSync('hype-arena-005.html','utf8');
 const driver=originalHype.slice(originalHype.indexOf('function hypeControl(dt)'),originalHype.indexOf('function hypeCamera(dt)'));
@@ -37,10 +46,6 @@ if(kind==='game'){
 } else if(kind==='moon'){
  replaceOnce('[[2,1,0,0],[1,0,1,0],[2,2,0,1]]',JSON.stringify(moon.checks.plan));
  replaceOnce("gameplayCamera:'dynamic'","gameplayCamera:'orbit'");
-}
-if(kind!=='game'&&variant==='seeded-duration'){
- // Preserve shot choreography, seed preceding high-energy flight duration consistently with launch().
- replaceOnce("phase:'press',t:.19,angle:limit,rot:0,tw:0,count:0,quality:1,energy:1,streak:8","phase:'press',t:.19,duration:.78+1.57,angle:limit,rot:0,tw:0,count:0,quality:1,energy:1,streak:8");
 }
 const adaptiveDriver=`
 function qaChooseInput(){
@@ -65,7 +70,7 @@ const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftsh
 const errors=[];const page=await browser.newPage({viewport:kind==='game'?{width:800,height:450}:{width:540,height:960},deviceScaleFactor:1});
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-const url='http://127.0.0.1:8765/'+file;
+const url='http://127.0.0.1:8765/'+renderFile;
 await page.route(url,route=>route.fulfill({contentType:'text/html',body:code}));
 let result;
 try{
@@ -80,7 +85,7 @@ try{
    if(kind==='game'){for(const f of captured)fs.writeFileSync(out+'/raw/'+String(number++).padStart(6,'0')+'.png',Buffer.from(f.png,'base64'));}
    else {await page.screenshot({path:out+'/raw/'+String(number++).padStart(6,'0')+'.png',timeout:60000});}
    done+=batch;
-   if(done%300===0||done===frames){result=await page.evaluate(()=>headQa.state());fs.writeFileSync(out+'/result.json',JSON.stringify({spec,sha,variant,captureMode:kind==='game'?'canvas':'composited-browser',framesDone:done,captures:number,errors,...result},null,2));console.log(spec.id,done,JSON.stringify({faults:result.faultCount,draws:result.draws,flightCount:result.flightIds.length,phase:result.game.phase,errors:errors.length}));}
+   if(done%300===0||done===frames){result=await page.evaluate(()=>headQa.state());fs.writeFileSync(out+'/result.json',JSON.stringify({spec,originalSha,sha,renderFile,variant,captureMode:kind==='game'?'canvas':'composited-browser',framesDone:done,captures:number,errors,...result},null,2));console.log(spec.id,done,JSON.stringify({faults:result.faultCount,draws:result.draws,flightCount:result.flightIds.length,phase:result.game.phase,errors:errors.length}));}
  }
  console.log('QA fault histogram and examples',JSON.stringify({types:result.faultTypes,first:result.faults.slice(0,12),stats:result.stats,windows:result.flightWindows}));
  if(process.env.QA_CONTROL==='1'){
@@ -101,6 +106,14 @@ try{
  if(kind==='game')for(const sex of ['male','female']){const s=result.stats[sex];assert.ok(s.maxFlip>Math.PI&&s.maxTwist>Math.PI,'Missing flip/twist coverage: '+sex);}
  assert.equal(errors.length,0,'Browser errors');
  if(kind==='game')for(let win=0;win<Math.ceil(frames/900);win++)for(const sex of ['male','female'])assert.ok(result.flightWindows[win]?.[sex]>5,'Missing sustained flight coverage: '+win+' '+sex);
- assert.equal(result.faultCount,0,'Geometry/draw integrity faults (inspect result)');
+ if(variant==='original'){
+  // Do not call the protected original healthy: this is a required negative control.
+  assert.ok(result.faultCount>0&&result.faultTypes['nonfinite bone transform']>0&&result.faultTypes['nonfinite skinned head vertex']>0,'Expected original geometry defect was not reproduced');
+  assert.ok(result.faults.some(f=>f.frame===1&&f.sex==='female'&&f.type==='nonfinite bone transform'),'Original startup defect not reproduced');
+  console.log('QA005 ORIGINAL NEGATIVE CONTROL: geometry defect reproduced, original is NOT a passing film');
+ }else{
+  assert.equal(result.faultCount,0,'Geometry/draw integrity faults (inspect result)');
+  if(variant==='candidate')console.log('QA005 CANDIDATE POSITIVE CONTROL: zero measured geometry faults');
+ }
  }
 }finally{await browser.close();}
