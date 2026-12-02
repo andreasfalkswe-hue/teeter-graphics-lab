@@ -4,6 +4,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Nästa huvudversion 0.71 – obligatorisk planeringspunkt
 
+- **Creator-approved 0.71 scope addition — Control Mode & Highscore Attribution (2026-12-02):** Implement automatic attribution of actual accepted gameplay inputs per run, integrating existing Controller Lab support where verified. Touch, Gamepad, VR where reliably identifiable, Mixed for multiple gameplay modalities, Unknown for legacy/unidentifiable input; menu taps and merely connected devices do not count. Never lock out touch on controller disconnect. One shared leaderboard/ranking, unchanged scoring, icon immediately after highscore, no score compensation or separate categories. Persist attribution with personal best per environment; future shared leaderboard consumes same metadata, no new backend scope. Verify DualSense, touch, mixed input, disconnect and VR browser limitations; do not falsely classify generic pointer events as VR. Creator approved inclusion in next candidate, not an instruction to start entire 071 build yet. Preserve 070.
+
+
 - **Creator leaderboard clarification (2026-12-02):** One shared leaderboard per environment, same raw scoring and ranking for all input methods; no separate categories or compensating score modifiers. Show a compact input-method icon immediately after each highscore: gamepad (DualSense-style silhouette), VR headset, touch (thumb/finger with touch ripple). Track actual gameplay input rather than merely connected hardware; Mixed/Unknown fallback remains a proposal for accurate attribution, not an approved visual design. Keep TV mirroring distinct from input modality; VR headset alone does not establish controller type. No leaderboard backend or 071 implementation authorized by this concept discussion; existing game unchanged.
 
 
