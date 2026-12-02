@@ -10,6 +10,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Arena 0.70 Menu & Replay — Creator-authorized build, 2026-12-02 18:49 EET
 
+- **Creator physical 0.70 test — section 2 (2026-12-02):** Gameplay approved 3/3: controls, jumps and scoring work as before; new Free Mode Replay button placement is better; sound and perceived performance feel normal. No gameplay corrections requested. Sections 1 and 2 passed (7/19 checklist items). Replay, Replay Editor and export feedback pending. Preserve active 070 candidate; no performance optimization requested.
+
+
 - **Creator physical 0.70 test — section 1 (2026-12-02):** Main menu and Player Profile all four checklist points approved: compact menus, existing Player ID/XP/level/PB, consolidated Top 3 and saved replays, collapsed menus on return. Section 1 passed; separate previously approved next-version Replay Settings cleanup remains planned. Other test sections pending. Preserve active 070 candidate.
 
 
