@@ -3,6 +3,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- **Export quality sequencing:** Creator proposes deferring high-quality export until parallel character and environment graphics labs settle and final game graphics are established. Retain 720p for now; prioritize duration, camera, menu and approved audio options. Later evaluate resolution, bitrate and FPS together on actual devices. Supersedes immediate 1080p proposal; no current build change.
+
+
 - **Creator physical editor validation:** Recorded 7–8s Dynamic, paused recording, switched to Orbit, sought and changed speed, resumed recording, stopped and immediately finished. Downloaded iPhone film successfully joins Dynamic and Orbit segments. Preserve editor workflow; prompt Finish reduces frozen-tail symptom, but delay must not affect duration. Creator reports mediocre exported image quality. Proposed optional Standard 720p and High Quality 1080p subject to actual device/bitrate/performance tests; not approved or implemented yet. Do not alter gameplay graphics or rebuild current test.
 
 
