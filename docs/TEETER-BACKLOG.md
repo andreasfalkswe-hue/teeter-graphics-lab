@@ -100,6 +100,8 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Öppna eller vilande uppgifter
 
+- ⚪ S01 Performance / C01 Lighting / Graphics Lab — **Flow Lighting (Creator concept 2026-12-02):** When the existing glowing performance bar signals strong flow (Creator refers to the current 300-point threshold), explore subtle responsive board highlights/reflections, focused scene lighting and/or artist rim-light shimmer. Preserve scoring, mechanics, existing bar and trick readability; no cartoon/neon aura or costly extra effects. Gradual escalation and environment-specific styling are proposals only. Remind Creator when next working on Performance feedback, scene lighting or graphics labs; evaluate in isolated lab before any approved integration. Concept only, not part of 0.70 scope or a build order.
+
 - 🟡 Gemensam artistanimation – blickföljning (Creator, VR Motion 001-test 2026-12-01): båda akrobaterna ska naturligt följa partnern med blicken och subtil huvudrörelse, särskilt när partnern är högt i luften. Begränsa huvudvinkel och mjuka övergångar; prioritera egen landning, balans och trick. Gemensamt för alla miljöer, plattformar och spellägen (mobil, gamepad, VR, framtida multiplayer); i VR får animationen inte styra spelarens headsetkamera. Testa båda artister. Endast backlognotis, ingen implementation eller ändring av skyddade versioner.
 
 - 🔒 Performance Lab 0.03: bevarad poängreferens, integrerad i 0.62; CI 46627971343 success. Kalibrering av verkliga trick, variation och repetition kvar under S01. [Labb](../performance-lab/003.html), [poängprotokoll](PERFORMANCE-SCORING-002.md). 0.02/0.01 historiska reserver.
