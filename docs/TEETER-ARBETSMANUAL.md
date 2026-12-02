@@ -18,6 +18,9 @@ Creator-beslut: labben är interna utvecklingshjälpmedel för AI:s detaljarbete
 - Vid större integrationer och slutprodukter kvarstår höga krav på versionssäkring, relevanta regressionstester, Codex-granskning där tillgänglig och motiverad, samt tekniskt och visuellt godkännande. Ingen sänkning av produktkvalitet eller säkerhetskrav.
 - Håll även labbrapportering och dokumentation proportionerlig: kort status, direkt leverans, relevanta hinder och nästa steg. Princip: enkla labb, snabba iterationer, direkt leverans, kontrollerad integration.
 
+## Statusrapportering – tidsstämpel och nästa kontroll (2026-12-02)
+Creator-beslut, gäller samtliga TEETER-chattar och labb: varje utvecklings-/teststatus avslutas med aktuell lokal referenstid och en konkret rekommenderad tidpunkt för nästa statuskontroll, när fortsatt arbete eller väntan återstår. Använd finsk lokal tid (Europe/Helsinki), datum vid dygnsskifte, och verifiera aktuell tid; hitta inte på en tidsstämpel. Ange både klockslag och ungefärligt intervall, exempelvis "Status 13:28 – nästa kontroll ca 13:31 (om 3 min)". Anpassa intervallet efter arbetsmoment: kö normalt 2–3 min, pågående test 3–5 min, längre byggarbete 10–15 min eller realistisk uppskattning. Vid färdig leverans utan väntan ange nästa nödvändiga åtgärd i stället. Skilj GitHubs kö/körning från eventuell schemalagd statuskontroll; rekommenderad tid är inte ett löfte om automatisk uppdatering eller ett krav på Creator. Håll rapporten kort, redovisa främst hinder, korrigeringar och om Creator behöver göra något.
+
 ## 1. Intelligensnivå och visuellt statussystem
 - ⚡ Direkt: status, länkar, enkel feedback, små textändringar.
 - ⚖️ Balanserad: normal kodning, menyer, grafik, ljud, avgränsad felsökning.
