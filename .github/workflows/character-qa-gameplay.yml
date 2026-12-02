@@ -1,0 +1,80 @@
+name: TEETER gameplay character QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'arena-*.html'
+      - 'environment-lab/*play*.html'
+      - 'menu-lab/**'
+      - 'performance-*.js'
+      - 'tools/character-qa-*'
+      - '.github/workflows/character-qa-gameplay.yml'
+  workflow_dispatch:
+    inputs:
+      wrapper:
+        description: 'Optional exact candidate wrapper; defaults to tools/character-qa-target.json'
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      preflight: ${{ steps.target.outputs.preflight }}
+      matrix: ${{ steps.target.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: target
+        env:
+          QA_WRAPPER: ${{ inputs.wrapper || '' }}
+        run: python3 tools/character-qa-resolve.py
+  preflight:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      QA_SPEC: ${{ needs.resolve.outputs.preflight }}
+      QA_CONTROL: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node --check tools/character-qa-gameplay.mjs
+      - run: |
+          python3 -m http.server 8765 >/tmp/character-qa-server.log 2>&1 &
+          node tools/character-qa-gameplay.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-qa-preflight
+          path: evidence/preflight/
+          retention-days: 7
+  integrity:
+    needs: [resolve, preflight]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.resolve.outputs.matrix) }}
+    env:
+      QA_SPEC: ${{ matrix.spec }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/character-qa-server.log 2>&1 &
+          node tools/character-qa-gameplay.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-qa-${{ matrix.id }}
+          path: evidence/${{ matrix.id }}/
+          retention-days: 7
