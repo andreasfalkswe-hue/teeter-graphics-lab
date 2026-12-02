@@ -3,6 +3,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- **Creator approved export audio options:** Original Soundtrack (start at beginning of exported clip) and No Sound. Design approval only; continue current physical test, no new build yet. Correct duration first; exact original audio synchronization remains separate.
+
+
 - **Creator 069 audio feedback:** Live soundtrack continues through Replay and Editor; exported phone video is silent (current design). Proposed, not approved: pause background gameplay music while replay open, restore prior sound state on close; optional export soundtrack from beginning of clip or silent export for social editing. Exact original music sync and recorded jump/landing SFX are separate future scope. Prioritize frozen-tail duration fix first; no new build authorization.
 
 
