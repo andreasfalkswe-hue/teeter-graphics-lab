@@ -3,6 +3,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- 002 candidates created 2026-12-02: Inferno a2182f7dac64d9d973672dbb1cc88bd9d2f73de8, Snow Summit b986907d6afdf94cb12bac5fb918776d002b8dd8, Savanna Heights 8aef9dc43243878ed080be054ab0f01044072180, separate library environment-lab/library-002.html commit 0fa4206f0ff73da7137c920b97e4029d7e985b6e. Smaller basalt and distant reduced mountains, nearby particles; open snowy ledge, distant peaks, local snowfall slider and birds; deeper savanna valley, narrowed ledge and expanded herds. Independent browser QA commit 21f3d6ad5c1e2f119421d9ce10717cc3cb583f29 run 46890278912 in_progress. No changes to 001, 069 or gameplay. Not yet browser/Pages verified or visually approved. Do not duplicate these builds; check QA and Pages, then Creator visual feedback. Export parked, free replay button overlap separate backlog.
+
+
 - 2026-12-02 15:17 EET: final 46882729426 completed FAILURE wrapper only; three scenes SUCCESS. H264 720x1280 9.990933s, 86671 bytes, six FFmpeg samples range 0–212, browser samples range 3–211; retry rounds and replacement assertions passed; failure at Free Replay tap intercepted by audioUnlock button. No more export attempts. Export parked; separate UI overlap regression required before gameplay release. 002 authorized independently; automation begins isolated 002 files, preserve 001 and 069. No physical iPhone approval.
 
 
