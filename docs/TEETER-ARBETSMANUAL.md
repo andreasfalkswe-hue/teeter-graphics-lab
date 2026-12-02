@@ -129,3 +129,9 @@ Creator kräver extra försiktighet efter ljudregressionen. 0.61 är skyddad huv
 - `environment-lab/shibuya-play-062.html` — `d3689c1dedf7c0e735f10ef4874e95f9cd366516`
 - `environment-lab/island-play-062.html` — `3623f10a2fc0d8c5f92cfeeb9753ee6660fbeb84`
 - `menu-lab/audio-062.js` — `e8f1dbf119b0850ab601f2f02bcb9a38e1443c22`
+
+
+## Grafikbudget – spelbarhet först (Creator 2026-12-02)
+- Högsta hållbara grafikkvalitet, inte högsta möjliga rendering. AI ska bromsa grafikönskemål som riskerar respons, fysik, stabilitet eller kompatibilitet.
+- En gemensam grafikmotor; kvalitetsreglage ska ändra renderingskvalitet direkt utan motorbyte/omstart. Äldre mobiler ska kunna spela. Preliminära mål: nära 60 FPS moderna, stabila 30 FPS äldre; verifiera fysisk hårdvara, längre pass/värme innan miniminivå fastställs. 25% preliminär standard, inte låst.
+- Prioritera karaktärsläsbarhet, kontroll och fysik. Minska först renderingsupplösning, skuggor och miljöeffekter; ändra inte spelregler för grafikvinst. Alternativa motorer endast isolerat om befintlig motor har konkret blockerare. Ingen integration utan godkännande. SwiftShader är teknisk regression, inte fysisk mobilprestanda.
