@@ -3,6 +3,8 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- **Creator visual target 2026-12-02 18:33 EET:** Sound Lab 0.01 films are the preferred visual reference for future Replay Editor video export, not live gameplay. Defer high-quality rendering until character/environment graphics labs settle. Standard/Cinematic export profiles and slower-than-realtime rendering are technical proposals only; no build authorization or quality guarantee. Keep 069 and 720p baseline unchanged.
+
 - **Export quality sequencing:** Creator proposes deferring high-quality export until parallel character and environment graphics labs settle and final game graphics are established. Retain 720p for now; prioritize duration, camera, menu and approved audio options. Later evaluate resolution, bitrate and FPS together on actual devices. Supersedes immediate 1080p proposal; no current build change.
 
 
