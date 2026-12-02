@@ -1,0 +1,35 @@
+name: Ultra Lab 006 benchmark
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ultra-006-benchmark.yml'
+      - 'tools/browser-ultra-006.mjs'
+      - 'ultra-lab/006-play.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git hash-object ultra-lab/004-play.html)" = c3e814249e6dd197f07195b6598c26350a640f09
+          test "$(git hash-object ultra-lab/005-play.html)" = e729e58cf11a1cd8ae351b7ec0914f215bb685b4
+          test "$(git hash-object arena-play-065-audio.html)" = 98d67b9c6a9242ef27d4706e8d795f101ca4a28f
+          test "$(git hash-object arena-065-audio.html)" = bf3d9060c638a101f3bd7554eb8482573cd1c520
+          node --check tools/browser-ultra-006.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/ultra006.log 2>&1 &
+          node tools/browser-ultra-006.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultra-006-benchmark
+          path: test-output/ultra-006/
