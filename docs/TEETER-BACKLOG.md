@@ -3,6 +3,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- **Creator requirement:** Saved Replays in consolidated Player Profile must have per-clip trash icon and explicit deletion confirmation. Preserve three slots per environment/player, auto-save qualifying Top3 when free slot, explicit replacement or keep when full. Delete only replay data and its association, not score/PB/XP or exported phone files. Add to next candidate; no current 069 changes.
+
+
 - **Creator approved export audio options:** Original Soundtrack (start at beginning of exported clip) and No Sound. Design approval only; continue current physical test, no new build yet. Correct duration first; exact original audio synchronization remains separate.
 
 
