@@ -1192,7 +1192,7 @@ window.integratedGame={
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHands();});
 
 /* Replay Studio 0.68 — capture rendered pose, not input re-simulation. */
-let r69Weather=null,r69Override=null,r69RenderHook=null;
+let r69Weather=null,r69Override=null,r69RenderHook=null,r69Pixels=null,r69Image=null,r69Surface=null,r69SurfaceCtx=null;
 const r69Keys=['cloud','storm','night','lighting','clock','quality','mid','gust','twilight','weatherProgress'];
 let r68Record=null,r68Playback=null,r68Suspended=false,r68SuspendAt=0;
 const r68Q=new T.Quaternion();
@@ -1271,8 +1271,8 @@ function r68Draw(now){
  }
  scene.updateMatrixWorld(true);
  weatherFrame(p.paused?0:delta*p.speed);cityFrame(p.t*1000,r69Override?0:(p.paused?0:delta*p.speed));premium.frame(menuConfig.quality,true,weather.report());
- r.render(scene,camera);if(r69RenderHook)try{r69RenderHook(r.domElement,p.t,p.paused);}catch(e){console.warn('Editor capture',e);}
+ r.render(scene,camera);if(r69RenderHook)try{const gl=r.getContext();gl.finish();const w=r.domElement.width,h=r.domElement.height;if(!r69Pixels||r69Pixels.length!==w*h*4)r69Pixels=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,r69Pixels);if(!r69Image||r69Image.width!==w||r69Image.height!==h){r69Image=new ImageData(w,h);r69Surface=document.createElement('canvas');r69Surface.width=w;r69Surface.height=h;r69SurfaceCtx=r69Surface.getContext('2d');}for(let y=0;y<h;y++)r69Image.data.set(r69Pixels.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);r69SurfaceCtx.putImageData(r69Image,0,0);r69RenderHook(r69Surface,p.t,p.paused);}catch(e){console.warn('Editor capture',e);}
 }
-window.replay68={renderHook:fn=>{r69RenderHook=typeof fn==='function'?fn:null;},atmosphere:()=>r69Weather?{...r69Weather}:null,take:r68Take,open:r68Open,seek:r68Seek,camera:r68Camera,suspend:v=>{v=!!v;if(v===r68Suspended)return;if(v)r68SuspendAt=performance.now();else if(r68Record?.start!=null)r68Record.start+=performance.now()-r68SuspendAt;r68Suspended=v;},pause:v=>{if(r68Playback)r68Playback.paused=!!v;},speed:v=>{if(r68Playback&&[.25,.5,1,2].includes(v))r68Playback.speed=v;},state:()=>r68Playback?{t:r68Playback.t,duration:r68Playback.clip.duration,paused:r68Playback.paused,mode:r68Playback.mode}:null,sample:()=>{const p=r68Playback;if(!p)return null;return {angle:board.rotation.z,flex:bend.slice(),nodes:p.nodes.flatMap(o=>[...o.position.toArray(),...o.quaternion.toArray(),...o.scale.toArray(),o.visible?1:0])};},recording:()=>r68Record?{count:r68Record.frames.length,bad:r68Record.bad}:null};
+window.replay68={renderHook:fn=>{r69RenderHook=typeof fn==='function'?fn:null;if(!r69RenderHook){r69Pixels=r69Image=r69Surface=r69SurfaceCtx=null;}},atmosphere:()=>r69Weather?{...r69Weather}:null,take:r68Take,open:r68Open,seek:r68Seek,camera:r68Camera,suspend:v=>{v=!!v;if(v===r68Suspended)return;if(v)r68SuspendAt=performance.now();else if(r68Record?.start!=null)r68Record.start+=performance.now()-r68SuspendAt;r68Suspended=v;},pause:v=>{if(r68Playback)r68Playback.paused=!!v;},speed:v=>{if(r68Playback&&[.25,.5,1,2].includes(v))r68Playback.speed=v;},state:()=>r68Playback?{t:r68Playback.t,duration:r68Playback.clip.duration,paused:r68Playback.paused,mode:r68Playback.mode}:null,sample:()=>{const p=r68Playback;if(!p)return null;return {angle:board.rotation.z,flex:bend.slice(),nodes:p.nodes.flatMap(o=>[...o.position.toArray(),...o.quaternion.toArray(),...o.scale.toArray(),o.visible?1:0])};},recording:()=>r68Record?{count:r68Record.frames.length,bad:r68Record.bad}:null};
 
 </script></html>
