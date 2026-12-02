@@ -1,0 +1,48 @@
+name: Ultra Lab 013 frozen-frame diagnostic
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ultra-013-frozen.yml'
+      - 'tools/browser-ultra-013.mjs'
+      - 'ultra-lab/013-play.html'
+      - 'ultra-lab/premium-012.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git hash-object ultra-lab/004-play.html)" = c3e814249e6dd197f07195b6598c26350a640f09
+          test "$(git hash-object ultra-lab/005-play.html)" = e729e58cf11a1cd8ae351b7ec0914f215bb685b4
+          test "$(git hash-object ultra-lab/006-play.html)" = f899dbcea4ae055e8688ae3726463a80addd8432
+          test "$(git hash-object arena-play-065-audio.html)" = 98d67b9c6a9242ef27d4706e8d795f101ca4a28f
+          test "$(git hash-object arena-065-audio.html)" = bf3d9060c638a101f3bd7554eb8482573cd1c520
+          test "$(git hash-object ultra-lab/007-play.html)" = afe59f220e6053f5d164aec8547b819e4f8547c1
+          test "$(git hash-object ultra-lab/008-play.html)" = 6c3eb61060834e6d9426618923f55a1377369c2c
+          test "$(git hash-object ultra-lab/premium-008.js)" = fed9778ec3e1767ff1b0e72adef8c0a485cfacc8
+          test "$(git hash-object menu-lab/premium-055.js)" = d0ea4c0a2600e83cc65df8cc6c479a0d241bbb1c
+          test "$(git hash-object ultra-lab/009-play.html)" = bb89009dc07e025a3acb4e01d79f094b4ab4e780
+          test "$(git hash-object environment-lab/shibuya-play-065-audio.html)" = e4587ef316f28bdfb7b262ecf9d17568f3b85d50
+          test "$(git hash-object environment-lab/island-play-065-audio.html)" = 92789cea50d91a25473b81a65eb70d0f776d30ae
+          test "$(git hash-object ultra-lab/010-play.html)" = e242337c753bff64b081235cd1bc53c307243acc
+          test "$(git hash-object ultra-lab/011-play.html)" = 5156de4a46a0d50361c6ee846e4a94b50c52ac65
+          test "$(git hash-object ultra-lab/012-play.html)" = 934e599ea9168d6264c4392a639f44c364aaa479
+          test "$(git hash-object ultra-lab/premium-012.js)" = ae9c1c8e30de94afde4e9fb9c52e7cd55c102bda
+          node --check tools/browser-ultra-013.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/ultra013.log 2>&1 &
+          node tools/browser-ultra-013.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultra-013-frozen
+          path: test-output/ultra-013/
