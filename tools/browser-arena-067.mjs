@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});
+const root='http://127.0.0.1:8765/';
+const state=()=>page.evaluate(()=>window.menuLab.state());
+const waitMenu=()=>page.waitForFunction(()=>window.menuLab?.state().ready&&!window.menuLab.state().busy&&window.menuLab.state().intro==='done',{}, {timeout:180000});
+const waitGame=()=>page.waitForFunction(()=>{const g=window.menuLab.state().session?.game;return g?.playing&&!g.intro}, {}, {timeout:90000});
+async function open(){await page.goto(root+'arena-067-career-profile.html');await page.locator('#soundStart').tap();await waitMenu();}
+async function id(name){await page.locator('#settingsOpen').tap();await page.locator('#playerName').fill(name);await page.locator('#done').tap();await page.locator('#settings').waitFor({state:'hidden'});}
+try{
+ await page.addInitScript(()=>{if(window!==top||localStorage.getItem('teeter.test067.seed'))return;localStorage.setItem('teeter.test067.seed','1');localStorage.setItem('teeter.careerTest066.profile',JSON.stringify({playerName:'near'}));localStorage.setItem('teeter.careerTest066.players',JSON.stringify({near:{xp:950,completed:8,pb:{arena:2}},other:{xp:0,completed:0,pb:{}}}));});
+ await open();
+ assert.equal((await state()).career066.record.xp,950);
+ assert.equal((await state()).preferences.playerName,'near');
+ assert.match(await page.locator('#careerMenuTitle').textContent(),/PB 200/);
+ await page.locator('#enter').tap();await waitGame();
+ const expected=await page.evaluate(()=>{
+  const g=document.querySelector('#stage iframe').contentWindow.integratedGame,orig=g.hudState.bind(g);
+  const events=Array.from({length:10},(_,i)=>({t:i+1,artist:i%2,f:i%2?1:2,p:'tuck',w:0,transfer:false,crash:false}));
+  const r=window.teeterScoring.score(events,60),gain=window.teeterCareer.xp(r);
+  g.hudState=()=>({...orig(-1),performance62:{elapsed:30,done:false,events,assisted:false}});
+  window.finishTest67=()=>{g.hudState=()=>({...orig(-1),performance62:{elapsed:60,done:true,events,assisted:false}})};
+  return {gain,score:window.teeterCareer.visible(r.total),raw:r.total};
+ });
+ await page.waitForFunction(()=>document.querySelector('#perfBar').classList.contains('full67'));
+ assert.equal(await page.locator('#xpHUD66 .xpTrack').evaluate(e=>getComputedStyle(e).height),'3px');
+ await page.evaluate(()=>window.finishTest67());
+ await page.locator('#result62').waitFor({state:'visible',timeout:30000});
+ const saved=(await state()).career066.record;
+ assert.equal(saved.xp,950+expected.gain);
+ assert.equal(saved.top.arena.length,1);
+ assert.equal(saved.top.arena[0].score,expected.raw);
+ assert.equal(saved.top.arena[0].stats.maxLevel,2);
+ assert.equal(saved.top.arena[0].replay,null);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('teeter.careerTest066.players')).near.xp),950);
+ await page.locator('#resultMenu').tap();await waitMenu();
+ await page.locator('#settingsOpen').tap();
+ assert.match(await page.locator('#profileSummary67').textContent(),/PERSONAL BEST/);
+ assert.equal(await page.locator('#profileRuns67 .run67').count(),1);
+ assert.match(await page.locator('#profileReplays67').textContent(),/REPLAY NOT RECORDED/);
+ await page.locator('#done').tap();await page.locator('#settings').waitFor({state:'hidden'});
+ await id('other');assert.equal((await state()).career066.record.xp,0);
+ await id('near');assert.equal((await state()).career066.record.xp,saved.xp);
+ await open();assert.equal((await state()).career066.record.top.arena[0].id,saved.top.arena[0].id);
+ assert.deepEqual(errors,[]);
+ console.log('PASS profile migration, full meter, XP size, synthetic career result, complete saved stats, replay association, unchanged legacy, profile isolation, reload.');
+ await page.goto(root+'environment-lab/snow-summit-001.html');
+ await page.waitForFunction(()=>window.snowSummit?.state().playing,{}, {timeout:180000});
+ assert.equal(await page.locator('#touchLayer').isVisible(),true);
+ assert.equal(await page.locator('#alpineLoading').isVisible(),false);
+ await page.locator('#alpineWeather').selectOption('storm');
+ await page.waitForFunction(()=>window.snowSummit.state().snowIntensity>.85,{}, {timeout:90000});
+ assert.ok((await page.evaluate(()=>window.snowSummit.state())).flakes>1000);
+ await page.locator('#alpineCamera').selectOption('classic');
+ assert.equal(await page.evaluate(()=>window.snowSummit.state().camera),'classic');
+ await page.locator('#alpineWeather').selectOption('clear');
+ await page.waitForFunction(()=>window.snowSummit.state().snowIntensity<.05,{}, {timeout:90000});
+ assert.deepEqual(errors,[]);
+ await page.screenshot({path:'snow-summit-001.png'});
+ console.log('PASS snow auto start, swipe layer, storm and clear transition, camera toggle. Physical jumping and visual review not verified.');
+}finally{await browser.close();}
