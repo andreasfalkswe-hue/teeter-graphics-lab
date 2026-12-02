@@ -975,7 +975,8 @@ function artistMotionOverlay(now,dt,air,t){
   if(artistGazeEnabled&&(!flying||i!==air)&&!((playing&&game?.phase==='failure')||demoReport?.stage==='crash')){keep(head);head.rotateX(-state.pitch);head.rotateY(state.yaw);}
   artistMotionReport.gaze.push({artist:b.profile.sex,pitch:state.pitch,yaw:state.yaw});
  }
- return restore;
+ artistMotionReport.poseChanges=[...backup].map(([bone,before])=>({name:bone.name,radians:before.angleTo(bone.quaternion)}));
+ return ()=>{restore();artistMotionReport.restoreError=Math.max(0,...[...backup].map(([bone,before])=>before.angleTo(bone.quaternion)));};
 }
 window.artistMotionLab={report:()=>structuredClone(artistMotionReport),setLevel:n=>{artistLevel=T.MathUtils.clamp(Number(n)||0,0,100);document.getElementById('artistLevelTest').value=String(artistLevel);document.getElementById('artistLevelOut').value=String(artistLevel);},setGaze:b=>{artistGazeEnabled=!!b;document.getElementById('artistGazeTest').checked=!!b;}};
 </script></html>
