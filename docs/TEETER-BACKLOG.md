@@ -3,6 +3,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- **Creator 069 audio feedback:** Live soundtrack continues through Replay and Editor; exported phone video is silent (current design). Proposed, not approved: pause background gameplay music while replay open, restore prior sound state on close; optional export soundtrack from beginning of clip or silent export for social editing. Exact original music sync and recorded jump/landing SFX are separate future scope. Prioritize frozen-tail duration fix first; no new build authorization.
+
+
 - **Further physical 069 feedback:** Shibuya 100% quality, clear night, Orbit: camera appears to avoid signs/traffic lights/buildings with vertical movement; Creator likes this effect, optional smoother transitions, preserve behavior. iPhone Share then save/download to Photos convenient. Creator suspects frozen export tail corresponds to delay between Stop Recording and Finish Film. Targeted reproduction: record 5s, pause/stop recording, wait 20s, finish; actual decoded duration should remain ~5s, no frozen tail; repeat portrait/landscape and pause/resume. Inspect MediaRecorder pause semantics and timestamps on Safari; hypothesis not confirmed. No new build requested, preserve current test.
 
 
