@@ -1,0 +1,126 @@
+name: TEETER Moon 006 edit-only color-range recovery
+on:
+  pull_request:
+    paths:
+      - .github/workflows/moon-006-edit-recovery.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg python3-pil python3-numpy python3-scipy fonts-dejavu-core
+      - name: Protect approved sources and original edit scripts
+        run: |
+          git diff --exit-code 067a2ccdfc2d01fba2df763e9c8be43cc031e064 HEAD -- . ':!.github/workflows/moon-006-edit-recovery.yml'
+          test "$(git hash-object hype-arena-005.html)" = 28fcb434752e707c893b3b73fac5a097fa05a9d9
+          test "$(git hash-object hype-arena-005-qa005.html)" = c2114d3e779921c37133babc83f32ed9db2db1d8
+          test "$(git hash-object teeter-teaser-007-instagram.mp4)" = 122c138af674ab8d87903df68db7980ce4b52432
+          test "$(git hash-object teeter-moon-005-instagram.mp4)" = c4a1cffbeb5847350f87011e13d4e5e0def645bc
+      - name: Verify and retrieve exact original artifact archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${GITHUB_REPOSITORY}/actions/artifacts/15601525728/zip > /tmp/arena.zip
+          gh api repos/${GITHUB_REPOSITORY}/actions/artifacts/15599380652/zip > /tmp/archive.zip
+          echo '48be5e164371d751d688683532aa44c1d0632e80bda7c016d024f9354b4aa40f  /tmp/arena.zip' | sha256sum -c
+          echo '256a8783ae44c0ecb170c600abc2b8170b2da19d6aeb4efa499b0d8ecbdb1481  /tmp/archive.zip' | sha256sum -c
+          python3 - <<'PY'
+          import zipfile,pathlib
+          for p,names in [('/tmp/arena.zip',{'moon-006-arena.mp4','moon-006-checks.json','moon-006-preflight.json'}),('/tmp/archive.zip',{'moon-004-jfk.mp4','moon-004-speech.wav'})]:
+              with zipfile.ZipFile(p) as z:
+                  assert set(z.namelist())==names, z.namelist()
+                  for name in names:
+                      assert not pathlib.Path(name).exists(), name
+                      pathlib.Path(name).write_bytes(z.read(name))
+          PY
+      - name: Probe and fully decode original sources before edit
+        run: |
+          python3 - <<'PY'
+          import json,subprocess,pathlib,hashlib
+          def probe(p):
+              return json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p]))
+          def decode(p):
+              subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
+          paths=['moon-006-arena.mp4','moon-006-checks.json','moon-006-preflight.json','moon-004-jfk.mp4','moon-004-speech.wav']
+          info={p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in paths}
+          m=probe(paths[0]); v=next(s for s in m['streams'] if s['codec_type']=='video')
+          print('Original Arena probe',json.dumps(v),flush=True)
+          assert (v['width'],v['height'],v['r_frame_rate'],v['codec_name'],int(v['nb_frames']))==(1080,1920,'30/1','h264',919),v
+          assert v['pix_fmt'] in ('yuvj420p','yuv420p'),v
+          assert abs(float(m['format']['duration'])-919/30)<.05,m
+          c=json.loads(pathlib.Path(paths[1]).read_text()); pre=json.loads(pathlib.Path(paths[2]).read_text())
+          assert c['preflight']==pre and c['safeFrames']>=240
+          for s in [c['arena'],pre[0]['state']]:
+              assert s['complete'] and s['count']==12 and s['failures']==0 and s['climate']['lighting']==0
+              assert len(s['landings'])==len(c['plan'])==12
+              for l,p in zip(s['landings'],c['plan']):
+                  assert abs(l['flips']-p[0])<.20 and abs(abs(l['twists'])-p[1])<.20
+                  assert l['forward']==bool(p[2]) and l['transfer']==bool(p[3])
+          decode(paths[0])
+          for p,target in [(paths[3],6.4),(paths[4],20.05)]:
+              assert abs(float(probe(p)['format']['duration'])-target)<.15
+              decode(p)
+          pathlib.Path('moon006-input-evidence.json').write_text(json.dumps({'original_run':46872143062,'artifact_ids':[15601525728,15599380652],'source_sha256':info,'arena_probe':m},indent=2))
+          PY
+      - name: Run original edit with explicit limited-range scale
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          original=pathlib.Path('tools/edit-moon-006-qa.py').read_text()
+          old='scale=1080:1920:force_original_aspect_ratio=decrease,pad='
+          new='scale=1080:1920:force_original_aspect_ratio=decrease:in_range=auto:out_range=tv,pad='
+          assert original.count(old)==1
+          pathlib.Path('/tmp/edit-moon-006-recovery.py').write_text(original.replace(old,new))
+          PY
+          python3 -m py_compile /tmp/edit-moon-006-recovery.py tools/export-moon-006-instagram-qa.py
+          python3 /tmp/edit-moon-006-recovery.py
+          python3 tools/export-moon-006-instagram-qa.py
+      - name: Verify final exports, decode and record provenance
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          P=pathlib.Path
+          p=P('teeter-moon-006-render.json'); m=json.loads(p.read_text())
+          m['render_run_id']=46872143062
+          m['qa005_regression_run_id']=46872142559
+          m['color_range_recovery']=True
+          m['input_evidence']=json.loads(P('moon006-input-evidence.json').read_text())
+          m['edit_script_sha256']=hashlib.sha256(P('/tmp/edit-moon-006-recovery.py').read_bytes()).hexdigest()
+          m['final_probes']={}
+          for path,w,h in [('teeter-moon-006.mp4',540,960),('teeter-moon-006-instagram.mp4',1080,1920)]:
+              a=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',path]))
+              v=next(s for s in a['streams'] if s['codec_type']=='video'); audio=next(s for s in a['streams'] if s['codec_type']=='audio')
+              assert (v['width'],v['height'],v['codec_name'],v['pix_fmt'],v['color_range'],v['r_frame_rate'],v['avg_frame_rate'])==(w,h,'h264','yuv420p','tv','30/1','30/1'),v
+              assert audio['codec_name']=='aac'
+              assert 48.8<=float(a['format']['duration'])<=49.4
+              assert abs(float(v['duration'])-m['duration'])<.2
+              subprocess.run(['ffmpeg','-v','error','-xerror','-i',path,'-f','null','-'],check=True)
+              m['final_probes'][path]=a
+              print('Verified final export',path,json.dumps(a),flush=True)
+          for path,digest in m['input_evidence']['source_sha256'].items():
+              assert hashlib.sha256(P(path).read_bytes()).hexdigest()==digest
+          assert m['visual_approval']=='pending'
+          p.write_text(json.dumps(m,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEETER-Moon-006-recovered-candidate
+          path: |
+            teeter-moon-006.mp4
+            teeter-moon-006-instagram.mp4
+            teeter-moon-006-render.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moon006-recovery-diagnostics
+          path: |
+            moon006-input-evidence.json
+            moon-006-checks.json
+            moon-006-preflight.json
+          if-no-files-found: warn
