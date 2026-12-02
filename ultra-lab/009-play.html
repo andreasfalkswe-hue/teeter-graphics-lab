@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TEETER Ultra Lab 009 · Stability</title>
+<style>html,body{margin:0;background:#101319;color:white;font:14px system-ui;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}#bar{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;align-items:center;gap:8px;pointer-events:none}button,a{pointer-events:auto;background:#202632df;color:white;border:1px solid #777;border-radius:8px;padding:10px;font:inherit;text-decoration:none;touch-action:manipulation}#status{background:#101319c9;padding:5px;border-radius:4px}#start{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);padding:16px 25px}#start[hidden]{display:none}</style>
+<iframe id="stage" title="Arena"></iframe><div id="bar"><span id="status">Laddar…</span><a id="other"></a><button id="exit" hidden>Exit</button></div><button id="start" disabled>Spela</button><button id="auto" style="position:fixed;bottom:4%;left:50%;transform:translateX(-50%)" disabled>Autotest · 6 hopp</button><button id="copy" style="position:fixed;bottom:4%;right:8px" hidden>Kopiera resultat</button>
+<script>
+(async()=>{
+const variant=new URLSearchParams(location.search).get('v')==='a'?'a':'b', stage=document.getElementById('stage'),status=document.getElementById('status'),start=document.getElementById('start'),exit=document.getElementById('exit'),other=document.getElementById('other');
+other.href='?v='+ (variant==='a'?'b':'a');other.textContent=variant==='a'?'Testa B':'Testa A';
+const label=variant==='a'?'009 A · Full':'009 B · Stable lights';
+const config={mode:'free',quality:100,gameplayCamera:'orbit',sfx:false,sfxVolume:0,environment:{lighting:0},artists:[{body:50,height:60,face:0,style:0,level:100,id:0},{body:50,height:40,face:0,style:0,level:100,id:0}]};
+try{
+const url=new URL('../arena-play-065-audio.html',location.href), response=await fetch(url);if(!response.ok)throw Error('Källfil '+response.status);
+let source=await response.text();
+const marker='r.render(scene,camera);';
+if(source.split(marker).length!==2)throw Error('Render hook mismatch');
+const stabilize=variant==='b';
+const frameMarker='function frame(now){';
+const playMarker='let v=playFrame(dt);';
+for(const m of [frameMarker,playMarker])if(source.split(m).length!==2)throw Error('Stability hook mismatch');
+source=source.replace(frameMarker,`window.stability009={active:false,done:false,d:[],intro:[],last:0,cpu:[],lights:[],programs:[],count:0};
+function frame(now){const q009=window.stability009;if(q009.active&&!q009.done&&playing){if(q009.last){const list=introStart>=0?q009.intro:q009.d;list.push(now-q009.last);}q009.last=now;}`);
+source=source.replace(playMarker,`const test009=window.stability009;if(test009.active&&!test009.done){test009.count=game.count;if(game.count>=6||game.phase==='failure'||performance.now()-test009.start>180000){test009.done=true;test009.phase=game.phase;}else{if(game.phase==='wait'||game.phase==='settling')game.startPress=true;if((game.phase==='air'&&game.t/game.duration>.85)||game.phase==='press'){game.pressAt=performance.now();game.launchAt=game.pressAt;}}}let v=playFrame(dt);`);
+source=source.replace(marker,`if(${stabilize}&&playing){for(const {l} of [...rigTests,...followRigs]){if(!l.castShadow&&!l.visible){l.intensity=0;l.visible=true;}}}
+const rt009=performance.now();r.render(scene,camera);if(q009.active&&!q009.done&&playing){q009.cpu.push(performance.now()-rt009);q009.lights.push([...rigTests,...followRigs].filter(x=>x.l.visible).length);q009.programs.push(r.info.programs?.length??0);}`);
+source=source.replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="'+new URL('.',url).href+'">');
+source=source.replace('</style>','</style><style>header,footer,#status,#fps{display:none!important}</style>');
+stage.srcdoc=source;
+const deadline=Date.now()+45000;
+while(!stage.contentWindow?.arena49?.ready?.()||!stage.contentWindow?.integratedGame){if(Date.now()>deadline)throw Error('Modellerna laddades inte');await new Promise(r=>setTimeout(r,150));}
+const game=stage.contentWindow.integratedGame;stage.contentWindow.menuScene.apply(config);
+const auto=document.getElementById('auto'),copy=document.getElementById('copy');let result=null;
+start.disabled=false;auto.disabled=false;status.textContent=label;
+auto.onclick=()=>{const q=stage.contentWindow.stability009;Object.assign(q,{active:true,done:false,d:[],intro:[],last:0,cpu:[],lights:[],programs:[],count:0,start:stage.contentWindow.performance.now()});result=null;copy.hidden=true;start.click();if(!start.hidden)q.active=false;};
+copy.onclick=async()=>{if(result)try{await navigator.clipboard.writeText(JSON.stringify(result));copy.textContent='Kopierat';}catch{copy.textContent='Kopiering misslyckades';}};
+function stats(a){const s=[...a].sort((a,b)=>a-b),sum=s.reduce((x,y)=>x+y,0),p=q=>s[Math.max(0,Math.ceil(q*s.length)-1)]??null;return {n:s.length,fps:sum?s.length*1000/sum:null,p50:p(.5),p95:p(.95),p99:p(.99),max:s.at(-1)??null,over25:s.filter(x=>x>25).length,over50:s.filter(x=>x>50).length};}
+start.onclick=()=>{try{if(!game.start(config))throw Error('Start misslyckades');start.hidden=true;exit.hidden=false;auto.hidden=true;}catch(e){status.textContent=e.message;}};
+exit.onclick=()=>{stage.contentWindow.stability009.active=false;game.stop();start.hidden=false;exit.hidden=true;auto.hidden=false;status.textContent=label;};
+setInterval(()=>{if(!start.hidden)return;const s=game.hudState();const q=stage.contentWindow.stability009;status.textContent=label+' · '+s.fps+' · '+s.count+' hopp';if(q.active&&q.done&&!result){result={label,startup:stats(q.intro),gameplay:stats(q.d),renderCpu:stats(q.cpu),visibleLights:[...new Set(q.lights)],programCounts:[...new Set(q.programs)],count:q.count,phase:q.phase,graphics:game.state().graphics,userAgent:navigator.userAgent};window.stabilityResult=result;copy.hidden=false;status.textContent=label+' · '+q.count+' hopp · p95 '+Math.round(result.gameplay.p95??0)+' ms';}},1000);
+}catch(e){status.textContent='Fel: '+e.message;}
+})();
+</script></html>
