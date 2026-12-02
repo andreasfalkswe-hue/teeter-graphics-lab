@@ -1,0 +1,40 @@
+name: Environment Library 001 browser QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'environment-lab/inferno-001.html'
+      - 'environment-lab/savanna-heights-001.html'
+      - 'tools/browser-environment-library-001.mjs'
+      - '.github/workflows/environment-library-001.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [inferno, savanna-heights]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git hash-object arena-066-career-test.html)" = c92ffd688088fb4e8cef797f334992a219dff6ef
+          test "$(git hash-object arena-067-career-profile.html)" = 3bb9357d58f253b1c24fad7e3ede3e0b8de35978
+          test "$(git hash-object environment-lab/snow-summit-001.html)" = 975095d6fef38cac87346253f672816a19e803d2
+          node --check tools/browser-environment-library-001.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/environment-library.log 2>&1 &
+          node tools/browser-environment-library-001.mjs ${{ matrix.environment }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.environment }}-preview
+          path: '*-storm.png'
+          if-no-files-found: ignore
