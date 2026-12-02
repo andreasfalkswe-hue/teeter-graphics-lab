@@ -3,6 +3,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- **Further physical 069 feedback:** Shibuya 100% quality, clear night, Orbit: camera appears to avoid signs/traffic lights/buildings with vertical movement; Creator likes this effect, optional smoother transitions, preserve behavior. iPhone Share then save/download to Photos convenient. Creator suspects frozen export tail corresponds to delay between Stop Recording and Finish Film. Targeted reproduction: record 5s, pause/stop recording, wait 20s, finish; actual decoded duration should remain ~5s, no frozen tail; repeat portrait/landscape and pause/resume. Inspect MediaRecorder pause semantics and timestamps on Safari; hypothesis not confirmed. No new build requested, preserve current test.
+
+
 - **Additional Creator 069 feedback:** Arena normal gameplay Orbit already uses an arena-specific higher, inside-stadium camera; replay Orbit should reuse its actual constraints, not alter accepted gameplay camera. On return from gameplay, all settings/advanced/profile nested panels must reset collapsed while preserving selected values and saved data. Creator reports duplicated ID/Profile/Replay controls and excessive space. Proposed (not yet approved): single compact Player Profile entry with name edit, XP, level, PB, Top3 and replay library; remove duplicate replay/profile entries, retain Settings and Advanced Settings. Await further feedback/design approval before implementing.
 
 
