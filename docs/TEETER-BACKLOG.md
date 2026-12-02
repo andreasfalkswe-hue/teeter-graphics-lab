@@ -10,6 +10,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Arena 0.70 Menu & Replay — Creator-authorized build, 2026-12-02 18:49 EET
 
+- **Creator physical 070 export feedback (2026-12-02):** Sections 5.2 Original Soundtrack, 5.3 No Sound and 5.4 iPhone save/share approved; user successfully exported with soundtrack, could choose silent export, and found save/share easy. Watermark previously approved. Section 5.1 delayed Finish Film duration/frozen-tail reproduction (record 5–10s, pause 20s, finish) not explicitly confirmed yet; retain as outstanding physical test, despite passing automated 070 export tests. No new build or changes to active 070.
+
+
 - **Creator physical 070 section 4.4 approval (2026-12-02):** All four camera modes, zoom, playback speed and timeline seeking work; section 4.4 approved functionally. Previously reported Arena Orbit motion and Shibuya background animation defects remain open, as does optional toolbar transparency refinement; no broader correction inferred. Next physical test section 5 export duration, soundtrack, silent export and iPhone save/share. Keep active 070 unchanged.
 
 
