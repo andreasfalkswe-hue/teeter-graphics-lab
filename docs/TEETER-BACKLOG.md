@@ -10,6 +10,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Arena 0.70 Menu & Replay — Creator-authorized build, 2026-12-02 18:49 EET
 
+- **Creator physical 070 archive-limit feedback (2026-12-02):** Creator reports four saved replays visible and explicitly wants a maximum of three, with a save/replace prompt when archive is full. Interpret as three total per player across environments (previous implementation allows three per environment); confirm interpretation through ongoing feedback, not a proven per-environment overflow. Next candidate: consolidated three-slot archive, explicit save/replace or keep choice, atomic cross-environment quota enforcement; existing over-limit archives must not silently lose clips—allow Creator to choose which to keep/remove before adding more. Preserve scores, XP, PB, Top 3 and downloaded videos. Test cross-environment saves, concurrent writes and legacy migration. Section 3.3 not approved. No active 070 change.
+
+
 - **Creator physical 070 Arena Orbit feedback (2026-12-02):** Replay Orbit appears higher and inside the grandstand now (tentative visual improvement), but still dynamically zooms/follows individual jumping artists unlike the smooth circling gameplay Orbit. Section 3.1 partially accepted, not passed. Next-version correction: compare actual gameplay Orbit camera controller with alternate replay Orbit (currently derives distance and target height from recorded camera samples, potentially Dynamic); reproduce smooth circling motion and gameplay-consistent distance/height/target logic without inheriting Dynamic jump-follow zoom. Preserve approved live gameplay camera and recorded-original camera playback; check Dynamic→Orbit transitions, seek, speed, portrait/landscape, occlusion and other environments separately. Root cause not yet verified. No changes to active 070 during feedback.
 
 
