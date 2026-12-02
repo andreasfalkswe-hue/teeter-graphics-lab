@@ -22,6 +22,7 @@ jobs:
       - run: |
           python3 -m http.server 8765 >/tmp/cog-server.log 2>&1 &
           node tools/browser-rotation-004.mjs
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Encode comparison
         run: |
           ffmpeg -y -framerate 20 -i cog-results/fixed-%03d.png -framerate 20 -i cog-results/cog-%03d.png -filter_complex "[0:v]scale=720:-2[a];[1:v]scale=720:-2[b];[a][b]vstack=inputs=2,format=yuv420p[v]" -map "[v]" -c:v libx264 -movflags +faststart cog-results/comparison.mp4
