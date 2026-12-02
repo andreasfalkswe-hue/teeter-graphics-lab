@@ -203,7 +203,7 @@ function score(events,time=60,config={}){
  const unique=freq.size,richness=clamp((unique-1)/7),evenness=unique>1?clamp((1-[...freq.values()].reduce((s,x)=>s+(x.n/tricks)**2,0))/(1-1/unique)):0,activity=hops?tricks/hops:0,variation=clamp((c.richnessWeight*richness+(1-c.richnessWeight)*evenness)*activity),variationFactor=1+c.variationMax*variation;
  let pending=seriesBase*(factor()-1),variationBonus=0,preVariation=total;
  if(time>=60){settle("Tid slut",60);pending=0;preVariation=total;variationBonus=total*(variationFactor-1);total+=variationBonus;}
- return {total,raw,earned,loss,bonus,penalty,pending,level:level(),factor:factor(),maxLevel,hops,tricks,crashes,lightCount,unique,variation,richness,evenness,activity,variationFactor,variationBonus,preVariation,changes,rows,settlements,freq:[...freq.values()].sort((a,b)=>b.n-a.n)};
+ return {total,raw,earned,loss,bonus,penalty,pending,lights,level:level(),factor:factor(),maxLevel,hops,tricks,crashes,lightCount,unique,variation,richness,evenness,activity,variationFactor,variationBonus,preVariation,changes,rows,settlements,freq:[...freq.values()].sort((a,b)=>b.n-a.n)};
 }
 
 function label(t){if(t.crash)return "CRASH";if(isLight(t))return "STRAIGHT JUMP";let n=Math.abs(t.f),pose={tuck:"TUCK",pike:"PIKE",straight:"LAYOUT"}[t.p]||"LAYOUT";return (n?(n===1?"":n===2?"DOUBLE ":n===3?"TRIPLE ":n+"× ")+(t.transfer?"GAINER":t.f<0?"FRONT FLIP":"BACK FLIP")+" · "+pose:t.transfer?"OVERJUMP":"JUMP")+(t.w?" · "+t.w+" TWIST"+(t.w===1?"":"S"):"")}
@@ -219,7 +219,7 @@ let index=0,active=null,busy=true,transitions=0,lastDirection=0,lastError=null,g
 function labels(){document.getElementById('name').textContent=envs[index].name;enter.textContent=envs[index].enter;dots.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));document.querySelector('#name').style.color=envs[index].accent;updateCareer66();}
 function setBusy(v){busy=v;selector.dataset.busy=String(v);for(const b of selector.querySelectorAll('.arrow,#dots button,#enter'))b.disabled=v;enter.setAttribute('aria-disabled',String(v));updateCareer66();}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
-async function load(i){const f=document.createElement('iframe');f.title=envs[i].name+' live 3D preview';f.dataset.env=String(i);f.dataset.locked=String(locked66(i));f.style.opacity='0';f.src=envs[i].url;stage.append(f);
+async function load(i){const f=document.createElement('iframe');f.title=envs[i].name+' live 3D preview';f.dataset.env=String(i);f.dataset.locked=String(locked66(i)||newlyUnlocked66.has(C66.id(prefs.playerName)+'|'+i));f.style.opacity='0';f.src=envs[i].url;stage.append(f);
  try{await new Promise((ok,no)=>{const timeout=setTimeout(()=>no(Error('Scene load timed out')),30000);f.addEventListener('load',()=>{clearTimeout(timeout);ok();},{once:true});});
  const d=f.contentDocument,w=f.contentWindow,style=d.createElement('style');style.textContent='footer,#cityHud,#cityPanel,#islandHud,#cityOptions,#cityQuality,#lab,body:not(.playing) #touchLayer{display:none!important} #arenaWordmark{padding-bottom:100px!important} @media(orientation:portrait){#arenaWordmark{padding-bottom:150px!important}}';if(i===1)style.textContent+='body:not(.playing) #arenaWordmark .word{color:white;opacity:1;text-shadow:0 2px 6px #000b,0 0 24px #000b}body:not(.playing) #arenaWordmark .credit{color:#fff2d6;text-shadow:0 2px 6px #000,0 0 12px #000;opacity:1}body:not(.playing):before{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 37%,#06091188 0%,#06091144 32%,transparent 65%)}';style.textContent+=' #status{display:none!important} #arenaWordmark .word{opacity:.80!important} @media(orientation:portrait){#arenaWordmark{padding-bottom:185px!important}}';style.textContent+=' #arenaWordmark,header{display:none!important}';d.head.append(style);f.dataset.prepared='true';const credit=d.querySelector('#arenaWordmark .credit');if(credit)credit.textContent='FALKFIRE PRESENTS';const version=d.querySelector('header small');if(version)version.style.display='none';
  // Hide the Shibuya performance panel regardless of its wrapper id.
@@ -250,7 +250,7 @@ const clamp=(v,max)=>Math.max(0,Math.min(max,Math.round(v)));
 function sanitizeArtists(a){return [0,1].map(i=>{const x=a?.[i]??{};return {body:Number.isFinite(x.body)?clamp(x.body,100):50,height:Number.isFinite(x.height)?clamp(x.height,100):defaultArtist(i).height,face:Number.isFinite(x.face)?clamp(x.face,2):0,level:Number.isFinite(x.level)?clamp(x.level,100):0,style:Number.isFinite(x.style)?clamp(x.style,2):0,id:Number.isFinite(x.id)?clamp(x.id,2):0};});}
 // Session configuration is always fresh. Only nickname is migrated.
 function loadPlayerName64(storage){
- for(const key of [storageKey,'teeter.arena.063.opt','teeter.arena.062.audioB','teeter.arena.062','teeter.arena.061']){
+ for(const key of [storageKey,'teeter.profile.v1','teeter.arena.063.opt','teeter.arena.062.audioB','teeter.arena.062','teeter.arena.061']){
   try{const raw=storage.getItem(key);if(raw===null)continue;const data=JSON.parse(raw);if(typeof data?.playerName==='string')return data.playerName.trim().slice(0,32);}catch{}
  }
  return '';
@@ -291,11 +291,11 @@ let masterMuted64=false,soundToggleBusy64=false,interrupted65=false,away65=false
 let launchPhase='menu',session=null,sessionTimer=null,lastSession=null,resultTimers=[];
 const timed=m=>m==='career',fmt62=n=>Number(n).toFixed(4).replace(/\.?0+$/,'')||'0',percent62=n=>(n*100).toFixed(1)+'%';
 const score62=(events,finished=false)=>window.teeterScoring.score(events,finished?60:59.999999);
-const C66=window.teeterCareer,careerKey66='teeter.careerTest066.players';
+const C66=window.teeterCareer,careerKey66='teeter.careerTest066.players',newlyUnlocked66=new Set();
 function record66(name=prefs.playerName){let x=local62(careerKey66)[C66.id(name)];return {xp:Number.isFinite(x?.xp)?Math.max(0,x.xp):0,completed:Number.isFinite(x?.completed)?x.completed:0,pb:x?.pb&&typeof x.pb==='object'?x.pb:{}};}
 function locked66(i=index){return record66().xp<C66.gates[i];}
 function updateCareer66(){const rec=record66(),p=C66.progress(rec.xp),locked=locked66(),goal=index>0?C66.gates[index]:p.target;const pct=goal?Math.min(100,rec.xp/goal*100):100;
- for(const f of stage.querySelectorAll('iframe'))f.dataset.locked=String(locked66(Number(f.dataset.env)));
+ for(const f of stage.querySelectorAll('iframe')){const i=Number(f.dataset.env),key=C66.id(prefs.playerName)+'|'+i;if(f===active&&!locked66(i)&&newlyUnlocked66.delete(key))requestAnimationFrame(()=>{if(f.isConnected&&!locked66(i))f.dataset.locked='false';});else f.dataset.locked=String(locked66(i)||newlyUnlocked66.has(key));}
  $('careerMenuTitle').textContent=(locked?'🔒  LOCKED · ':'')+p.level.toUpperCase()+' · '+(prefs.playerName||'GUEST');
  $('careerMenuBar').style.width=pct+'%';
  $('careerMenuDetail').textContent=locked?rec.xp+' / '+goal+' XP · '+(goal-rec.xp)+' XP TO UNLOCK':index>0?'UNLOCKED · '+rec.xp+' XP':rec.xp+' XP'+(p.target>rec.xp?' · NEXT: '+p.next.toUpperCase()+' · '+p.target+' XP':' · ALL CONTENT UNLOCKED');
@@ -303,7 +303,7 @@ function updateCareer66(){const rec=record66(),p=C66.progress(rec.xp),locked=loc
 function liveXP66(r){const old=session.startXP66,p=C66.progress(old),gain=C66.xp(r),span=p.target-p.base;let saved=span?100*(old-p.base)/span:100,pending=span?100*(old+gain-p.base)/span:100;
  hud63('xpSaved66','style.width',Math.min(100,saved)+'%');hud63('xpPending66','style.width',Math.min(100,pending)+'%');hud63('xpLabel66','textContent',p.level.toUpperCase()+' · '+old+' XP');hud63('xpDetail66','textContent','+'+gain+' XP PENDING · '+(p.target>old?p.next.toUpperCase():'MAX LEVEL'));}
 function commitCareer66(r){const who=session.playerName,all=local62(careerKey66),k=C66.id(who),old=record66(who),env=envKeys[index],previous=old.pb[env],newPB=r.total>0&&(!Number.isFinite(previous)||r.total>previous),gain=C66.xp(r),next={xp:old.xp+gain,completed:old.completed+1,pb:{...old.pb}};
- if(newPB)next.pb[env]=r.total;Object.defineProperty(all,k,{value:next,enumerable:true,writable:true,configurable:true});const stored=put62(careerKey66,all);return {old,next,gain,previous,newPB,stored,unlocks:[1,2].filter(i=>old.xp<C66.gates[i]&&next.xp>=C66.gates[i]).map(i=>envs[i].name)};}
+ if(newPB)next.pb[env]=r.total;Object.defineProperty(all,k,{value:next,enumerable:true,writable:true,configurable:true});const stored=put62(careerKey66,all);if(stored)for(const i of [1,2])if(old.xp<C66.gates[i]&&next.xp>=C66.gates[i])newlyUnlocked66.add(k+'|'+i);return {old,next,gain,previous,newPB,stored,unlocks:[1,2].filter(i=>old.xp<C66.gates[i]&&next.xp>=C66.gates[i]).map(i=>envs[i].name)};}
 const meter62=n=>window.teeterCareer.meter(n,session?.target66);
 function clearResultTimers(){resultTimers.forEach(clearTimeout);resultTimers=[];}
 function sessionState(){return session?{mode:session.mode,playerName:session.playerName,elapsed:session.elapsed,scoreCalls63:session.scoreCalls63??0,remaining:timed(session.mode)?Math.max(0,60-session.elapsed):null,game:active?.contentWindow?.integratedGame?.state?.()??null,result:session.result??null}:null;}
@@ -322,7 +322,7 @@ function refreshSession(){
  if(p.events!==undefined||!session.score63){session.events63=p.events??[];session.score63=score62(session.events63);session.scoreCalls63=(session.scoreCalls63??0)+1;}
  const r=session.score63,last=r.rows.at(-1),crash=last?.crash&&p.elapsed-last.t<.7;
  hud63('liveScore66','textContent',C66.visible(r.total+r.pending));hud63('liveTarget66','textContent',(session.target66>3?'PB ':'TARGET ')+C66.visible(session.target66));liveXP66(r);hud63('perfBar','style.width',meter62(r.total+r.pending)+'%');hud63('perfBar','style.background',crash?'#d85e5e':'linear-gradient(90deg,#987d4a,#ffe4a8)');
- hud63('perfMultiplier','textContent',r.level?'MULTIPLIER ×'+r.factor.toFixed(1):'');hud63('perfMultiplier','style.fontSize',(10+r.level*2)+'px');hud63('perfMultiplier','style.color',['#fff','#c8d9ef','#a9dfd0','#edd29b','#ffc667','#ffdb69'][r.level]);hud63('perfMultiplier','style.textShadow','0 0 '+r.level*4+'px #e6b959');
+ hud63('perfMultiplier','textContent',r.lights>=5&&r.level?'TRICK NEEDED · ×'+r.factor.toFixed(1):r.level?'MULTIPLIER ×'+r.factor.toFixed(1):'');hud63('perfMultiplier','style.fontSize',(r.lights>=5?10:10+r.level*2)+'px');hud63('perfMultiplier','style.color',['#fff','#c8d9ef','#a9dfd0','#edd29b','#ffc667','#ffdb69'][r.level]);hud63('perfMultiplier','style.textShadow','0 0 '+r.level*4+'px #e6b959');
  hud63('perfDebug','hidden',!prefs.showScore);if(prefs.showScore)hud63('perfDebug','textContent','Score '+fmt62(r.total)+' · pending '+fmt62(r.pending)+' · ×'+fmt62(r.factor));
  if(p.done)complete62({...p,events:session.events63});
 }
