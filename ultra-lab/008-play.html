@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TEETER Ultra 008 · Sound Lab reference</title>
+<style>html,body{margin:0;background:#101319;color:white;font:14px system-ui;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}#bar{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}button,a,select{pointer-events:auto;background:#202632df;color:white;border:1px solid #777;border-radius:8px;padding:8px;font:inherit;text-decoration:none;touch-action:manipulation}#status{background:#101319c9;padding:5px;border-radius:4px}#start{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);padding:16px 25px}[hidden]{display:none!important}</style>
+<iframe id="stage" title="TEETER"></iframe><div id="bar"><span id="status">Laddar…</span><select id="env"><option value="arena">Arena</option><option value="city">Shibuya</option><option value="island">Castaway</option></select><a id="other"></a><button id="exit" hidden>Exit</button></div><button id="start" disabled>Spela</button>
+<script>
+(async()=>{
+ const $=id=>document.getElementById(id),stage=$('stage'),status=$('status'),start=$('start'),exit=$('exit'),other=$('other'),select=$('env');
+ const params=new URLSearchParams(location.search),env=['arena','city','island'].includes(params.get('env'))?params.get('env'):'arena',full=params.get('v')==='full';
+ const scenes={arena:['../arena-play-065-audio.html',{lighting:0}],city:['../environment-lab/shibuya-play-065-audio.html',{weather:'storm',time:'day'}],island:['../environment-lab/island-play-065-audio.html',{weather:'clear',time:'dusk'}]};
+ const label=full?'008 A · Full':'008 B · Mobile';
+ const config={quality:100,mode:'free',gameplayCamera:'orbit',sfx:false,sfxVolume:0,artists:[{body:50,height:60,face:0,style:0,level:100,id:0},{body:50,height:40,face:0,style:0,level:100,id:0}],environment:scenes[env][1]};
+ select.value=env;select.onchange=()=>location.search='?env='+select.value+'&v='+(full?'full':'mobile');
+ other.href='?env='+env+'&v='+(full?'mobile':'full');other.textContent=full?'Testa Mobile':'Testa Full';
+ try{
+ const url=new URL(scenes[env][0],location.href),response=await fetch(url);if(!response.ok)throw Error('Källfil '+response.status);let source=await response.text();
+ if(!full){const marker=env==='arena'?'./menu-lab/premium-055.js':'../menu-lab/premium-055.js';if(source.split(marker).length!==2)throw Error('Premium hook mismatch');source=source.replace(marker,new URL('premium-008.js',location.href).href);}
+ source=source.replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="'+new URL('.',url).href+'">');
+ source=source.replace('</style>','</style><style>header,footer,#status,#fps{display:none!important}</style>');
+ stage.srcdoc=source;const deadline=Date.now()+90000;
+ while(!stage.contentWindow?.arena49?.ready?.()||!stage.contentWindow?.integratedGame){if(Date.now()>deadline)throw Error('Modellerna laddades inte');await new Promise(r=>setTimeout(r,150));}
+ const game=stage.contentWindow.integratedGame;stage.contentWindow.menuScene.apply(config);
+ start.disabled=false;status.textContent=label;
+ start.onclick=()=>{try{if(!game.start(config))throw Error('Start misslyckades');start.hidden=true;exit.hidden=false;}catch(e){status.textContent=e.message;}};
+ exit.onclick=()=>{game.stop();start.hidden=false;exit.hidden=true;status.textContent=label;};
+ setInterval(()=>{if(!start.hidden)return;const s=game.hudState();status.textContent=label+' · '+s.fps+' · '+s.count+' hopp';},1000);
+ }catch(e){status.textContent='Fel: '+e.message;}
+})();
+</script></html>
