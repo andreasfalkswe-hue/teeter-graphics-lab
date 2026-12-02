@@ -1,0 +1,39 @@
+name: Arena 068 Replay Studio QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'arena-068-replay-studio.html'
+      - 'arena-play-068-replay.html'
+      - 'environment-lab/*-play-068-replay.html'
+      - 'tutorial-lab/001.html'
+      - 'tools/browser-arena-068.mjs'
+      - '.github/workflows/arena-068-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [wrapper, arena, city, island, tutorial]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git hash-object arena-066-career-test.html)" = c92ffd688088fb4e8cef797f334992a219dff6ef
+          test "$(git hash-object arena-067-career-profile.html)" = 3bb9357d58f253b1c24fad7e3ede3e0b8de35978
+          test "$(git hash-object arena-play-065-audio.html)" = 98d67b9c6a9242ef27d4706e8d795f101ca4a28f
+          test "$(git hash-object environment-lab/shibuya-play-065-audio.html)" = e4587ef316f28bdfb7b262ecf9d17568f3b85d50
+          test "$(git hash-object environment-lab/island-play-065-audio.html)" = 92789cea50d91a25473b81a65eb70d0f776d30ae
+          test "$(git hash-object audio-065.js)" = de4b99b819e7b0e3b9119ad7cf30d7919f54aae5
+          node --check tools/browser-arena-068.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/arena68.log 2>&1 &
+          node tools/browser-arena-068.mjs ${{ matrix.case }}
