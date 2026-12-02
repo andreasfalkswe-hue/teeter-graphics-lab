@@ -88,6 +88,12 @@ try{
    await wait(end=>{const c=window.testClip68,s=window.replay68.sample();if(!s)return false;const k=(end?c.count-1:0)*c.stride;const w=window.replay68.atmosphere(),offset=(end?c.count-1:0)*12;return Math.abs(s.angle-c.data[k+1])<1e-4&&s.nodes.every((n,i)=>Math.abs(n-c.data[k+11+i])<1e-4)&&['cloud','storm','night','lighting','clock','quality','mid','gust','twilight','weatherProgress'].every((name,i)=>Math.abs(w[name]-c.atmos[offset+i])<1e-4);},end);
   }
   if(mode==='city'){const data=await page.evaluate(()=>{const c=window.testClip68;return {stride:c.cityMotionStride,count:c.count,length:c.cityMotion?.length,changed:c.cityMotion?.some((v,i)=>i>=c.cityMotionStride&&v!==c.cityMotion[i%c.cityMotionStride])};});assert.equal(data.length,data.count*data.stride);assert.ok(data.changed,'City state must change across recorded frames');for(const end of [true,false,true]){await page.evaluate(end=>window.replay68.seek(end?window.testClip68.duration:0),end);await wait(end=>{const c=window.testClip68,o=window.environmentLab.positions(),base=(end?c.count-1:0)*c.cityMotionStride;return o.people.every((v,i)=>Math.abs(v-c.cityMotion[base+i*2])<.001);},end).catch(async e=>{throw Error('City replay seek mismatch: '+e.message);});}}
+  if(mode==='city'){
+    const legacy=await page.evaluate(()=>{const c=structuredClone(window.testClip68);delete c.cityMotion;delete c.cityMotionStride;delete c.atmos;delete c.atmosStride;return window.replay68.open(c);});assert.ok(legacy);
+    await page.evaluate(()=>window.replay68.seek(0));await page.waitForTimeout(300);const start=await page.evaluate(()=>window.environmentLab.positions());
+    await page.evaluate(()=>window.replay68.seek(window.testClip68.duration));await page.waitForTimeout(300);const end=await page.evaluate(()=>window.environmentLab.positions());assert.ok(end.cars.some((v,i)=>Math.abs(v-start.cars[i])>.01),'Legacy traffic must move');
+    await page.evaluate(()=>window.replay68.seek(0));await page.waitForTimeout(300);const again=await page.evaluate(()=>window.environmentLab.positions());assert.deepEqual(again,start,'Legacy seek must be deterministic');
+  }
   for(const cam of ['orbit','dynamic','fixed','free']){assert.equal(await page.evaluate(c=>window.replay68.camera(c),cam),true);await wait(c=>window.replay68.state().mode===c,cam);}
   assert.deepEqual(errors,[]);console.log('PASS real touch, atmosphere and pose capture/seek exact endpoints '+mode,JSON.stringify(result));
  }
