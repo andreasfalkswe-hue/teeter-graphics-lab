@@ -10,6 +10,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Arena 0.70 Menu & Replay — Creator-authorized build, 2026-12-02 18:49 EET
 
+- **Creator deferred Castaway physical test (2026-12-02):** Castaway inaccessible in both Free Mode and Career Mode at current player XP. Defer visual acceptance until environment is unlocked; not a confirmed defect, no XP gate change authorized. Retain checklist: natural wildlife/environment motion in gameplay; wildlife world translation rather than in-place movement, water/weather/environment animation and Orbit in replay; verify environment motion at changed replay speeds and after timeline seeks in Replay Editor. No repeat of approved export workflow required. 070 remains unchanged. Carry this pending physical test into next candidate checklist.
+
+
 - **Creator clarification on arm-motion reference (2026-12-02):** Live gameplay arm animation is reported smooth. Do not classify as confirmed character animation defect; prioritize replay pose sampling/interpolation and export frame pacing/missing frames. Compare matched live, replay viewer and exported sequences before changing base animation. Lower spatial resolution alone is not evidence of missing motion samples. Preserve approved live animation. Deferred export optimization reference; no change to 070.
 
 
