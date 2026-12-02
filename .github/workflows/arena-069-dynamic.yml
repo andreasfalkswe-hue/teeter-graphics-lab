@@ -1,0 +1,30 @@
+name: Arena 069 dynamic atmosphere QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/browser-arena-069-dynamic.mjs'
+      - '.github/workflows/arena-069-dynamic.yml'
+      - 'menu-lab/climate-replay-069.js'
+      - 'environment-lab/*-play-069-replay.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dynamic:
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [city, island]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/browser-arena-069-dynamic.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/dynamic69.log 2>&1 &
+          node tools/browser-arena-069-dynamic.mjs ${{ matrix.env }}
