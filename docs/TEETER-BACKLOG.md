@@ -10,6 +10,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Arena 0.70 Menu & Replay — Creator-authorized build, 2026-12-02 18:49 EET
 
+- **Creator physical 070 section 5.1 approval (2026-12-02):** iPhone export after extended Record pause while main replay continued, then main replay paused, Finish Film and export yielded only the approximately 12 seconds actually recorded at the beginning, with soundtrack. Creator confirms duration issue appears resolved. Section 5 export workflow now physically approved, including earlier sound/no sound, save/share and watermark approvals. Separate export stutter improvement remains deferred; Castaway environment check and previously reported visual defects remain open. No changes to active 070. Await additional user video if supplied.
+
+
 - **Creator physical 070 Arena export / character recovery observation (2026-12-02):** Uploaded TEETER-1796234862228.mp4 inspected via frame sampling, received 19.263s, 512x910, nominal 30fps. Around 10–14s female artist crashes onto board, appears partly occluded by/intersecting board during recovery, rises beside board and steps toward end; foot contact and recovery transition look unnatural. Camera perspective may explain part of apparent intersection; root cause and whether live gameplay has same defect unverified. Route to Character Animation/Character Integrity QA: compare crash recovery of both artists in live gameplay and replay, inspect root transforms, board collision/foot contact, transition and replay interpolation. Preserve approved gameplay physics; isolate visual fixes and regression-test both artists. Creator also reports export stutter; explicitly defer performance/quality optimization to later export graphics work, no immediate gameplay optimization. Keep active 070 unchanged. Final delayed Finish Film test still pending.
 
 
