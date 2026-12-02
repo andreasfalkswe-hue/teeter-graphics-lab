@@ -10,6 +10,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Arena 0.70 Menu & Replay — Creator-authorized build, 2026-12-02 18:49 EET
 
+- **Creator clarification on arm-motion reference (2026-12-02):** Live gameplay arm animation is reported smooth. Do not classify as confirmed character animation defect; prioritize replay pose sampling/interpolation and export frame pacing/missing frames. Compare matched live, replay viewer and exported sequences before changing base animation. Lower spatial resolution alone is not evidence of missing motion samples. Preserve approved live animation. Deferred export optimization reference; no change to 070.
+
+
 - **Creator 070 export reference clip (2026-12-02):** Conversation attachment TEETER-1796235086458.mp4, file_00000000b68881f4af70d4ed477710ed, ffprobe verified duration 12.371667s, H264 512x910 nominal 30fps, video bitrate 3.17Mbps, AAC audio stream, 5,069,247 bytes. Contact sheet sampled at 2fps shows watermark and both artists, some stiff-looking raised/extended arm poses. Creator reports arm animation differs from live gameplay; no matched live recording inspected, cause unverified. Future Character/Replay animation parity QA should compare identical live/replay/export poses and transitions for both artists, including arms during jumps and landings; distinguish pose sampling/interpolation from export frame pacing. Future export optimization baseline: this delivered clip's resolution, bitrate and effective frame cadence, not nominal FPS alone; compare against original untranscoded export if available. Creator reports source replay ran beyond 40s while exported selected footage remained 12s; corroborates 5.1. Reference is conversation attachment, not uploaded binary to repository. No new code or changes to 070.
 
 
