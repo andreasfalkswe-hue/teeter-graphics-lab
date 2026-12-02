@@ -20,7 +20,9 @@
 
 B:s 25%-median återhämtade sig i fryst scen trots kvarvarande cache; C inte tydligt bättre. Första Ultra-aktivering kan vara dyr; skillnaden mellan separata kontexter och små urval innebär att tiderna inte kan rangordnas robust. 013 mäter inte rörligt gameplay, Safari eller värme, och bevisar inte att 011/012:s gameplayregression är löst. Ingen fortsatt syntetisk optimeringsloop utan konkret produktproblem.
 
-## Integrationsuppgift ULTRA-INT-01 (öppen, ej påbörjad)
+## Integrationsuppgift ULTRA-INT-01 (mål 0.71, öppen, ej påbörjad)
+**Creator-beslut 2026-12-02 – 0.71:** ULTRA-INT-01 ska uttryckligen stå på listan i nästa utvecklingsförklaring och planering för Arena 0.71, med prioritet efter verifierad stabilisering av 0.70. Creator vill se grafikoptimeringen redan i 0.71-kandidaten om regressionstesterna tillåter det. Planera portering av 012 B (en upplösningsägare) och 011 (live kvalitetsreglage utan reset), med målet snyggare grafik och bibehållen spelbarhet. Ingen garanti om visuell vinst/FPS före fysisk verifiering; ingen motorväxling eller automatisk release. AI i huvudspelschatt ansvarar för att läsa detta och ta upp uppgiften i 0.71-listan utan att Creator behöver påminna. Om blockerad, redovisa orsaken och behåll uppgiften öppen. Detta är prioriteringsbeslut, inte start av kodbygge i Ultra Lab.
+
 Prioritet: efter stabilisering av 0.70 och separat Creator-godkännande av kandidatens omfattning. Stör inte pågående 0.70 QA eller film-/karaktärs-QA.
 1. Läs aktuell huvudspelkandidat, dess faktiska miljökällor, renderings- och grafikreglagekod, befintliga QA och skyddade referenser. Skapa separat versionskandidat; behåll gamla filer och gemensamma beroenden.
 2. En central upplösningsägare per aktiv renderer. Ändra bara vid faktisk kvalitets-/viewportändring; undvik dubbelt setPixelRatio/setSize. Portera 011 live setter utan att återställa spelstatus eller profil. Behåll nuvarande standardutseende tills lägre DPR och visuella avvägningar godkänts. 011:s DPR .75/1.15/1.43/1.72/2 är endast labbvärden; inte automatisk produktstandard.
