@@ -10,6 +10,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Arena 0.70 Menu & Replay — Creator-authorized build, 2026-12-02 18:49 EET
 
+- **Creator physical 070 Arena Orbit feedback (2026-12-02):** Replay Orbit appears higher and inside the grandstand now (tentative visual improvement), but still dynamically zooms/follows individual jumping artists unlike the smooth circling gameplay Orbit. Section 3.1 partially accepted, not passed. Next-version correction: compare actual gameplay Orbit camera controller with alternate replay Orbit (currently derives distance and target height from recorded camera samples, potentially Dynamic); reproduce smooth circling motion and gameplay-consistent distance/height/target logic without inheriting Dynamic jump-follow zoom. Preserve approved live gameplay camera and recorded-original camera playback; check Dynamic→Orbit transitions, seek, speed, portrait/landscape, occlusion and other environments separately. Root cause not yet verified. No changes to active 070 during feedback.
+
+
 - **Creator second Shibuya Free Mode stress test (2026-12-02):** Uploaded TEETER-1796233744162.mp4, received H264 910x512 30fps, 15.667s; sampled frames show changing artist poses and rapid camera framing changes. Creator reports repeated pedestrians walking in place after short Free Mode session -> Replay -> Editor, playback speed changes and repeated rapid Free Camera zoom. Treat as reproducible user-reported replay environment defect, not proven root cause. Extend regression to rapid zoom, speed changes, pause/seek and pedestrian/traffic translation; compare ordinary gameplay, replay and export. Other small bugs unspecified; no full editor approval inferred. Preserve 070 during ongoing feedback; next candidate only.
 
 
