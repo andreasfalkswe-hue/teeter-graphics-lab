@@ -3,6 +3,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- **Creator 0.69 game-test delivery 2026-12-02:** User explicitly approved separate playable 0.69 candidate despite export not fully approved. Commit a33ab94dd5f0f41563d86dfa04e3bdafc22ad531, `arena-069-game-test.html` blob 01845ba6341cc3f5f28856f29d4628ebb0d64b35. Free Replay moved from safe-top+48px to +112px to avoid audio overlap; 0.69 GAME TEST startup label and experimental export note. No engine, storage, XP, scoring or export logic change. Original 069 editor and 068 unchanged. Separate gameplay-only QA retains real timed round, retry, saved replay, cameras, slots, persistence and actual Free Replay tap; explicitly excludes video export. Run status at checkpoint: [[46896413582,"Arena 069 Game Test QA","in_progress",null],[46896411155,"pages build and deployment","in_progress",null]]. Not visually approved or full-release verified. Creator can test after Pages publication. Environment 002 QA 46890278912 success, Pages 46890325329 success; separate visual feedback pending.
+
+
 - 002 candidates created 2026-12-02: Inferno a2182f7dac64d9d973672dbb1cc88bd9d2f73de8, Snow Summit b986907d6afdf94cb12bac5fb918776d002b8dd8, Savanna Heights 8aef9dc43243878ed080be054ab0f01044072180, separate library environment-lab/library-002.html commit 0fa4206f0ff73da7137c920b97e4029d7e985b6e. Smaller basalt and distant reduced mountains, nearby particles; open snowy ledge, distant peaks, local snowfall slider and birds; deeper savanna valley, narrowed ledge and expanded herds. Independent browser QA commit 21f3d6ad5c1e2f119421d9ce10717cc3cb583f29 run 46890278912 in_progress. No changes to 001, 069 or gameplay. Not yet browser/Pages verified or visually approved. Do not duplicate these builds; check QA and Pages, then Creator visual feedback. Export parked, free replay button overlap separate backlog.
 
 
