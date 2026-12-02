@@ -3,6 +3,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- 2026-12-02 15:17 EET: final 46882729426 completed FAILURE wrapper only; three scenes SUCCESS. H264 720x1280 9.990933s, 86671 bytes, six FFmpeg samples range 0–212, browser samples range 3–211; retry rounds and replacement assertions passed; failure at Free Replay tap intercepted by audioUnlock button. No more export attempts. Export parked; separate UI overlap regression required before gameplay release. 002 authorized independently; automation begins isolated 002 files, preserve 001 and 069. No physical iPhone approval.
+
+
 - **Creator decision 2026-12-02 — latest, supersedes earlier export gate:** One final 069 export QA attempt only. Run 46870412492: all scene jobs passed; actual MP4 independently decoded with FFmpeg and browser preview pixel checks passed, then Retry wait timed out. Test-only commit fe94e1c9f8be7de3bcce9bdc01a8fe02e276b8de restores original hudState after one synthetic completion, explicitly checks viewer closed and logs restart diagnostics. Final run 46882729426 in_progress. If still failing or export tests delay gameplay, defer video export to isolated backlog, preserve 069 editor candidate and 068 reference, continue approved Environment 002 work independently. Do not mark failed QA green or ship unverified export; gameplay/replay regressions still require verification. No physical iPhone test or new independent Codex review. Do not repeat export fixes beyond this attempt.
 
 
