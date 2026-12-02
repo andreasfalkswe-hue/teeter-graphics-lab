@@ -10,6 +10,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Arena 0.70 Menu & Replay — Creator-authorized build, 2026-12-02 18:49 EET
 
+- **Creator physical 070 section 4.4 approval (2026-12-02):** All four camera modes, zoom, playback speed and timeline seeking work; section 4.4 approved functionally. Previously reported Arena Orbit motion and Shibuya background animation defects remain open, as does optional toolbar transparency refinement; no broader correction inferred. Next physical test section 5 export duration, soundtrack, silent export and iPhone save/share. Keep active 070 unchanged.
+
+
 - **Creator physical 070 Replay Editor feedback (2026-12-02):** Section 4.2 fully approved: Hide Tools reliably hides/reopens vertical toolbar even during active recording, no overlapping controls observed, unrestricted free-camera zoom and framing with tools hidden, then reopen to pause recording. Preserve this interaction and vertical layout. Section 4.1 design approved; only explore modestly increased static transparency for 0.71, not animated fade, retain current appearance if readability/visual quality suffers. No new editor features requested. Active 070 unchanged. Section 4.4 and export feedback still in progress.
 
 
