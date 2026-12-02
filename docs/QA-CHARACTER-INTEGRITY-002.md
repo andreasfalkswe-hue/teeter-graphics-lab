@@ -10,3 +10,6 @@ Actions 46816685514, preflight 143239951175: 120 pose steps, 40 draws, 2 flights
 - QA-R02: planned longer stability/performance tests before major integration, including environments, quality settings and sustained motion. Physical iPhone/Safari remains separate.
 - QA-R03: planned teaser raw-render versus encoded-frame comparison, including head-region visual review; decode/SSIM alone not proof.
 - Status: QA001/002 failed; QA003 and R01–R03 planned, not implemented. Run short validated tests on new candidates, longer tests at milestones; periodic monitoring may report existing CI results, not initiate new builds without authorization. Zero-cost scope, protected versions unchanged, no merge. This document on the separate QA branch is the checkpoint; main development tree and protected project docs remain unchanged pending explicit integration approval.
+
+## Creator observation — 2026-12-02
+Across the many playable TEETER versions personally tested, Creator has never observed the female artist's head disappearing. The visible defect has only been observed in the two latest teasers. Prioritize teaser-specific render paths and raw-versus-encoded frames in future QA003; keep gameplay checks as regression controls. This is firsthand observational evidence, not proof that playable versions are defect-free or that MP4 encoding is responsible.
