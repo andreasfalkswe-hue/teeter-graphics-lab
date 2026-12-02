@@ -40,6 +40,9 @@ jobs:
           node --check tools/browser-arena-069.mjs
           node --input-type=module -e 'import fs from "node:fs"; for(const p of ["arena-069-replay-editor.html","arena-play-069-replay.html","environment-lab/shibuya-play-069-replay.html","environment-lab/island-play-069-replay.html"]){for(const m of fs.readFileSync(p,"utf8").matchAll(/<script(?![^>]*type="importmap")[^>]*>([\s\S]*?)<\/script>/g)){const source=m[1].replace(/\bimport\s+[^;]+;/g,"");new Function(source);}}'
 
+      - name: Verify independent video decoder
+        if: matrix.case == 'wrapper'
+        run: ffmpeg -version && ffprobe -version
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8765 >/tmp/arena68.log 2>&1 &
