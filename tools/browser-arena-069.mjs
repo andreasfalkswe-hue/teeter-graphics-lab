@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const mode=process.argv[2]||'wrapper',root='http://127.0.0.1:8765/';
+const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});
+const timeout=120000,wait=(fn,arg)=>page.waitForFunction(fn,arg,{timeout});
+const cdp=await page.context().newCDPSession(page);
+async function jump(f){
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:290,y:510,id:1}]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:290,y:620,id:1}]});
+ await f.waitForFunction(()=>window.arena49.state().phase==='air'||window.arena49.state().count>0,{}, {timeout});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await f.waitForFunction(()=>window.arena49.state().count>=1,{}, {timeout});
+}
+const waitMenu=()=>wait(()=>window.menuLab?.state().ready&&!window.menuLab.state().busy&&window.menuLab.state().intro==='done');
+const waitGame=()=>wait(()=>{const w=document.querySelector('#stage iframe')?.contentWindow;return w?.arena49?.state().playing&&!w.arena49.state().intro&&w.replay68.recording()?.count>=3;});
+const slots=()=>page.evaluate(()=>window.replayStudio68.slots('tester','arena'));
+async function shorten(n){
+ await page.evaluate(n=>{const g=document.querySelector('#stage iframe').contentWindow.integratedGame,orig=g.hudState.bind(g);
+ const events=Array.from({length:10},(_,i)=>({t:i+1,artist:i%2,f:n,p:'tuck',w:0,transfer:false,crash:false}));
+ g.hudState=()=>({...orig(-1),performance62:{elapsed:60,done:true,events,assisted:false}});},n);
+ await page.locator('#result62').waitFor({state:'visible',timeout});
+}
+try{
+ if(mode==='wrapper'){
+  await page.addInitScript(()=>{if(window!==top||localStorage.getItem('test68.seed'))return;localStorage.setItem('test68.seed','1');localStorage.setItem('teeter.careerTest068.profile',JSON.stringify({playerName:'tester'}));localStorage.setItem('teeter.careerTest068.players',JSON.stringify({tester:{xp:3500,completed:8,pb:{arena:2},top:{}}}));});
+  await page.goto(root+'arena-069-replay-editor.html');await page.locator('#soundStart').tap();await waitMenu();
+  assert.equal(await page.evaluate(()=>window.menuLab.state().career066.record.xp),3500);
+  await page.locator('#how68').tap();assert.equal(await page.locator('#howDialog68').isVisible(),true);await page.locator('#howClose68').tap();
+  await page.locator('#enter').tap();await waitGame();await jump(page.frames().find(f=>f.parentFrame()===page.mainFrame()&&f.url().includes('-play-069-replay')));
+  await page.locator('#result62').waitFor({state:'visible',timeout:150000});
+  await wait(()=>window.replayStudio68.state().pending?.saved);
+  let rows=await slots();assert.equal(rows.length,1);assert.ok(rows[0].duration>=55);const old=rows[0].id;
+  await page.locator('#watch68').tap();await wait(()=>window.replayStudio68.state().viewer?.t>0);
+  await page.locator('#play68').tap();await wait(()=>window.replayStudio68.state().viewer?.paused);
+  for(const cam of ['orbit','dynamic']){await page.locator('#cam68').selectOption(cam);await wait(c=>window.replayStudio68.state().viewer?.mode===c,cam);}
+  await page.locator('#seek68').evaluate(el=>{el.value='2';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await wait(()=>Math.abs(window.replayStudio68.state().viewer?.t-2)<.05);
+  await page.locator('#editor69').tap();await page.locator('#cam68').selectOption('free');await page.locator('#speed68').selectOption('.25');await page.locator('#purpose69').selectOption('highlight');
+  await page.locator('#record69').tap();await wait(()=>window.replayEditor69.state().recording==='recording');
+  await page.waitForTimeout(1200);await page.locator('#record69').tap();await wait(()=>window.replayEditor69.state().recording==='paused');assert.equal(await page.evaluate(()=>window.replayStudio68.state().viewer.paused),true);
+  await page.locator('#cam68').selectOption('fixed');await page.locator('#play68').tap();await wait(()=>!window.replayStudio68.state().viewer.paused);assert.equal(await page.evaluate(()=>window.replayEditor69.state().recording),'paused');
+  await page.locator('#record69').tap();await wait(()=>window.replayEditor69.state().recording==='recording');await page.waitForTimeout(1200);await page.locator('#finish69').tap();await wait(()=>window.replayEditor69.state().bytes>0);
+  assert.equal(await page.locator('#download69').isVisible(),true);await page.locator('#preview69').evaluate(v=>{v.muted=true;return v.play().catch(()=>{});});await page.waitForFunction(()=>document.querySelector('#preview69').readyState>=2,{}, {timeout:30000});
+  console.log('Film export',await page.evaluate(()=>window.replayEditor69.state()));await page.locator('#closeViewer68').tap();
+  // Shortened test-only completion for storage/score replacement: actual pose recording, synthetic score events.
+  for(let n=1;n<=2;n++){await page.locator('#resultRetry').tap();await waitGame();await shorten(n);await wait(()=>window.replayStudio68.state().pending?.saved);}
+  rows=await slots();assert.equal(rows.length,3);assert.ok(rows.some(x=>x.id===old));
+  await page.locator('#resultRetry').tap();await waitGame();await shorten(3);
+  await page.locator('#replace68').waitFor({state:'visible',timeout});
+  const prior=(await slots()).map(x=>x.id);await page.locator('#keep68').tap();assert.deepEqual((await slots()).map(x=>x.id),prior);
+  const score=await page.evaluate(()=>window.menuLab.state().career066.record.pb.arena);
+  await page.locator('#save68').tap();await page.locator('#replace68').waitFor({state:'visible',timeout});
+  await page.locator('#replaceList68 button').nth(1).tap();await wait(()=>window.replayStudio68.state().pending?.saved);
+  const after=(await slots()).map(x=>x.id);assert.equal(after.length,3);assert.equal(after[0],prior[0]);assert.notEqual(after[1],prior[1]);assert.equal(after[2],prior[2]);
+  assert.equal(await page.evaluate(()=>window.menuLab.state().career066.record.pb.arena),score);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('teeter.careerTest068.players')).tester.xp),3500);
+  await page.locator('#resultMenu').tap();await waitMenu();await page.locator('#settingsOpen').tap();
+  await wait(()=>document.querySelectorAll('#profileReplays67 button').length===3);
+  await page.locator('#done').tap();await page.locator('#settings').waitFor({state:'hidden',timeout});
+  await page.locator('#mode button[data-mode="free"]').tap();await page.locator('#enter').tap();await waitGame();await page.locator('#freeReplay68').tap();await wait(()=>window.replayStudio68.state().viewer?.t>0);await page.locator('#closeViewer68').tap();await page.locator('#gameExit').tap();await waitMenu();
+  await page.reload();await page.locator('#soundStart').tap();await waitMenu();assert.deepEqual((await slots()).map(x=>x.id),after);
+  assert.deepEqual(errors,[]);console.log('PASS actual timed round, 067 migration, replay viewing/seek/cameras, three slots, keep and replace, profile, free replay, persistence. Replacement scores synthetic.');
+ }else if(mode==='tutorial'){
+  await page.goto(root+'tutorial-lab/001.html');await wait(()=>!document.querySelector('#demo').disabled);
+  await page.locator('#demo').tap();await wait(()=>document.querySelector('#status').textContent.includes('First jump completed'));
+  await page.locator('#next').tap();assert.match(await page.locator('#caption').textContent(),/Somersaults/);
+  await page.locator('#practice').tap();await wait(()=>document.querySelector('#status').textContent.includes('Your turn'));
+  assert.deepEqual(errors,[]);console.log('PASS tutorial first live hop, text steps, manual practice. Audio output not verified.');
+ }else{
+  const path={arena:'arena-play-069-replay.html',city:'environment-lab/shibuya-play-069-replay.html',island:'environment-lab/island-play-069-replay.html'}[mode];assert.ok(path);
+  await page.goto(root+path);await wait(()=>window.teeterBooted&&window.arena49?.ready?.());
+  const cfg={mode:'free',quality:25,gameplayCamera:'dynamic',environment:mode==='arena'?{lighting:2}:{weather:'storm',time:mode==='island'?'dusk':'night'},artists:[{body:50,height:60,face:0,style:0,level:0,id:0},{body:50,height:45,face:0,style:0,level:0,id:0}],sfx:false,replay:true};
+  assert.equal(await page.evaluate(c=>window.integratedGame.start(c),cfg),true);
+  await wait(()=>window.arena49.state().playing&&!window.arena49.state().intro);await jump(page.mainFrame());
+  const result=await page.evaluate(cfg=>{const clip=window.replay68.take(true);if(!clip)return {ok:false};window.testClip68=clip;window.integratedGame.stop();window.integratedGame.start({...cfg,environment:cfg.environment.lighting!==undefined?{lighting:0}:{weather:'clear',time:'day'},replayPlayback:true});return {ok:window.replay68.open(clip),count:clip.count,duration:clip.duration};},cfg);
+  assert.ok(result.ok,JSON.stringify(result));assert.ok(result.count>=3);assert.equal(await page.evaluate(()=>window.testClip68.atmos.length===window.testClip68.count*12),true);
+  for(const end of [false,true]){
+   await page.evaluate(end=>{window.replay68.seek(end?window.testClip68.duration:0);},end);
+   await wait(end=>{const c=window.testClip68,s=window.replay68.sample();if(!s)return false;const k=(end?c.count-1:0)*c.stride;const w=window.replay68.atmosphere(),offset=(end?c.count-1:0)*12;return Math.abs(s.angle-c.data[k+1])<1e-4&&s.nodes.every((n,i)=>Math.abs(n-c.data[k+11+i])<1e-4)&&['cloud','storm','night','lighting','clock','quality','mid','gust','twilight','weatherProgress'].every((name,i)=>Math.abs(w[name]-c.atmos[offset+i])<1e-4);},end);
+  }
+  for(const cam of ['orbit','dynamic','fixed','free']){assert.equal(await page.evaluate(c=>window.replay68.camera(c),cam),true);await wait(c=>window.replay68.state().mode===c,cam);}
+  assert.deepEqual(errors,[]);console.log('PASS real touch, atmosphere and pose capture/seek exact endpoints '+mode,JSON.stringify(result));
+ }
+}finally{await browser.close();}
