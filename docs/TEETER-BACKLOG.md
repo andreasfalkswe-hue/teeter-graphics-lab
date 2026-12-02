@@ -3,6 +3,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- **Creator physical iPhone feedback 0.69 Game Test, 2026-12-02:** ID, XP, PB, old replays, Career score, multiplier (user said multiplayer), Retry and Replay opening confirmed. Portrait/landscape, Dynamic/Orbit available. Arena Orbit camera goes behind grandstand and obscures jumping: constrain camera or prevent occlusion, preserve other environments. Short intended <=10s portrait export became ~40–50s with first ~10s moving and remaining frozen; landscape shorter but still frozen tail. Stop Record responded, then Finish Film offered Share/Download. Phone save and email via native share confirmed. Investigate actual media timestamps, pause/finish latency and final-frame duplication; cause not proven. Export remains experimental, no new build authorization inferred from initial feedback. Preserve accepted gameplay, old saves and 069 candidate. Continue Creator feedback before next build.
+
+
 - **2026-12-02 16:07 EET — Game Test delivered:** Gameplay-only QA 46896413582 completed SUCCESS; Pages 46896475263 completed SUCCESS at descendant 9151af633bb185f7503689cff46ba511042f93d7. Safari candidate https://andreasfalkswe-hue.github.io/teeter-graphics-lab/arena-069-game-test.html . Environment 002 QA and Pages already passed. Export remains parked and experimental; no physical iPhone or Creator visual approval. No duplicate builds. Next action Creator playtest and visual feedback.
 
 
