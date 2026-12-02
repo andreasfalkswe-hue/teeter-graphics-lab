@@ -1127,7 +1127,7 @@ window.integratedGame={
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHands();});
 
 /* Replay Studio 0.68 — capture rendered pose, not input re-simulation. */
-let r68Record=null,r68Playback=null,r68Suspended=false;
+let r68Record=null,r68Playback=null,r68Suspended=false,r68SuspendAt=0;
 const r68Q=new T.Quaternion();
 function r68Nodes(){
  const out=[],seen=new Set(),add=o=>{if(o&&!seen.has(o)){seen.add(o);out.push(o);}};
@@ -1178,7 +1178,7 @@ function r68Camera(mode){
 function r68Open(clip){
  if(!clip||clip.format!==1||!Number.isFinite(clip.duration)||clip.duration<=0||clip.count<2||clip.data?.length!==clip.stride*clip.count)return false;
  const nodes=r68Nodes();if(r68Schema(nodes)!==clip.schema||clip.stride!==11+nodes.length*11)return false;
- r68Record=null;introStart=-1;clearHands();countdown.style.opacity=0;
+ r68Record=null;introStart=-1;presentationStart=performance.now()-3000;presentationMix=1;presentationFrom=1;presentationTo=1;clearHands();countdown.style.opacity=0;
  document.body.classList.add('replay68');const style=document.createElement('style');style.textContent='body.replay68 > :not(canvas):not(script):not(style){display:none!important} body.replay68 canvas{touch-action:none!important}';document.head.append(style);
  let maxDist=10;for(let i=0;i<clip.count;i++){const k=i*clip.stride;maxDist=Math.max(maxDist,Math.hypot(clip.data[k+4]-clip.data[k+7],clip.data[k+6]-clip.data[k+9]));}
  r68Playback={clip,nodes,t:0,paused:true,speed:1,mode:'dynamic',last:0,maxDist};controls.enabled=false;return true;
@@ -1204,6 +1204,6 @@ function r68Draw(now){
  weatherFrame(p.paused?0:delta*p.speed);premium.frame(menuConfig.quality,true,weather.report());
  r.render(scene,camera);
 }
-window.replay68={take:r68Take,open:r68Open,seek:r68Seek,camera:r68Camera,suspend:v=>{r68Suspended=!!v;},pause:v=>{if(r68Playback)r68Playback.paused=!!v;},speed:v=>{if(r68Playback&&[.25,.5,1,2].includes(v))r68Playback.speed=v;},state:()=>r68Playback?{t:r68Playback.t,duration:r68Playback.clip.duration,paused:r68Playback.paused,mode:r68Playback.mode}:null,recording:()=>r68Record?{count:r68Record.frames.length,bad:r68Record.bad}:null};
+window.replay68={take:r68Take,open:r68Open,seek:r68Seek,camera:r68Camera,suspend:v=>{v=!!v;if(v===r68Suspended)return;if(v)r68SuspendAt=performance.now();else if(r68Record?.start!=null)r68Record.start+=performance.now()-r68SuspendAt;r68Suspended=v;},pause:v=>{if(r68Playback)r68Playback.paused=!!v;},speed:v=>{if(r68Playback&&[.25,.5,1,2].includes(v))r68Playback.speed=v;},state:()=>r68Playback?{t:r68Playback.t,duration:r68Playback.clip.duration,paused:r68Playback.paused,mode:r68Playback.mode}:null,sample:()=>{const p=r68Playback;if(!p)return null;return {angle:board.rotation.z,flex:bend.slice(),nodes:p.nodes.flatMap(o=>[...o.position.toArray(),...o.quaternion.toArray(),...o.scale.toArray(),o.visible?1:0])};},recording:()=>r68Record?{count:r68Record.frames.length,bad:r68Record.bad}:null};
 
 </script></html>
