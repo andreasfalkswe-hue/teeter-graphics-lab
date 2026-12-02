@@ -4,6 +4,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Nästa huvudversion 0.71 – obligatorisk planeringspunkt
 
+- **0.71 D CoG first physical feedback, 2026-12-03:** Creator briefly played Arena and observed better rotations for both male and female artists; promising, not extended testing or final approval. Retain B as development direction; no further rotation tuning based on this limited test alone. Automated regression run 46988008102 passed all six jobs at 64e9e16bd6b9d858775738c87455dbe27e3c70b6; Pages 46988052584 succeeded. Remaining extended gameplay, transitions, morphs, replay visuals and physical performance; Shibuya pedestrian defect separate. Keep 071 C reserve.
+
+
 - **Creator visual decision 2026-12-03 — Rotation Lab 0.04 CoG:** Creator reviewed the A/B example and explicitly chose B (dynamic estimated mass center) over fixed pivot A. Lab source `rotation-review-004-cog.html` commit bc77608e6d215bccacd30f3012176741d841fb9c. First workflow 46976749205 numerical checks passed for both current base rigs, tuck/pike and 1/2/3 rotations; fixed-pivot maximum middle-flight offset female tuck 24.85 cm, male 26.67 cm; compensated residual near zero by construction using same approximate estimator, not independent biomechanical validation. Endpoints unchanged in lab; original video encoding step failed missing ffmpeg, fixed workflow commit 5bef423a02367bad4071acf18da394e3c9d4f8e9; frame artifact 15657238675 used for visual A/B. B is approved as motion direction, not blanket approval of gameplay integration. Next isolate current-game pose pipeline and verify takeoff/landing continuity, tuck/opening, both artists, morph ranges, straight/pike/twist and replay equivalence; check physical visuals and performance. Preserve 071 and shared dependencies; no scoring or gameplay timing changes. Shibuya replay pedestrians remain separate open defect.
 
 
