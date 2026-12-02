@@ -1,0 +1,46 @@
+name: Arena 069 Replay Editor QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'arena-069-replay-editor.html'
+      - 'arena-play-069-replay.html'
+      - 'environment-lab/*-play-069-replay.html'
+      - 'menu-lab/climate-replay-069.js'
+      - 'menu-lab/island-dusk-replay-069.js'
+      - 'tools/browser-arena-069.mjs'
+      - '.github/workflows/arena-069-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [wrapper, arena, city, island]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git hash-object arena-066-career-test.html)" = c92ffd688088fb4e8cef797f334992a219dff6ef
+          test "$(git hash-object arena-067-career-profile.html)" = 3bb9357d58f253b1c24fad7e3ede3e0b8de35978
+          test "$(git hash-object arena-play-065-audio.html)" = 98d67b9c6a9242ef27d4706e8d795f101ca4a28f
+          test "$(git hash-object environment-lab/shibuya-play-065-audio.html)" = e4587ef316f28bdfb7b262ecf9d17568f3b85d50
+          test "$(git hash-object environment-lab/island-play-065-audio.html)" = 92789cea50d91a25473b81a65eb70d0f776d30ae
+          test "$(git hash-object audio-065.js)" = de4b99b819e7b0e3b9119ad7cf30d7919f54aae5
+          test "$(git hash-object arena-068-replay-studio.html)" = c51a81c9823423eea4eec804923efd4c24b8417b
+          test "$(git hash-object arena-play-068-replay.html)" = 92fe0654bb4af8bed18d386ddeecd7096be4e730
+          test "$(git hash-object environment-lab/shibuya-play-068-replay.html)" = 90f864b9c90ae0d71afa7860b99f93a0a66a8ed4
+          test "$(git hash-object environment-lab/island-play-068-replay.html)" = 76aa25e6919c9dd34638836b5eb7261c67b0303d
+          node --check tools/browser-arena-069.mjs
+          node --input-type=module -e 'import fs from "node:fs"; for(const p of ["arena-069-replay-editor.html","arena-play-069-replay.html","environment-lab/shibuya-play-069-replay.html","environment-lab/island-play-069-replay.html"]){for(const m of fs.readFileSync(p,"utf8").matchAll(/<script(?![^>]*type="importmap")[^>]*>([\s\S]*?)<\/script>/g)){const source=m[1].replace(/\bimport\s+[^;]+;/g,"");new Function(source);}}'
+
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/arena68.log 2>&1 &
+          node tools/browser-arena-069.mjs ${{ matrix.case }}
