@@ -1,0 +1,116 @@
+name: TEETER character integrity 005 - versioned film correction and paired encoding
+on:
+  pull_request:
+    paths:
+      - .github/workflows/character-integrity-001.yml
+      - tools/character-integrity-001.mjs
+      - tools/character-integrity-encode-005.py
+      - hype-arena-005-qa005.html
+      - environment-lab/teaser-shibuya-007-qa005.html
+      - environment-lab/teaser-island-007-qa005.html
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      QA_CONTROL: '1'
+      QA_SPEC: '{"id":"preflight","kind":"game","file":"arena-play-065-audio.html","sha":"98d67b9c6a9242ef27d4706e8d795f101ca4a28f","quality":25,"seconds":4}'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node --check tools/character-integrity-001.mjs
+      - name: Both artists positive baseline and injected negative controls
+        run: |
+          python3 -m http.server 8765 >/tmp/character-integrity-server.log 2>&1 &
+          node tools/character-integrity-001.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa005-preflight
+          path: evidence/preflight/
+          retention-days: 7
+  integrity:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: arena25
+            spec: '{"id":"arena25","kind":"game","file":"arena-play-065-audio.html","sha":"98d67b9c6a9242ef27d4706e8d795f101ca4a28f","quality":25,"seconds":300}'
+          - id: arena100
+            spec: '{"id":"arena100","kind":"game","file":"arena-play-065-audio.html","sha":"98d67b9c6a9242ef27d4706e8d795f101ca4a28f","quality":100,"seconds":300}'
+          - id: shibuya100
+            spec: '{"id":"shibuya100","kind":"game","file":"environment-lab/shibuya-play-065-audio.html","sha":"e4587ef316f28bdfb7b262ecf9d17568f3b85d50","quality":100,"seconds":300}'
+          - id: island100
+            spec: '{"id":"island100","kind":"game","file":"environment-lab/island-play-065-audio.html","sha":"92789cea50d91a25473b81a65eb70d0f776d30ae","quality":100,"seconds":300}'
+          - id: teaser-arena
+            spec: '{"id":"teaser-arena","kind":"teaser","file":"hype-arena-005.html","sha":"28fcb434752e707c893b3b73fac5a097fa05a9d9","frames":237}'
+          - id: teaser-city
+            spec: '{"id":"teaser-city","kind":"teaser","file":"environment-lab/teaser-shibuya-007.html","sha":"bacbad205d11dbc579871ddd5ab20263bf057c5d","frames":156}'
+          - id: teaser-island
+            spec: '{"id":"teaser-island","kind":"teaser","file":"environment-lab/teaser-island-007.html","sha":"58c4b800c151bcd90801bb0c3135da5c6268297e","frames":456}'
+          - id: moon
+            spec: '{"id":"moon","kind":"moon","file":"hype-arena-005.html","sha":"28fcb434752e707c893b3b73fac5a097fa05a9d9","frames":919}'
+    env:
+      QA_SPEC: ${{ matrix.spec }}
+      QA_ID: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Check protected entry and syntax
+        run: |
+          test "$(git hash-object arena-065-audio.html)" = bf3d9060c638a101f3bd7554eb8482573cd1c520
+          test "$(git hash-object arena-061.html)" = 6111d66579c94e6b7d3065b7c35df9fc6aa5be9a
+          test "$(git hash-object arena-062-audio-b.html)" = b9a41994980ffa889d9a65b21feb0434a7555810
+          node --check tools/character-integrity-001.mjs
+      - name: Real game/rendering source with test-only browser instrumentation
+        run: |
+          python3 -m http.server 8765 >/tmp/character-integrity-server.log 2>&1 &
+          node tools/character-integrity-001.mjs
+      - name: Encode and compare every variant separately
+        if: always()
+        run: python3 tools/character-integrity-encode-005.py
+      - name: Upload evidence even if integrity check failed
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrity-${{ matrix.id }}
+          path: evidence/${{ matrix.id }}/
+          if-no-files-found: warn
+          retention-days: 7
+  existing-mp4:
+    needs: preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Decode original released teasers and extract visual review frames
+        run: |
+          mkdir -p evidence
+          for p in teeter-teaser-007.mp4 teeter-teaser-007-instagram.mp4 teeter-moon-005.mp4 teeter-moon-005-instagram.mp4; do
+            test -s "$p"
+            ffprobe -v error -show_streams -show_format -of json "$p" > "evidence/$p.json"
+            ffmpeg -hide_banner -loglevel error -i "$p" -f null -
+            mkdir -p "evidence/$p-frames"
+            ffmpeg -hide_banner -loglevel error -i "$p" -vf "fps=2,scale=540:-2" "evidence/$p-frames/%04d.png"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-mp4-visual-review
+          path: evidence/
+          retention-days: 7
