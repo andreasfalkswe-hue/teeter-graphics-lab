@@ -1,0 +1,60 @@
+name: Rust Lab 001
+on:
+  push:
+    branches: [lab/rust-001]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32-unknown-unknown
+      - run: rustc --edition=2021 --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=3 -C panic=abort rust-lab/physics.rs -o rust-lab/physics.wasm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const {instance:{exports:w}}=await WebAssembly.instantiate(fs.readFileSync('rust-lab/physics.wasm'));
+          let max=0;
+          for(let n=1;n<=3;n++)for(let i=0;i<=1000;i++){
+            const p=i/1000,h=1+n*.6,u=Math.min(1,p/.18,(1-p)/.18);
+            const ref=[4*h*p*(1-p),n*6.283185307179586*p,u*u*(3-2*u),p];
+            const out=new Float64Array(w.memory.buffer,w.sample(p,h,n),4);
+            for(let j=0;j<4;j++){assert(Number.isFinite(out[j]));max=Math.max(max,Math.abs(out[j]-ref[j]));}
+          }
+          assert(max<1e-12);console.log('3003 samples, maximum difference',max);
+          JS
+      - run: npm install --no-save playwright three@0.180.0 && npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8765 >/tmp/rust-lab-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium,webkit} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          for(const engine of [chromium,webkit]){
+            const browser=await engine.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:390,height:844}});
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            await page.route('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',r=>r.fulfill({path:'node_modules/three/build/three.module.js',contentType:'text/javascript'}));
+            await page.route('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.js',r=>r.fulfill({path:'node_modules/three/build/three.core.js',contentType:'text/javascript'}));
+            await page.goto('http://127.0.0.1:8765/rust-lab/');
+            await page.waitForFunction(()=>window.rustLab);
+            await page.click('#bench');
+            assert.match(await page.locator('#stats').innerText(),/Max avvikelse: 0(?:\n|$)/);
+            assert.deepEqual(errors,[]);
+            await page.screenshot({path:'rust-lab/'+engine.name()+'.png'});
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-lab-001
+          path: |
+            rust-lab/index.html
+            rust-lab/physics.wasm
+            rust-lab/*.png
