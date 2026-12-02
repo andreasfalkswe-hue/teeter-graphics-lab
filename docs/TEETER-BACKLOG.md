@@ -3,6 +3,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## 0.69 QA gate before Environment 002 — Creator authorized
 
+- **Additional Creator 069 feedback:** Arena normal gameplay Orbit already uses an arena-specific higher, inside-stadium camera; replay Orbit should reuse its actual constraints, not alter accepted gameplay camera. On return from gameplay, all settings/advanced/profile nested panels must reset collapsed while preserving selected values and saved data. Creator reports duplicated ID/Profile/Replay controls and excessive space. Proposed (not yet approved): single compact Player Profile entry with name edit, XP, level, PB, Top3 and replay library; remove duplicate replay/profile entries, retain Settings and Advanced Settings. Await further feedback/design approval before implementing.
+
+
 - **Creator physical iPhone feedback 0.69 Game Test, 2026-12-02:** ID, XP, PB, old replays, Career score, multiplier (user said multiplayer), Retry and Replay opening confirmed. Portrait/landscape, Dynamic/Orbit available. Arena Orbit camera goes behind grandstand and obscures jumping: constrain camera or prevent occlusion, preserve other environments. Short intended <=10s portrait export became ~40–50s with first ~10s moving and remaining frozen; landscape shorter but still frozen tail. Stop Record responded, then Finish Film offered Share/Download. Phone save and email via native share confirmed. Investigate actual media timestamps, pause/finish latency and final-frame duplication; cause not proven. Export remains experimental, no new build authorization inferred from initial feedback. Preserve accepted gameplay, old saves and 069 candidate. Continue Creator feedback before next build.
 
 
