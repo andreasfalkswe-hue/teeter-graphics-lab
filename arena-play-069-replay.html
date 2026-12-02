@@ -1146,7 +1146,7 @@ function r68Begin(config){
  r68Record=null;
  if(config.replayPlayback||config.replay===false)return;
  const nodes=r68Nodes();if(!nodes.length)return;
- r68Record={nodes,schema:r68Schema(nodes),frames:[],atmos:[],start:null,last:-Infinity,config:structuredClone(config),bad:0,free:config.mode!=='career'&&config.mode!=='competition'};
+ r68Record={nodes,schema:r68Schema(nodes),frames:[],atmos:[],camRot:[],start:null,last:-Infinity,config:structuredClone(config),bad:0,free:config.mode!=='career'&&config.mode!=='competition'};
 }
 function r68Capture(now){
  const rec=r68Record;if(!rec||!playing||introStart>=0||document.hidden)return;
@@ -1160,8 +1160,8 @@ function r68Capture(now){
   let k=11;
   for(const o of rec.nodes){o.position.toArray(data,k);o.quaternion.toArray(data,k+3);o.scale.toArray(data,k+7);data[k+10]=o.visible?1:0;k+=11;}
   if(!data.every(Number.isFinite)){rec.bad++;return;}
-  rec.frames.push(data);rec.atmos.push(r69Keys.map(k=>Number(r69Weather?.[k]??0)).concat([0,0]));rec.last=t;
-  if(rec.free)while(rec.frames.length>1&&(t-rec.frames[0][0]>60||rec.frames.length>1500)){rec.frames.shift();rec.atmos.shift();}
+  rec.frames.push(data);rec.camRot.push(camera.quaternion.toArray());rec.atmos.push(r69Keys.map(k=>Number(r69Weather?.[k]??0)).concat([0,0]));rec.last=t;
+  if(rec.free)while(rec.frames.length>1&&(t-rec.frames[0][0]>60||rec.frames.length>1500)){rec.frames.shift();rec.atmos.shift();rec.camRot.shift();}
  }catch(e){rec.bad++;console.warn('Replay capture',String(e));}
 }
 function r68Take(stop=true){
@@ -1170,7 +1170,7 @@ function r68Take(stop=true){
  const first=rec.frames[0][0],last=rec.frames.at(-1)[0],stride=rec.frames[0].length;
  const data=new Float32Array(stride*rec.frames.length);
  rec.frames.forEach((f,i)=>{data.set(f,i*stride);data[i*stride]-=first;});
- return {format:1,schema:rec.schema,stride,count:rec.frames.length,duration:last-first,data,config:rec.config,sourceStart:first,atmos:new Float32Array(rec.atmos.flat()),atmosStride:12};
+ return {format:1,schema:rec.schema,stride,count:rec.frames.length,duration:last-first,data,config:rec.config,sourceStart:first,atmos:new Float32Array(rec.atmos.flat()),atmosStride:12,camRotation:new Float32Array(rec.camRot.flat())};
 }
 function r68Seek(t){if(!r68Playback)return false;r68Playback.t=Math.max(0,Math.min(r68Playback.clip.duration,Number(t)||0));return true;}
 function r68Camera(mode){
@@ -1199,10 +1199,11 @@ function r68Draw(now){
  if(p.mode==='free'){controls.enabled=true;controls.update();}
  else{
   controls.enabled=false;
-  if(p.mode==='fixed'){controls.target.set(0,Math.max(2.6,p.maxDist*.20),0);camera.position.set(1.0,controls.target.y+3.0,p.maxDist*1.12);camera.fov=48;}
+  if(p.mode===c.config?.gameplayCamera){controls.target.set(mix(7),targetY,mix(9));camera.position.set(mix(4),mix(5),mix(6));camera.fov=mix(10);}
+  else if(p.mode==='fixed'){controls.target.set(0,Math.max(2.6,p.maxDist*.20),0);camera.position.set(1.0,controls.target.y+3.0,p.maxDist*1.12);camera.fov=48;}
   else if(p.mode==='orbit'){const yaw=.16+p.t*.18;controls.target.set(0,targetY,0);camera.position.set(Math.sin(yaw)*rad*1.1,targetY+Math.max(3,rad*.28),Math.cos(yaw)*rad*1.1);camera.fov=52;}
   else{controls.target.set(mix(7),targetY,mix(9));camera.position.set(Math.sin(.16)*rad+mix(7),Math.max(targetY+1.4,mix(5)),Math.cos(.16)*rad+mix(9));camera.fov=mix(10);}
-  camera.updateProjectionMatrix();camera.lookAt(controls.target);
+  camera.updateProjectionMatrix();if(p.mode===c.config?.gameplayCamera&&c.camRotation?.length===c.count*4){camera.quaternion.fromArray(c.camRotation,lo*4).slerp(r68Q.fromArray(c.camRotation,hi*4),u);}else camera.lookAt(controls.target);
  }
  scene.updateMatrixWorld(true);
  weatherFrame(p.paused?0:delta*p.speed);premium.frame(menuConfig.quality,true,weather.report());
