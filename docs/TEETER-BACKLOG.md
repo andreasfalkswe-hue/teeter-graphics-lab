@@ -10,6 +10,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Arena 0.70 Menu & Replay — Creator-authorized build, 2026-12-02 18:49 EET
 
+- **Creator physical 070 Shibuya Free Mode replay/editor observation (2026-12-02):** Creator likes vertical toolbar, but it partially covers right-side jumping artist; increase transparency modestly while preserving legibility and touch access in next candidate. After playing under 30s, opening Free Replay, pausing recording, selecting Free Camera and zooming on male artist, pedestrians at crossing appear to walk in place. Uploaded `TEETER-1796233444641.mp4` inspected via sampled frames: 20.933s H264 512x910 30fps as received, pedestrian positions appear substantially static across multiple samples while artists move; cause unverified, received resolution may reflect upload processing. Reproduce in ordinary replay and editor before/after record pause, seek, camera switch, across all playback speeds; compare actual pedestrian world positions and limb motion, traffic and other animated environments (Castaway wildlife etc.) against gameplay. Investigate replay environment clock/translation vs gait time; no assumption that bug affects other scenes or gameplay. Keep approved gameplay and 070 test unchanged; no full section 3/4/5 approval inferred.
+
+
 - **Creator physical 0.70 test — section 2 (2026-12-02):** Gameplay approved 3/3: controls, jumps and scoring work as before; new Free Mode Replay button placement is better; sound and perceived performance feel normal. No gameplay corrections requested. Sections 1 and 2 passed (7/19 checklist items). Replay, Replay Editor and export feedback pending. Preserve active 070 candidate; no performance optimization requested.
 
 
