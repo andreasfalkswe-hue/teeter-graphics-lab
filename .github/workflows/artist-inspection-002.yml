@@ -1,0 +1,78 @@
+name: Artist inspection 002 QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - menu-lab/artist-005.html
+      - artist-motion-002.html
+      - .github/workflows/artist-inspection-002.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 >/tmp/artist-inspection.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import {chromium} from 'playwright';
+          for(const [path,sha] of Object.entries({'menu-lab/artist-004.html':'c2697dfb3c5c8d0dac3aed70731d6e7bdeef6976','artist-motion-001.html':'874a5c27be51f58872a5ed155aa07ecb84a1f885','arena-play-071c-replay.html':'418544f260b190ef7fb73a944ab95f4be6488332'}))assert.equal(execFileSync('git',['hash-object',path],{encoding:'utf8'}).trim(),sha);
+          for(const path of ['menu-lab/artist-005.html','artist-motion-002.html'])for(const m of fs.readFileSync(path,'utf8').matchAll(/<script(.*?)>([\s\S]*?)<\/script>/g)){if(m[1].includes('importmap'))continue;if(m[1].includes('module')){fs.writeFileSync('/tmp/check.mjs',m[2]);execFileSync('node',['--check','/tmp/check.mjs']);}else new Function(m[2]);}
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:852,height:393},hasTouch:true,deviceScaleFactor:1});
+          const errors=[],results=[];page.on('pageerror',e=>errors.push(String(e)));
+          try{
+            for(const variant of [1,2]){
+              await page.goto('http://127.0.0.1:8765/menu-lab/artist-005.html?v0='+variant+'&v1='+variant);
+              await page.waitForFunction(()=>window.artistLab?.state().ready,{},{timeout:90000});
+              for(const i of [0,1]){
+                await page.locator('#artistPick').selectOption(i+':'+variant);
+                await page.waitForFunction(i=>{const s=window.artistLab.state();return s.selected===i&&s.models[i].canvasHeight>300&&s.models[i].canvasWidth>800;},i);
+                assert.equal(await page.locator('.controls').isVisible(),false);
+                const before=await page.evaluate(i=>window.artistLab.state().models[i].cameraDistance,i);
+                await page.locator('#zoomIn').click();
+                const after=await page.evaluate(i=>window.artistLab.state().models[i].cameraDistance,i);
+                assert.ok(after<before);
+                await page.locator('#fullView').click();
+                await page.locator('#toggleFit').click();assert.equal(await page.locator('.controls').isVisible(),true);
+                await page.locator('#toggleFit').click();assert.equal(await page.locator('.controls').isVisible(),false);
+                await page.locator('#playFit').click();await page.waitForTimeout(1000);
+                assert.equal(await page.evaluate(()=>window.artistLab.state().fitPlaying),true);
+                await page.screenshot({path:'evidence/design-'+variant+'-'+i+'.png'});
+                await page.locator('#playFit').click();assert.equal(await page.evaluate(()=>window.artistLab.state().fitPlaying),false);
+                results.push({variant,i,before,after});
+              }
+            }
+            await page.goto('http://127.0.0.1:8765/artist-motion-002.html');
+            await page.waitForFunction(()=>window.integratedLab?.ready()&&window.artistMotionLab,{},{timeout:90000});
+            assert.equal(await page.locator('#artistMotionDetails').isVisible(),false);
+            const box=await page.locator('#artistMotionControls').boundingBox();assert.ok(box.y>300);
+            await page.locator('#artistMotionToggle').click();assert.equal(await page.locator('#artistMotionDetails').isVisible(),true);
+            await page.locator('#artistLevelTest').fill('0');await page.locator('#artistMotionToggle').click();
+            assert.equal(await page.locator('#artistMotionDetails').isVisible(),false);
+            await page.evaluate(()=>window.sequenceLab.start(-2));await page.locator('#labCompact').click();
+            await page.waitForFunction(()=>window.artistMotionLab.report().active);
+            assert.equal(await page.evaluate(()=>window.artistMotionLab.report().level),0);
+            await page.screenshot({path:'evidence/motion-hidden.png'});
+            await page.locator('#artistMotionToggle').click();assert.equal(await page.locator('#artistMotionDetails').isVisible(),true);
+            assert.equal(await page.locator('#labDetails').isVisible(),false);
+            await page.screenshot({path:'evidence/motion-controls.png'});
+            assert.deepEqual(errors,[]);
+          }finally{fs.writeFileSync('evidence/report.json',JSON.stringify({results,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artist-inspection-002
+          path: evidence/
