@@ -1,0 +1,40 @@
+name: Arena 066 Career candidate
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'arena-066-career-test.html'
+      - 'tools/browser-arena-066.mjs'
+      - '.github/workflows/arena-066-career.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git hash-object arena-065-audio.html)" = bf3d9060c638a101f3bd7554eb8482573cd1c520
+          test "$(git hash-object arena-play-065-audio.html)" = 98d67b9c6a9242ef27d4706e8d795f101ca4a28f
+          test "$(git hash-object environment-lab/shibuya-play-065-audio.html)" = e4587ef316f28bdfb7b262ecf9d17568f3b85d50
+          test "$(git hash-object environment-lab/island-play-065-audio.html)" = 92789cea50d91a25473b81a65eb70d0f776d30ae
+          test "$(git hash-object audio-065.js)" = de4b99b819e7b0e3b9119ad7cf30d7919f54aae5
+          test "$(git hash-object performance-062.js)" = 35047e484b9f7134bd0516778df746d1eb6a7fb7
+          node --check tools/browser-arena-066.mjs
+  browser:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/arena66.log 2>&1 &
+          node tools/browser-arena-066.mjs
