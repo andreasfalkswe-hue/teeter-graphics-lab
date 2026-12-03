@@ -6,8 +6,16 @@ for(const [p,sha] of Object.entries(protectedFiles))assert.equal(execFileSync('g
 for(const p of ['arena-072a-artists.html',...Object.values(paths)])for(const m of fs.readFileSync(p,'utf8').matchAll(/<script(.*?)>([\s\S]*?)<\/script>/g)){if(m[1].includes('importmap')||m[1].includes('src='))continue;if(m[1].includes('module')){fs.writeFileSync('/tmp/artist-072.mjs',m[2]);execFileSync('node',['--check','/tmp/artist-072.mjs']);}else new Function(m[2]);}
 fs.mkdirSync('evidence',{recursive:true});if(kind==='static'){console.log('PASS source syntax and frozen references');process.exit(0);}
 const browser=await (browserName==='webkit'?webkit.launch():chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']}));
-const errors=[],p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1,isMobile:true});p.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});const wait=(f,a)=>p.waitForFunction(f,a,{timeout});
+const errors=[],p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1,isMobile:true});p.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});p.on('requestfailed',r=>console.log('REQUEST FAILED',r.url(),r.failure()?.errorText));p.on('response',r=>{if(r.status()>=400)console.log('HTTP ERROR',r.status(),r.url());});p.on('console',m=>{if(['error','warning'].includes(m.type()))console.log('BROWSER',m.type(),m.text().slice(0,1200));});
+const wait=async(f,a)=>{try{return await p.waitForFunction(f,a,{timeout});}catch(e){for(const frame of p.frames()){try{console.log('START DIAGNOSTIC',frame.url(),JSON.stringify(await frame.evaluate(()=>({ready:document.readyState,booted:window.teeterBooted??false,arenaReady:window.arena49?.ready?.()??false,info:document.getElementById('info')?.textContent??null,bodyText:document.body?.innerText?.slice(0,700),menu:window.menuLab?.state?.()?.lastError??null,webgl2:!!document.createElement('canvas').getContext('webgl2')}))));}catch(err){console.log('FRAME DIAGNOSTIC ERROR',String(err));}}await p.screenshot({path:'evidence/'+kind+'-'+browserName+'-timeout.png',timeout:15000}).catch(()=>{});throw e;}};
 try{
+ // Keep production CDN URLs unchanged. For deterministic CI, serve the exact pinned
+ // Three.js npm version locally rather than making every browser depend on jsDelivr.
+ if(fs.existsSync('node_modules/three/build/three.module.js'))await p.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async route=>{
+  const relative=new URL(route.request().url()).pathname.split('/three@0.180.0/')[1];if(!relative||relative.includes('..'))return route.abort();
+  const file='node_modules/three/'+relative;if(!fs.existsSync(file))return route.abort();
+  await route.fulfill({status:200,body:fs.readFileSync(file),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});
+ });
  if(kind==='menu'){
    await p.goto(root+'arena-072a-artists.html');await p.locator('#soundStart').click({timeout});await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab.state().ready&&!window.menuLab.state().busy);
    const f=p.frames().find(f=>f.parentFrame()===p.mainFrame()&&f.url().includes('arena-play-072a'));assert.ok(f);
