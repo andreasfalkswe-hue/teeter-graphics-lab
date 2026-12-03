@@ -1,0 +1,33 @@
+name: Verify live Rust 004 Pages candidate
+on:
+  push:
+    branches: [lab/rust-004]
+    paths: ['.github/workflows/verify-rust-004-pages.yml']
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8a2571ed9dacaf009b881c9a39f3728cd768287c
+      - name: Confirm deployed candidate files match exact tested publication
+        run: |
+          set -euo pipefail
+          root=https://andreasfalkswe-hue.github.io/teeter-graphics-lab
+          files=(arena-071d-rust004.html arena-play-071d-rust004.html environment-lab/shibuya-play-071d-rust004.html environment-lab/island-play-071d-rust004.html rust-lab-004/engine.js rust-lab-004/physics.wasm)
+          for f in "${files[@]}"; do
+            ok=0
+            for i in {1..18}; do
+              if curl --fail --silent --show-error --location --max-time 10 "$root/$f" -o /tmp/live-rust004 && cmp -s /tmp/live-rust004 "$f"; then
+                echo "PASS live HTTP exact bytes: $f"
+                ok=1
+                break
+              fi
+              sleep 5
+            done
+            test "$ok" = 1
+          done
+          echo '9a2feeeea44bb5c801f57b540afc215fbd159145a2c983e65f219b7b43dcb052  /tmp/live-rust004' | sha256sum -c
