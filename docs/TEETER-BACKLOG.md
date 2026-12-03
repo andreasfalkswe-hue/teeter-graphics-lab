@@ -4,6 +4,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Nästa huvudversion 0.71 – obligatorisk planeringspunkt
 
+- **Full Rust R006 board graphics, 2026-12-03:** R005 live run 47098612037 passed original asset extraction and Bevy WASM compile; browser verification pending. Separate Rust repo branch `port/r006-board` at 3430dfe39596bb39c105f00d2a41f47f2f225404 adds live deformation of original plank vertices, recomputed normals and original pad height/tilt from authoritative Rust bend + ring, no simulation rules changed. Native gate 47099704226 passed 24/24 and wasm32 library check. Live gate 47099778263 running, not yet verified. See `docs/R006-BOARD-CHECKPOINT.md` in Rust repo. Next check both live gates and correct any failures before progressing. Earlier builds unchanged, no public playable release, replay deferred.
+
+
 - **Full Rust R004 verified / R005 live integration, 2026-12-03:** R004 run 47091681605 passed, 170 original joint rotations max error 0.00069053395 rad (<0.04°), live CoG residual 0.0000000021702238 m, touch/hop/landing. R005 native 22/22 previously passed. `port/r005-secondary` source 5f65ba31c447104366c6923e07f5fa57978a9660 integrates handoffs, air/landing channels, balance, head response and six original ponytail segments into Bevy; 20px version. Live test 47098612037 running, no claim of pass or new public game yet. See `docs/R005-SECONDARY-CHECKPOINT.md` in Rust repo. Remaining exact animation trace parity, sole/crash/morph/head-follow, board flex geometry, environments and full game functions. Replay deferred, comparison builds unchanged.
 
 
