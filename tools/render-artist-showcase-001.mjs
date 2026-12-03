@@ -64,27 +64,27 @@ const hook=
  'const hypeKind="arena";let hypePlan=[];let hypeActive=false,hypeClock=0,hypePrevCount=0,hypeLandings=[],hypeFlight=-1,hypeSolveAt=-1,hypeCmd=0,hypeTw=0,hypeFailures=0,hypeLastForward=false,hypeLastTransfer=false,hypeComplete=false,hypeStretchPeak=0;'+control+
  String.raw`
  let filmClock=0,filmFrame=0,filmChecks=0,filmSamples=0;
- const vec=new T.Vector3(),pt=new T.Vector3();
+ const filmVec=new T.Vector3(),filmPt=new T.Vector3();
  function filmInspect(){
   if(!hypeActive)return;
   // Same renderer and 100% quality. No post effects, captions, UI or fake models.
   const yaw=FILM_YAW+.22*Math.sin(filmFrame/450*Math.PI*2);
-  const targetY=4.25,dist=10.6;
+  const targetY=4.65,dist=11.6;
   camera.position.set(Math.sin(yaw)*dist,targetY+1.25,Math.cos(yaw)*dist);
   camera.fov=61;camera.updateProjectionMatrix();camera.lookAt(0,targetY,0);camera.updateMatrixWorld(true);
   scene.updateMatrixWorld(true);
   for(const body of bodies){
    if(!body.valid)throw Error('Missing real artist rig');
    body.pivot.updateWorldMatrix(true,true);
-   const p=body.pivot.getWorldPosition(vec);
+   const p=body.pivot.getWorldPosition(filmVec);
    if(!p.toArray().every(Number.isFinite)||p.length()>20)throw Error('Invalid artist root');
    for(const [bone] of body.rest){if(!bone.matrixWorld.elements.every(Number.isFinite))throw Error('Nonfinite bone '+bone.name);}
    body.model.traverse(o=>{
     if(!o.isMesh||!o.visible||!o.geometry?.attributes?.position)return;
     const pos=o.geometry.attributes.position;
     for(let i=0;i<pos.count;i+=Math.max(1,Math.floor(pos.count/16))){
-     o.getVertexPosition(i,pt);pt.applyMatrix4(o.matrixWorld);
-     if(!pt.toArray().every(Number.isFinite)||pt.length()>35)throw Error('Invalid posed vertex '+o.name+' '+filmFrame);
+     o.getVertexPosition(i,filmPt);filmPt.applyMatrix4(o.matrixWorld);
+     if(!filmPt.toArray().every(Number.isFinite)||filmPt.length()>35)throw Error('Invalid posed vertex '+o.name+' '+filmFrame);
      filmSamples++;
     }
    });
@@ -101,7 +101,7 @@ const hook=
    introStart=-1;countdown.style.display='none';nextHint.style.display='none';
    // Crucial QA005 fix: the initial synthetic press must have a finite duration.
    Object.assign(game,{j:1,phase:'press',t:.19,duration:.78+1.57,angle:limit,rot:0,tw:0,count:0,quality:1,energy:1,streak:8,landFlip:0,landTwist:0,pressAt:filmClock,launchAt:filmClock,nextSide:null,transfer:false});
-   for(let n=0;n<100;n++)weather.tick(.1);
+   if(typeof presentationMix!=='undefined'){presentationFrom=presentationTo=presentationMix=1;presentationStart=filmClock-4000;}for(let n=0;n<100;n++)weather.tick(.1);
    hypePlan=plan;hypeActive=true;
    return window.integratedGame.artist009();
   },
@@ -116,6 +116,7 @@ fs.mkdirSync('frames',{recursive:true});
 const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const config={mode:'free',quality:100,gameplayCamera:'dynamic',sfx:false,sfxVolume:0,replay:false,artists:cfg.pair.map(artistId=>({artistId,body:50,height:50,face:0,style:0,level:100})),environment:cfg.env};
 const plans=[
+ [[1,0,1,0],[2,1,0,0],[2,2,0,1],[2,1,0,0],[3,0,0,0],[2,2,0,0],[3,1,0,0]],
  [[2,1,0,0],[1,0,1,0],[2,2,0,0],[3,0,0,0],[2,1,0,0],[2,2,0,0],[1,0,1,0]],
  [[2,1,0,0],[1,0,1,0],[2,1,0,0],[2,0,0,0],[2,2,0,0],[1,0,1,0],[2,1,0,0]],
  [[2,0,0,0],[2,1,0,0],[1,0,1,0],[2,1,0,0],[2,0,0,0],[2,1,0,0],[2,0,0,0]]
@@ -133,7 +134,7 @@ async function open(plan){
  assert.deepEqual(s.artists.map(a=>a.id),cfg.pair);return {page,errors};
 }
 function valid(s,plan){
- return s.count>=4&&s.landings.length>=4&&s.landings.filter(l=>l.flips>1.8).length>=2&&s.landings.some(l=>Math.abs(l.twists)>.8)&&s.landings.every((l,i)=>Math.abs(l.flips-plan[i][0])<.20&&Math.abs(Math.abs(l.twists)-plan[i][1])<.25&&l.forward===!!plan[i][2]&&l.transfer===!!plan[i][3])&&s.phase!=='failure';
+ return s.count>=4&&s.landings.length===s.count&&s.landings.filter(l=>l.flips>1.8).length>=2&&s.landings.some(l=>Math.abs(l.twists)>.8)&&s.landings.every((l,i)=>Math.abs(l.flips-plan[i][0])<.20&&Math.abs(Math.abs(l.twists)-plan[i][1])<.25&&l.forward===!!plan[i][2]&&l.transfer===!!plan[i][3])&&s.phase!=='failure';
 }
 const attempts=[];
 try{
