@@ -1,0 +1,84 @@
+name: Artist identity 008
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - menu-lab/artist-008.html
+      - .github/workflows/artist-identity-008.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 >/tmp/artist-008-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import {chromium,webkit} from 'playwright';
+          const path='menu-lab/artist-008.html';
+          assert.equal(execFileSync('git',['hash-object','menu-lab/artist-007.html'],{encoding:'utf8'}).trim(),'9eebfc41cd29fce1240f0848996ab5736db75d0b');
+          for(const m of fs.readFileSync(path,'utf8').matchAll(/<script(.*?)>([\s\S]*?)<\/script>/g)){if(m[1].includes('importmap'))continue;if(m[1].includes('module')){fs.writeFileSync('/tmp/artist-008.mjs',m[2]);execFileSync('node',['--check','/tmp/artist-008.mjs']);}else new Function(m[2]);}
+          const errors=[],results=[],bench=[];
+          for(const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]){
+            const browser=await launcher.launch(engine==='chromium'?{args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{}); 
+            try{
+              const page=await browser.newPage({viewport:{width:393,height:740},hasTouch:true,deviceScaleFactor:1});
+              page.on('pageerror',e=>errors.push(engine+': '+String(e)));
+              await page.goto('http://127.0.0.1:8765/'+path+'?v0=1&v1=2');await page.waitForFunction(()=>window.artistLab?.state().ready,{},{timeout:90000});
+              const probe=async(i,id,pose='stand')=>{
+                const s=await page.evaluate(()=>window.artistLab.state()),p=await page.evaluate(()=>window.artistLab.pixelProbe()),sec=await page.evaluate(()=>window.artistLab.secondaryReport());
+                assert.equal(s.error,null);assert.equal(s.selected,i);assert.equal(s.artists[i].id,id);
+                assert.ok(p&&p.variant===id&&p.count>500&&p.fraction>.015&&p.fraction<.8&&p.drawCalls>0&&p.triangles>100,JSON.stringify(p));
+                assert.ok(sec.finite&&Math.abs(sec.angle)<=.460001);
+                if(i===0&&id===1)assert.equal(sec.chains,8);
+                if(i===1&&id===2)assert.equal(sec.skirtVertices,132);
+                const m=s.models[i];assert.ok(m.heightCm>150&&m.heightCm<205&&m.outfits.filter(x=>x.garment).length===2&&m.outfits.every(x=>x.finite&&x.rig),JSON.stringify(m));
+                results.push({engine,i,id,pose,...p,...sec});console.log('PASS',JSON.stringify({engine,i,id,pose,coverage:p.fraction,kind:sec.kind,angle:sec.angle,calls:p.drawCalls}));
+              };
+              for(const [i,id] of [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]]){
+                await page.locator('#artistPick').selectOption(i+':'+id);
+                await page.waitForFunction(({i,id})=>{const s=window.artistLab.state();return s.selected===i&&s.artists[i].id===id&&s.models[i]?.drawCalls>0;},{i,id});
+                await probe(i,id);
+                if(id&&engine==='chromium'){const shot=await page.screenshot({path:'evidence/'+engine+'-'+i+'-'+id+'.jpg',type:'jpeg',quality:55});console.log('VISUAL_'+i+'_'+id+' '+shot.toString('base64'));}
+                if(id){
+                  await page.locator('#toggleFit').click();
+                  for(const value of [0,100,50]){
+                    await page.locator('#bodyShape').fill(String(value));await page.locator('#height').fill(String(value));
+                    for(const pose of ['stand','tuck','pike','twist']){await page.locator('#poseTest').selectOption(pose);await probe(i,id,pose);}
+                  }
+                  await page.locator('#poseTest').selectOption('stand');await page.locator('#toggleFit').click();
+                  await page.locator('#playFit').click();await page.waitForTimeout(800);await probe(i,id,'animation');await page.locator('#playFit').click();
+                }
+                if((i===0&&id===1)||(i===1&&id===2)){
+                  await page.locator('#playFit').click();
+                  for(const enabled of [false,true,true,false]){
+                    await page.evaluate(on=>window.artistLab.setSecondary(on),enabled);
+                    const sample=await page.evaluate(async()=>{let start=performance.now(),last=start,max=0,frames=0,intervals=[],angle=0;return await new Promise(resolve=>{const step=now=>{const r=window.artistLab.secondaryReport();angle=Math.max(angle,Math.abs(r.angle));if(frames){intervals.push(now-last);max=Math.max(max,now-last);}last=now;frames++;if(now-start>=3400){intervals.sort((a,b)=>a-b);resolve({fps:(frames-1)*1000/(now-start),p95:intervals[Math.floor(intervals.length*.95)],max,angle});}else requestAnimationFrame(step);};requestAnimationFrame(step);});});
+                    assert.ok(sample.fps>0&&Number.isFinite(sample.p95)&&sample.angle<=.460001);
+                    if(!enabled)assert.equal(sample.angle,0);
+                    bench.push({engine,i,id,enabled,...sample});console.log('BENCH',JSON.stringify(bench.at(-1)));
+                  }
+                  assert.ok(bench.filter(b=>b.engine===engine&&b.i===i&&b.id===id&&b.enabled).some(b=>b.angle>.025));
+                  await page.locator('#playFit').click();await page.evaluate(()=>window.artistLab.setSecondary(true));
+                }
+              }
+              assert.deepEqual(errors,[]);
+            }finally{await browser.close();fs.writeFileSync('evidence/report.json',JSON.stringify({results,bench,errors},null,2));}
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artist-identity-008
+          path: evidence/
