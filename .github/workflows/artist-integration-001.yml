@@ -1,0 +1,84 @@
+name: Artist Integration 001
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - menu-lab/artist-system-009.js
+      - menu-lab/artist-009.html
+      - artist-integration-001*.html
+      - .github/workflows/artist-integration-001.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 >/tmp/artist-integration-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import {chromium,webkit} from 'playwright';
+          const root='http://127.0.0.1:8765/', timeout=90000;
+          for(const [p,sha] of Object.entries({'arena-play-071d-replay.html':'48f7f152cc4f5a1e738817614bffcdfbd9e7bf88','arena-play-071d-rust003.html':'da864c27e4d98f3758cc321ff654ce1b3f8d9407','menu-lab/artist-008.html':'051ce58577ea9ac48162d0e5aa28e9dcbc4b8860'}))assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),sha,p);
+          for(const path of ['menu-lab/artist-009.html','artist-integration-001-js.html','artist-integration-001-rust.html','artist-integration-001.html'])for(const m of fs.readFileSync(path,'utf8').matchAll(/<script(.*?)>([\s\S]*?)<\/script>/g)){if(m[1].includes('importmap')||m[1].includes('src='))continue;if(m[1].includes('module')){fs.writeFileSync('/tmp/artist-integration.mjs',m[2]);execFileSync('node',['--check','/tmp/artist-integration.mjs']);}else new Function(m[2]);}
+          fs.copyFileSync('menu-lab/artist-system-009.js','/tmp/artist-system-009.mjs');execFileSync('node',['--check','/tmp/artist-system-009.mjs']);
+          const chromiumArgs={args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']},results=[];
+          for(const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]){
+            const browser=await launcher.launch(engine==='chromium'?chromiumArgs:{});
+            try{
+              const p=await browser.newPage({viewport:{width:393,height:740},hasTouch:true,deviceScaleFactor:1});
+              const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+              await p.goto(root+'menu-lab/artist-009.html?v0=1&v1=2');await p.waitForFunction(()=>window.artistLab?.state().ready,{},{timeout});
+              for(const [i,id,cm] of [[0,0,179],[0,1,187],[0,2,181],[1,0,170],[1,1,172],[1,2,163]]){
+                await p.locator('#artistPick').selectOption(i+':'+id);
+                const x=await p.evaluate(()=>({s:window.artistLab.state(),p:window.artistLab.pixelProbe(),sec:window.artistLab.secondaryReport()}));assert.equal(x.s.error,null);assert.equal(x.s.artists[i].body,50);assert.equal(x.s.artists[i].height,50);assert.equal(x.s.models[i].heightCm,cm);assert.ok(x.p.fraction>.015&&x.sec.finite,JSON.stringify(x));
+                await p.screenshot({path:'evidence/design-'+engine+'-'+i+'-'+id+'.jpg',type:'jpeg',quality:65});results.push({engine,stage:'design',i,id,cm,coverage:x.p.fraction});console.log('DESIGN',JSON.stringify(results.at(-1)));
+              }
+              await p.evaluate(()=>window.artistLab.setArtists([{id:1,body:50,height:50},{id:2,body:50,height:50}]));assert.equal(await p.evaluate(()=>window.artistLab.state().artists[0].id),1);
+              assert.deepEqual(errors,[]);await p.close();
+            }finally{await browser.close();}
+          }
+          const browser=await chromium.launch(chromiumArgs);
+          try{
+            for(const engine of ['js','rust']){
+              const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+              const cdp=await p.context().newCDPSession(p),errors=[];p.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});
+              const wait=(fn,arg)=>p.waitForFunction(fn,arg,{timeout});
+              await p.goto(root+'artist-integration-001-'+engine+'.html');await wait(()=>window.teeterBooted&&window.arena49?.ready?.());
+              const cfg=(a,b,level)=>({mode:'free',quality:25,gameplayCamera:'dynamic',environment:{lighting:2},artists:[{id:a,body:50,height:50,face:0,style:0,level},{id:b,body:50,height:50,face:0,style:0,level}],sfx:false,replay:true,secondaryMotion:true});
+              for(const [a,b] of [[0,0],[2,1],[1,2],[0,0],[1,2]]){
+                await p.evaluate(c=>window.menuScene.apply(c),cfg(a,b,100));await wait(k=>window.integratedGame.artist009().pair===k,a+':'+b);
+                const m=await p.evaluate(()=>({artist:window.integratedGame.artist009(),menu:window.menuScene.report()}));assert.equal(m.artist.artists.length,2);assert.ok(m.artist.artists.every(x=>x.finite));assert.equal(m.artist.artists[0].canonicalHeight,1.79);assert.equal(m.artist.artists[1].canonicalHeight,1.70);assert.ok(m.artist.drawCalls>0);
+                if(a===1&&b===2){assert.equal(m.artist.artists[0].chains,8);assert.equal(m.artist.artists[1].skirtVertices,132);}
+              }
+              const c=cfg(1,2,0);
+              assert.equal(await p.evaluate(c=>window.integratedGame.start(c),c),true);await wait(()=>window.arena49.state().playing&&!window.arena49.state().intro);
+              await p.waitForTimeout(500);
+              await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:290,y:510,id:1}]});
+              await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:290,y:620,id:1}]});
+              await wait(()=>{const x=window.integratedGame.cog(),m=window.integratedGame.artist009().motion;return x&&x.gate>.999&&m?.air>=0&&m.restoreError===0;});
+              const sample=await p.evaluate(()=>({cog:window.integratedGame.cog(),artist:window.integratedGame.artist009(),state:window.arena49.state(),fps:window.integratedGame.hudState().fps}));
+              assert.ok(sample.cog.rawCm>0&&sample.cog.residualCm<.1&&sample.cog.offset.every(Number.isFinite));assert.deepEqual(sample.artist.motion.levels,[0,0]);assert.ok(sample.artist.motion.changed>=4&&sample.artist.motion.restoreError===0);assert.ok(sample.artist.motion.gaze.every(x=>Number.isFinite(x.pitch)&&Number.isFinite(x.yaw)));
+              await p.screenshot({path:'evidence/flight-'+engine+'.jpg',type:'jpeg',quality:65});
+              await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wait(()=>window.arena49.state().count>=1);
+              const clip=await p.evaluate(c=>{const clip=window.replay68.take(true);if(!clip)return {ok:false};window.testClip009=clip;window.integratedGame.stop();window.integratedGame.start({...c,replayPlayback:true});return {ok:window.replay68.open(clip),count:clip.count,schema:clip.schema.slice(0,35),duration:clip.duration};},c);assert.ok(clip.ok&&clip.count>=3&&clip.schema.startsWith('artists009:1:2|'),JSON.stringify(clip));
+              for(const end of [false,true]){await p.evaluate(end=>window.replay68.seek(end?window.testClip009.duration:0),end);await wait(end=>{const c=window.testClip009,s=window.replay68.sample();if(!s)return false;const k=(end?c.count-1:0)*c.stride;return s.nodes.every((n,i)=>Math.abs(n-c.data[k+11+i])<1e-4);},end);}
+              assert.deepEqual(errors,[]);results.push({engine,stage:'game',sample,clip});console.log('GAME',JSON.stringify({engine,cog:sample.cog,motion:sample.artist.motion,clip,fps:sample.fps}));await p.close();
+            }
+          }finally{await browser.close();fs.writeFileSync('evidence/report.json',JSON.stringify(results,null,2));}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artist-integration-001
+          path: evidence/
