@@ -1,0 +1,33 @@
+name: Verify public R011 Safari bytes
+on:
+  push:
+    branches: [lab/r011-safari-publish]
+    paths: ['.github/workflows/verify-r011-safari.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: andreasfalkswe-hue/teeter-rust-edition
+          ref: b8274e1418a5536bbf34d76c069c9bf14452f40f
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p /tmp/public-r011
+          base=https://andreasfalkswe-hue.github.io/teeter-graphics-lab
+          for i in {1..60}; do
+            if curl -fsSL --max-time 15 "$base/safari-r011/" -o /tmp/public-r011/index-check.html && grep -q 'R011 – Rust/Bevy Integration Lab' /tmp/public-r011/index-check.html; then break; fi
+            sleep 5
+          done
+          grep -q 'R011 – Rust/Bevy Integration Lab' /tmp/public-r011/index-check.html
+          while read -r hash file; do
+            mkdir -p "/tmp/public-r011/$(dirname "$file")"
+            curl -fsSL --retry 3 "$base/$file" -o "/tmp/public-r011/$file"
+            echo "$hash  /tmp/public-r011/$file" | sha256sum -c -
+          done < r011-safari-sha256.txt
+          curl -fsSI "$base/safari-r011/teeter_bg.wasm" | grep -i 'content-type: application/wasm'
+          echo 'PASS public Safari candidate matches all ten tested files'
