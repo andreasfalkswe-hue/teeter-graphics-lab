@@ -68,7 +68,7 @@ html=replace(html,'r68Capture(now);r.render(scene,camera);','r68Capture(now);if(
 const hook=
  'const hypeKind="arena";let hypePlan=[];let hypeActive=false,hypeClock=0,hypePrevCount=0,hypeLandings=[],hypeFlight=-1,hypeSolveAt=-1,hypeCmd=0,hypeTw=0,hypeFailures=0,hypeLastForward=false,hypeLastTransfer=false,hypeComplete=false,hypeStretchPeak=0;'+control+
  String.raw`
- let filmClock=0,filmFrame=0,filmChecks=0,filmSamples=0;
+ let filmClock=0,filmFrame=0,filmChecks=0,filmSamples=0,filmHair=[];
  const filmVec=new T.Vector3(),filmPt=new T.Vector3();
  function filmInspect(){
   if(!hypeActive)return;
@@ -84,7 +84,7 @@ const hook=
    const p=body.pivot.getWorldPosition(filmVec);
    if(!p.toArray().every(Number.isFinite)||p.length()>20)throw Error('Invalid artist root');
    for(const [bone] of body.rest){if(!bone.matrixWorld.elements.every(Number.isFinite))throw Error('Nonfinite bone '+bone.name);}
-   body.model.traverse(o=>{
+   body.pivot.traverse(o=>{
     if(!o.isMesh||!o.visible||!o.geometry?.attributes?.position)return;
     const pos=o.geometry.attributes.position;
     for(let i=0;i<pos.count;i+=Math.max(1,Math.floor(pos.count/16))){
@@ -107,12 +107,19 @@ const hook=
    // Crucial QA005 fix: the initial synthetic press must have a finite duration.
    Object.assign(game,{j:1,phase:'press',t:.19,duration:.78+1.57,angle:limit,rot:0,tw:0,count:0,quality:1,energy:1,streak:8,landFlip:0,landTwist:0,pressAt:filmClock,launchAt:filmClock,nextSide:null,transfer:false});
    if(typeof presentationMix!=='undefined'){presentationFrom=presentationTo=presentationMix=1;presentationStart=filmClock-4000;}for(let n=0;n<100;n++)weather.tick(.1);
+   filmHair=bodies.map(body=>{
+    const report=hair011Report(body);
+    const expected=({'male-middle':'man-bun','male-swept':'anime-sweep'})[body.profile.id]??null;
+    if(report.style!==expected||!report.finite)throw Error('003D hair style mismatch');
+    if(expected&&(!report.fit||report.meshes<2||report.triangles<100||report.fit.hits<10||report.fit.blonde!==(expected==='anime-sweep')))throw Error('003D hair fit missing');
+    return {id:body.profile.id,...report};
+   });
    hypePlan=plan;hypeActive=true;
    return window.integratedGame.artist009();
   },
   step(draw){filmFrame++;filmClock+=1000/30;window.__filmDraw=draw;window.__filmStep=true;
     try{frame(filmClock)}finally{window.__filmStep=false}
-    return {frame:filmFrame,phase:game.phase,count:game.count,energy:game.energy,landings:hypeLandings.slice(),checks:filmChecks,samples:filmSamples,canvas:[r.domElement.width,r.domElement.height],pair:window.integratedGame.artist009().pair,quality:menuConfig.quality};
+    return {frame:filmFrame,phase:game.phase,count:game.count,energy:game.energy,landings:hypeLandings.slice(),checks:filmChecks,samples:filmSamples,hair:filmHair,canvas:[r.domElement.width,r.domElement.height],pair:window.integratedGame.artist009().pair,quality:menuConfig.quality};
   }
  };
 `;
@@ -169,7 +176,7 @@ try{
   fs.writeFileSync('frames/'+String(i).padStart(4,'0')+'.png',bytes);
   if(i%30===0||i===selection.frames-1){hashes.push(crypto.createHash('sha256').update(bytes).digest('hex'));console.log(id,i,state.count,state.phase);}
  }
- assert.ok(valid(state,selection.plan));assert.equal(state.checks,selection.frames);assert.ok(state.samples>0);assert.deepEqual(errors,[]);assert.ok(new Set(hashes).size>=10);
+ assert.ok(valid(state,selection.plan));assert.equal(state.checks,selection.frames);assert.ok(state.samples>0);assert.deepEqual(errors,[]);assert.ok(new Set(hashes).size>=10);assert.deepEqual(state.hair,selection.state.hair);
  fs.writeFileSync('capture.json',JSON.stringify({id,pair:cfg.pair,environment:cfg.env,source:cfg.path,sourceBlob:cfg.sha,artistBlob:'9e6008ff49b505e285fcc9b11eb90d6ad3484218',hairLock:'003D',hairBlob:'3394e015fdfb9844bc4129aae90c17cbb6995d6c',frames:selection.frames,fps:30,quality:100,state,plan:selection.plan,hashes,visualApproval:'pending'},null,2));
  await page.close();
  // Exact first official trailer logo and typography, isolated from the game.
