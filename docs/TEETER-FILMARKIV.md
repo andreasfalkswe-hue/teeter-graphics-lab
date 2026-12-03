@@ -10,7 +10,16 @@ Beslut 2026-12-03 EET: Creator vill att alla slutprodukter sparas utanför tidsb
 | Official Trailer 1.0 | [Godkänd webbfilm](../teeter-official-trailer.html) i GitHub; ChatGPT Library: TEETER Filmarkiv/Slutgodkända/TEETER_Official_Trailer_Instagram.mp4 | Webbfil blob 41b3c0760be2a07c7b4af89033a6a1415e1f395d; befintlig MP4-kopia 40 262 810 byte bevarad, inte självständigt verifierad mot slutgodkänd Instagram-export. |
 
 ## Övrigt bevarat filmmaterial
-Privata Library-mappen TEETER Filmarkiv/Reserver och referenser innehåller Cinematic Reveal 001 samt Artist Showcase Arena/Shibuya/Castaway 003D (fyra MP4). TEETER Filmarkiv/Sound Lab 001 innehåller fem tidigare levererade MP4 (intro, menu, arena, shibuya, island). Samtliga elva filer i arkivet verifierade som befintliga Library-poster med förväntade namn och storlekar. Flytt inom Library, inte omrendering, ingen borttagning eller ny publik uppladdning. Inga nya checksummor för Library-filerna beräknade i detta moment.
+Privata Library-mappen TEETER Filmarkiv/Reserver och referenser innehåller Cinematic Reveal 001 samt Artist Showcase Arena/Shibuya/Castaway 003D (fyra MP4). TEETER Filmarkiv/Sound Lab 001 innehåller fem tidigare levererade MP4 (intro, menu, arena, shibuya, island). Samtliga ursprungliga elva filer i arkivet verifierade som befintliga Library-poster med förväntade namn och storlekar. Flytt inom Library, inte omrendering, ingen borttagning eller ny publik uppladdning. Inga nya checksummor för Library-filerna beräknade i detta moment.
+
+## Komplett kopia av godkända exporter (2026-12-03)
+Även Teaser 007 och Moon 005 har kopierats byte-oförändrade från sina verifierade Actions-ZIP till Library-mappen Slutgodkända; befintliga Git-versionerade MP4 kvarstår. 15 MP4 totalt i privata arkivet. Följande fyra original extraherades utan omkodning, SHA256 beräknades och ffprobe bekräftade H.264, 30 fps:
+- teeter-moon-005.mp4: 6 281 616 byte, 540×960, 49 s, SHA256 b51e104f784b4389936acdcabe2c60b783ad084b43f7bead76898ae1156a98bd
+- teeter-moon-005-instagram.mp4: 18 594 451 byte, 1080×1920, 49 s, SHA256 9bdfd574cf071a676e15936f528fe660cda19221c48e61c888b86e3fca1514db
+- teeter-teaser-007.mp4: 7 364 626 byte, 540×960, 42,4 s, SHA256 27518f4c58578c9349e9c6a6cdc90f78bc6233803273aaa8f114340df18bf7ae
+- teeter-teaser-007-instagram.mp4: 23 816 649 byte, 1080×1920, 42,4 s, SHA256 ae0831c17c7580ebf86bd59cd352f785566e9793fa15793e3c251788033880ec
+
+Källartefakter 15498956848, 15496817719, 15432377071. Uppladdningar bekräftade; bibliotekets filstorlekar kontrollerade, inte separat SHA256 av återhämtade Library-kopior. Official Trailer befintlig MP4-kopia fortfarande ej oberoende matchad mot slutgodkänd Instagram-export. [Privat filmarkiv](https://chatgpt.com/library/d/6b1194cbb9148191850aae85c69f273e).
 
 ## Permanent arbetsregel för varje framtida slutleverans
 - Spel, labb, miljöer, modeller och källkod sparas som vanliga versionsfiler i GitHub. Actions-artifacts är tillfälliga mellanprodukter; retention kan variera (t.ex. 7 eller 30 dagar). De är inte enda arkivet för godkända filmer eller unika värdefulla labbexporter.
