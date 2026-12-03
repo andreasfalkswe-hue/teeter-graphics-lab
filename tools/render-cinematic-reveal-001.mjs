@@ -97,7 +97,7 @@ html=replace(html,'r68Capture(now);r.render(scene,camera);','r68Capture(now);if(
 const hook=
  'const hypeKind="arena";let hypePlan=[];let hypeActive=false,hypeClock=0,hypePrevCount=0,hypeLandings=[],hypeFlight=-1,hypeSolveAt=-1,hypeCmd=0,hypeTw=0,hypeFailures=0,hypeLastForward=false,hypeLastTransfer=false,hypeComplete=false,hypeStretchPeak=0;'+control+
  String.raw`
- let filmClock=0,filmFrame=0,filmChecks=0,filmSamples=0,filmHair=[],filmCamera=[];
+ let filmClock=0,filmFrame=0,filmChecks=0,filmSamples=0,filmHair=[],filmCamera=[],filmTarget=null;
  const filmVec=new T.Vector3(),filmPt=new T.Vector3();
  function filmInspect(){
   if(!hypeActive)return;
@@ -121,7 +121,7 @@ const hook=
   // ends at a sampled apex; physics still runs and lands in the validation.
   if(style===1){yaw=-.75+1.15*ease(0,4.6,t);}
   const dist=T.MathUtils.lerp(style===1?2.45:3.1,style===2||style===5?15.3:12.8,pull);
-  const target=close.clone().lerp(wide,pull);
+  const desired=close.clone().lerp(wide,pull);if(!filmTarget)filmTarget=desired.clone();else filmTarget.lerp(desired,pull<.23?.55:.22);const target=filmTarget.clone();
   const lift=T.MathUtils.lerp(.18,style===2||style===5?6.2:2.6,pull);
   camera.fov=T.MathUtils.lerp(39,59,pull);camera.updateProjectionMatrix();
   camera.position.set(target.x+Math.sin(yaw)*dist,target.y+lift,target.z+Math.cos(yaw)*dist);
@@ -172,7 +172,7 @@ const hook=
   },
   step(draw){filmFrame++;const slow=FILM_HERO&&game.count===1&&game.phase==='air'&&game.t/game.duration>.29&&game.t/game.duration<.68?.42:1;filmClock+=1000/30*slow;window.__filmDraw=draw;window.__filmStep=true;
     try{frame(filmClock)}finally{window.__filmStep=false}
-    return {frame:filmFrame,phase:game.phase,count:game.count,energy:game.energy,landings:hypeLandings.slice(),checks:filmChecks,samples:filmSamples,hair:filmHair,camera:filmCamera.at(-1),canvas:[r.domElement.width,r.domElement.height],pair:window.integratedGame.artist009().pair,quality:menuConfig.quality};
+    return {frame:filmFrame,phase:game.phase,count:game.count,energy:game.energy,landings:hypeLandings.slice(),checks:filmChecks,samples:filmSamples,hair:filmHair,camera:filmCamera.at(-1),canvas:[r.domElement.width,r.domElement.height],pair:window.integratedGame.artist009().pair,quality:menuConfig.quality,weather:weather.report()};
   }
  };
 `;
@@ -239,7 +239,7 @@ try{
   if(id==='savanna'&&state.camera.subject==='female-circus'&&state.camera.flight===1&&state.camera.phase==='air'&&Math.abs(state.camera.progress-.60)<(heroApex?heroApex.error:1))heroApex={frame:i,error:Math.abs(state.camera.progress-.60)};
   if(i%15===0||i===selection.frames-1){cameraSamples.push(state.camera);hashes.push(crypto.createHash('sha256').update(bytes).digest('hex'));console.log(id,i,state.count,state.phase);}
  }
- assert.ok(valid(state,selection.plan));assert.equal(state.checks,selection.frames);assert.ok(state.samples>0);assert.deepEqual(errors,[]);assert.ok(new Set(hashes).size>=8);assert.ok(Math.max(...cameraSamples.map(c=>c.yaw))-Math.min(...cameraSamples.map(c=>c.yaw))>1,'Camera did not orbit');if(id==='savanna')assert.ok(heroApex&&heroApex.error<.04,'Missing Circus apex');assert.deepEqual(state.hair,selection.state.hair);
+ assert.ok(valid(state,selection.plan));if(id==='city')assert.ok(state.weather.timeMode==='day'&&state.weather.weatherMode==='storm'&&state.weather.nightBlend<.05,'Shibuya must be storm/day');assert.equal(state.checks,selection.frames);assert.ok(state.samples>0);assert.deepEqual(errors,[]);assert.ok(new Set(hashes).size>=8);assert.ok(Math.max(...cameraSamples.map(c=>c.yaw))-Math.min(...cameraSamples.map(c=>c.yaw))>1,'Camera did not orbit');if(id==='savanna')assert.ok(heroApex&&heroApex.error<.04,'Missing Circus apex');assert.deepEqual(state.hair,selection.state.hair);
  fs.writeFileSync('capture.json',JSON.stringify({id,pair:cfg.pair,environment:cfg.env,source:cfg.path,sourceBlob:cfg.sha,artistBlob:'9e6008ff49b505e285fcc9b11eb90d6ad3484218',hairLock:'003D',hairBlob:'3394e015fdfb9844bc4129aae90c17cbb6995d6c',worldPath,worldBlob:worldSha,heroApex,frames:selection.frames,fps:30,quality:100,state,plan:selection.plan,hashes,cameraSamples,visualApproval:'pending'},null,2));
  await page.close();
 
