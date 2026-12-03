@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save playwright
+      - run: npm install --no-save playwright three@0.180.0
       - run: node tools/check-072-artists.mjs static
   browser:
     needs: static
@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 22
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         include:
           - {case: menu, engine: chromium}
@@ -47,7 +48,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save playwright
+      - run: npm install --no-save playwright three@0.180.0
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Exercise actual new artist integration
         env:
