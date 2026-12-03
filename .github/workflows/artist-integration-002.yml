@@ -1,0 +1,92 @@
+name: Artist Integration 002
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - menu-lab/artist-system-010.js
+      - artist-integration-002*.html
+      - .github/workflows/artist-integration-002.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 >/tmp/artist-002-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import {chromium,webkit} from 'playwright';
+          const root='http://127.0.0.1:8765/',timeout=90000;
+          for(const [p,sha] of Object.entries({'arena-play-071d-replay.html':'48f7f152cc4f5a1e738817614bffcdfbd9e7bf88','arena-play-071d-rust003.html':'da864c27e4d98f3758cc321ff654ce1b3f8d9407','artist-integration-001-js.html':'53aa46cb382665c8f4ffa6a12887f336b30f9c4e','artist-integration-001-rust.html':'2feb61d547c1507a343ab88471cb4319d97bfad8','artist-integration-001.html':'d93e16cb60d2eff3b68d995bf4ee3bb25d6a94bb','menu-lab/artist-system-009.js':'8e16cdddd36acfa6691eb725285ce9d4e870b566'}))assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),sha,p);
+          for(const p of ['artist-integration-002.html','artist-integration-002-js.html','artist-integration-002-rust.html'])for(const m of fs.readFileSync(p,'utf8').matchAll(/<script(.*?)>([\s\S]*?)<\/script>/g)){if(m[1].includes('importmap')||m[1].includes('src='))continue;if(m[1].includes('module')){fs.writeFileSync('/tmp/artist-002.mjs',m[2]);execFileSync('node',['--check','/tmp/artist-002.mjs']);}else new Function(m[2]);}
+          fs.copyFileSync('menu-lab/artist-system-010.js','/tmp/artist-system-010.mjs');execFileSync('node',['--check','/tmp/artist-system-010.mjs']);
+          const ids=['male-middle','male-dreads','male-swept','female-middle','female-puff','female-circus'],results=[];
+          const options={args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']};
+          const cfg=(a,b)=>({mode:'free',quality:25,gameplayCamera:'dynamic',environment:{lighting:2},artists:[{artistId:a,body:20,height:30,face:0,style:0,level:0},{artistId:b,body:80,height:70,face:0,style:0,level:100}],sfx:false,replay:true,secondaryMotion:true});
+          for(const [browserName,launcher] of [['chromium',chromium],['webkit',webkit]]){
+            const browser=await launcher.launch(browserName==='chromium'?options:{});
+            try{
+              const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1});
+              const errors=[];p.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});
+              await p.goto(root+'artist-integration-002.html');
+              await p.waitForFunction(()=>!document.querySelector('#start').disabled,{},{timeout});
+              const f=p.frames().find(f=>f.parentFrame()===p.mainFrame()&&f.url().includes('artist-integration-002-js'));
+              assert.ok(f);
+              for(const [a,b] of [['male-dreads','male-swept'],['female-puff','female-circus'],['female-middle','male-middle']]){
+                // Select an available alternative first if necessary.
+                if(await p.locator('#female').inputValue()===a)await p.locator('#female').selectOption(ids.find(x=>x!==a&&x!==b));
+                await p.locator('#male').selectOption(a);await p.locator('#female').selectOption(b);
+                await f.waitForFunction(k=>window.integratedGame.artist009().pair===k,a+':'+b,{timeout});
+                assert.equal(await p.locator('#female option[value="'+a+'"]').isDisabled(),true);
+                assert.equal(await p.locator('#male option[value="'+b+'"]').isDisabled(),true);
+              }
+              await p.locator('#bm').fill('24');await p.locator('#bf').fill('76');await p.locator('#swap').click();
+              assert.equal(await p.locator('#male').inputValue(),'male-middle');assert.equal(await p.locator('#female').inputValue(),'female-middle');assert.equal(await p.locator('#bm').inputValue(),'76');assert.equal(await p.locator('#bf').inputValue(),'24');
+              const all=await f.evaluate(async ids=>{const m=await import('./menu-lab/artist-system-010.js');let good=0,bad=0;for(const a of ids)for(const b of ids){const v=m.normalizePair([{artistId:a},{artistId:b}]);if(v)good++;else bad++;}return {good,bad,invalid:m.normalizePair([{artistId:'unknown'},{artistId:ids[1]}])===null};},ids);assert.deepEqual(all,{good:30,bad:6,invalid:true});
+              assert.deepEqual(errors,[]);results.push({browserName,menu:true,...all});console.log('MENU',JSON.stringify(results.at(-1)));
+              await p.close();
+            }finally{await browser.close();}
+          }
+          const browser=await chromium.launch(options);
+          try{
+            for(const engine of ['js','rust']){
+              const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+              const cdp=await p.context().newCDPSession(p),errors=[];p.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});
+              const wait=(fn,arg)=>p.waitForFunction(fn,arg,{timeout});
+              await p.goto(root+'artist-integration-002-'+engine+'.html');await wait(()=>window.teeterBooted&&window.arena49?.ready?.());
+              for(const a of ids)for(const b of ids){const c=cfg(a,b);const ok=await p.evaluate(c=>window.menuScene.apply(c),c);assert.equal(ok,a!==b);if(a===b){assert.equal(await p.evaluate(c=>window.integratedGame.start(c),c),false);continue;}await wait(k=>window.integratedGame.artist009().pair===k,a+':'+b);const m=await p.evaluate(()=>window.integratedGame.artist009());assert.deepEqual(m.artists.map(x=>x.id),[a,b]);assert.deepEqual(m.artists.map(x=>x.slot),[0,1]);assert.ok(m.artists.every(x=>x.finite));}
+              console.log('PAIRS',engine,'30 valid scene builds, 6 duplicate start rejections');
+              for(const [a,b] of [['male-dreads','male-swept'],['female-puff','female-circus'],['female-circus','male-dreads']]){
+                // New page for each real flight/replay to avoid stale replay playback state.
+                const q=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const qcdp=await q.context().newCDPSession(q);q.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});const w=(fn,arg)=>q.waitForFunction(fn,arg,{timeout});
+                await q.goto(root+'artist-integration-002-'+engine+'.html');await w(()=>window.teeterBooted&&window.arena49?.ready?.());
+                const c=cfg(a,b);assert.equal(await q.evaluate(c=>window.integratedGame.start(c),c),true);await w(()=>window.arena49.state().playing&&!window.arena49.state().intro);await q.waitForTimeout(500);
+                await qcdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:290,y:510,id:1}]});await qcdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:290,y:620,id:1}]});
+                await w(()=>{const x=window.integratedGame.cog(),m=window.integratedGame.artist009().motion;return x&&x.gate>.999&&m?.air>=0&&m.gaze?.some(g=>g.following)&&m.restoreError===0&&m.gazeRestoreError===0;});
+                const sample=await q.evaluate(()=>({cog:window.integratedGame.cog(),m:window.integratedGame.artist009(),state:window.arena49.state()}));const g=sample.m.motion.gaze.find(g=>g.following);assert.ok(/hips|pelvis/i.test(g.targetBone));assert.ok(g.target.every(Number.isFinite)&&g.from.every(Number.isFinite));assert.ok(g.pitch<=.420001&&g.pitch>=-.350001);assert.ok(sample.cog.residualCm<.1);assert.deepEqual(sample.m.motion.levels,[0,100]);assert.equal(g.partner,a);assert.equal(g.artist,b);
+                await q.screenshot({path:'evidence/'+engine+'-'+a+'-'+b+'.jpg',type:'jpeg',quality:65});
+                await qcdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await w(()=>window.arena49.state().count>=1);
+                const clip=await q.evaluate(c=>{const clip=window.replay68.take(true);if(!clip)return {ok:false};window.testClip010=clip;window.integratedGame.stop();window.integratedGame.start({...c,replayPlayback:true});return {ok:window.replay68.open(clip),count:clip.count,schema:clip.schema.split('|')[0],duration:clip.duration};},c);assert.ok(clip.ok&&clip.count>=3&&clip.schema==='artists010:'+a+':'+b,JSON.stringify(clip));
+                for(const end of [false,true]){await q.evaluate(end=>window.replay68.seek(end?window.testClip010.duration:0),end);await w(end=>{const c=window.testClip010,s=window.replay68.sample();if(!s)return false;const k=(end?c.count-1:0)*c.stride;return s.nodes.every((n,i)=>Math.abs(n-c.data[k+11+i])<1e-4);},end);}
+                results.push({engine,a,b,gaze:g,clip,cogResidual:sample.cog.residualCm});console.log('GAME',JSON.stringify(results.at(-1)));await q.close();
+              }
+              assert.deepEqual(errors,[]);await p.close();
+            }
+          }finally{await browser.close();fs.writeFileSync('evidence/report.json',JSON.stringify(results,null,2));}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artist-integration-002
+          path: evidence/
