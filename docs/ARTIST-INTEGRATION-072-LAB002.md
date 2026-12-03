@@ -1,0 +1,12 @@
+# Artist Integration Lab 002 – nästa version efter 071D
+Creator feedback: stående artist tittar för högt upp; följ flygande artists midja/bäcken genom hela flygningen, även transfer. Ingen dubblerad artistidentitet. Tillåt valfri unik artist på respektive sida, inklusive två män och två kvinnor.
+## Bygge
+- `menu-lab/artist-system-010.js` blob 286e7b65cc0038e708da2cf1f6b65c3db5a5e86e, gemensamt för båda motorspåren, återanvänder skyddad 009 för katalog, utseende och secondary motion.
+- `artist-integration-002-js.html` blob 9e6008ff49b505e285fcc9b11eb90d6ad3484218.
+- `artist-integration-002-rust.html` blob cc64154e7ff595810f30031a5b271d1f23711553.
+- `artist-integration-002.html` blob 831eaaaf04a54251672416e6fe24ea9f144c198c; [testlänk](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/artist-integration-002.html).
+- Två artistplatser A/B; globalt unika artist-ID, 30 ordnade kombinationer, dubblettval avvisas även i engine API. Swap tar med body/height. Slotidentitet behålls när artisterna byter fysiska sidor under hopp. Replay schema artists010 med slotidentitet; äldre schema läses via separat legacy-väg, ännu ej verifierad. Per-artist manlig individuellt hoppkadens, inte delad mellan två män.
+- Gaze: bäckenets bone world position efter renderhöjd och CoG; gamla extra airborne support head-offsets avstängda; neutral head rest + dämpad pitch/yaw. Preliminärt pitch-tak .42 rad (24.1°), nedåt -.35 rad, yaw ±.65; kontrollera visuellt på iPhone. Ingen destinationsblandning under flygning: följ midjan hela tiden enligt senaste Creator-instruktion. Artist Level-benoffset före CoG, gaze efter CoG, båda återställs efter rendering.
+- Spelsteget, pose, kontakt, landningsberäkningar och CoG-funktion identiska med Lab001 i båda motorerna; ingen ändring av 071D, Rust003, Lab001 eller 009.
+## QA
+Pages 47068357619 SUCCESS; integration QA 47068358459 head 6ca0778ed207b6a85169d8458260b5f8f86b4ede pågår vid denna checkpoint. Test: 30 par per motor, 6 dubblettavvisningar per motor, meny på Chromium/WebKit, verkliga ljushopp med två män, två kvinnor och omvänd mix i båda motorer, gaze/motion restore, CoG, replay-endpoints. Avancerade volter, visuellt huvudvinkel/gaze på fysisk mobil, transfer, legacy replay, FPS och samtliga miljöer/Career/huvudmeny återstår. **Planerad för 0.72, ej releasegodkänd.** Äldre 001 logg: ARTIST-INTEGRATION-072.md. Ingen assistant-bakgrundskörning.
