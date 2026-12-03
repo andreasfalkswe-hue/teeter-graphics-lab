@@ -1,0 +1,63 @@
+name: 0.72B Location Library
+on:
+  push:
+    branches: [lab/072b-locations]
+    paths:
+      - 'arena-072b-locations.html'
+      - 'environment-lab/*-play-072b-locations.html'
+      - 'environment-lab/*-play-072b-locations.html'
+      - 'tools/check-072b-locations.mjs'
+      - '.github/workflows/location-072b.yml'
+permissions:
+  contents: read
+concurrency:
+  group: location-072b-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright three@0.180.0
+      - run: node tools/check-072b-locations.mjs static
+  browser:
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {case: menu, engine: chromium}
+          - {case: menu, engine: webkit}
+          - {case: inferno, engine: chromium}
+          - {case: snow-summit, engine: chromium}
+          - {case: savanna-heights, engine: chromium}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright three@0.180.0
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Exercise actual bonus game and menu
+        env:
+          CASE: ${{ matrix.case }}
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8765 >/tmp/location-072b.log 2>&1 &
+          node tools/check-072b-locations.mjs "$CASE" "$ENGINE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: location-072b-${{ matrix.case }}-${{ matrix.engine }}
+          path: evidence/
+  gate:
+    needs: [static, browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Location Library gate passed. Physical iPhone, advanced tricks/transfer, legacy replay and full Career regression remain open."
