@@ -1,0 +1,38 @@
+name: Publish verified 0.72A test candidate
+on:
+  push:
+    branches: [lab/072-artists]
+    paths: ['.github/workflows/publish-072a.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify completed QA and publish exact four new blobs only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/${{ github.repository }}/actions/runs/47162329603 --jq '[.head_sha,.conclusion]|@tsv' | grep -Fx $'bd47f9f10286dfe4833c9f7317a276bf2ad518ec\tsuccess'
+          git fetch origin lab/072-artists
+          src=bd47f9f10286dfe4833c9f7317a276bf2ad518ec
+          for pair in '46db36a212a0d0504b92d943952b4722e5f8754a arena-072a-artists.html' '91ef864de8f38c8eea4b1088005cd1e547bf27b3 arena-play-072a-artists.html' '8ff76ccc180253be334e5e08ec5eea6948ae2e13 environment-lab/shibuya-play-072a-artists.html' '410cfd3736d71465c9a756fc2336c161359e633e environment-lab/island-play-072a-artists.html'; do
+            read -r hash file <<< "$pair"
+            test ! -e "$file"
+            test "$(git rev-parse "$src:$file")" = "$hash"
+            git show "$src:$file" > "$file"
+            test "$(git hash-object "$file")" = "$hash"
+            git add "$file"
+          done
+          test "$(git diff --cached --name-only | wc -l)" = 4
+          git diff --cached --name-status | awk '$1!="A"{exit 1}'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish verified 0.72A six-artist Three.js candidate; preserve 071D and friend link'
+          git push origin HEAD:main
