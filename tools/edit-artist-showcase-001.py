@@ -11,6 +11,8 @@ id=sys.argv[1]
 assert id in ("arena","city","island")
 capture=json.loads(P("capture.json").read_text())
 assert capture["id"]==id and capture["quality"]==100 and capture["fps"]==30
+assert capture["hairLock"]=="003D" and capture["hairBlob"]=="3394e015fdfb9844bc4129aae90c17cbb6995d6c"
+assert len(capture["state"]["hair"])==2 and all(h["finite"] for h in capture["state"]["hair"])
 frames=int(capture["frames"]);assert 391<=frames<=481
 assert capture["state"]["checks"]==frames and capture["state"]["samples"]>0
 assert len(list(P("frames").glob("*.png")))==frames
@@ -56,7 +58,7 @@ filters=(
  "[2:v]"+norm+",trim=end_frame=90,setpts=PTS-STARTPTS[c];"
  "[a][b][c]concat=n=3:v=1:a=0[v]"
 )
-out=P("TEETER-Artist-"+{"arena":"Arena","city":"Shibuya","island":"Castaway"}[id]+".mp4")
+out=P("TEETER-Artist-"+{"arena":"Arena","city":"Shibuya","island":"Castaway"}[id]+"-003D.mp4")
 ff("-i",intro,"-framerate","30","-i","frames/%04d.png","-loop","1","-framerate","30","-t","3","-i","outro.png","-i","score.wav",
    "-filter_complex",filters,"-map","[v]","-map","3:a:0","-frames:v",str(totalframes),"-t",str(total),
    "-r","30","-fps_mode","cfr","-c:v","libx264","-preset","medium","-crf","16","-pix_fmt","yuv420p","-color_range","tv",
