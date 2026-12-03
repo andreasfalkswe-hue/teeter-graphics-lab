@@ -1,4 +1,4 @@
-name: TEETER Artist Showcase 001
+name: TEETER Artist Showcase 003D
 on:
   pull_request:
     paths:
@@ -31,6 +31,7 @@ jobs:
       - run: python3 -m pip install numpy scipy pillow
       - name: Verify unchanged original products and approved artists
         run: |
+          test "$(git hash-object menu-lab/artist-system-013.js)" = 3394e015fdfb9844bc4129aae90c17cbb6995d6c
           test "$(git hash-object arena-play-071d-replay.html)" = 48f7f152cc4f5a1e738817614bffcdfbd9e7bf88
           test "$(git hash-object artist-integration-002-js.html)" = 9e6008ff49b505e285fcc9b11eb90d6ad3484218
           test "$(git hash-object artist-integration-002-rust.html)" = cc64154e7ff595810f30031a5b271d1f23711553
@@ -50,13 +51,13 @@ jobs:
       - name: Deliver individually verified film and provenance
         uses: actions/upload-artifact@v4
         with:
-          name: TEETER-Artist-${{ matrix.film }}-001
+          name: TEETER-Artist-${{ matrix.film }}-003D
           path: |
             TEETER-Artist-*.mp4
             manifest.json
             preflight.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
       - name: Preserve render evidence for edit-only recovery if encoding fails
         if: failure()
         run: |
