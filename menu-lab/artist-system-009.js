@@ -71,7 +71,7 @@ function installIdentityHair(body,root,scene){
  const st={kind:p.identity,chains:[],panels:null,angle:0,velocity:0,last:0,lastFlip:0,updates:0,amount:0};identitySecondary.set(body,st);
  if(p.identity==='dreads'){
   // Eight low-poly curved locks: one mesh per lock, no per-frame mesh allocation.
-  for(let i=0;i<8;i++){const angle=Math.PI*(.16+.68*i/7),x=.090*Math.cos(angle),z=-.101*Math.sin(angle),group=new T.Group();group.position.set(x,.055,z);a.add(group);const len=.23+.075*Math.sin(Math.PI*i/7),curve=new T.CatmullRomCurve3([new T.Vector3(0,0,0),new T.Vector3(x*.22,-.07,-.025),new T.Vector3(x*.35,-len*.62,-.06),new T.Vector3(x*.24,-len,-.075)]);const geo=new T.TubeGeometry(curve,10,.014,5,false);hairMesh(group,geo,mat,0,0,0);st.chains.push(group);}
+  for(let i=0;i<8;i++){const angle=Math.PI*(.16+.68*i/7),x=.090*Math.cos(angle),z=-.101*Math.sin(angle),group=new T.Group();group.name='artist-dread-'+i;group.position.set(x,.055,z);a.add(group);const len=.23+.075*Math.sin(Math.PI*i/7),curve=new T.CatmullRomCurve3([new T.Vector3(0,0,0),new T.Vector3(x*.22,-.07,-.025),new T.Vector3(x*.35,-len*.62,-.06),new T.Vector3(x*.24,-len,-.075)]);const geo=new T.TubeGeometry(curve,10,.014,5,false);hairMesh(group,geo,mat,0,0,0);st.chains.push(group);}
  }else if(p.identity==='swept'){
   cap.scale.set(.108,.151,.117);cap.rotation.z=-.10;
   for(let i=0;i<5;i++){const m=hairMesh(a,new T.SphereGeometry(1,12,8),mat,-.047+i*.021,.095+i*.003,.027,.039,.037,.089);m.rotation.y=-.44;m.rotation.z=-.2;}
