@@ -1,0 +1,39 @@
+name: Publish frozen R011 Safari candidate
+on:
+  push:
+    branches: [lab/r011-safari-publish]
+    paths: ['.github/workflows/publish-r011-safari.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: andreasfalkswe-hue/teeter-rust-edition
+          ref: b8274e1418a5536bbf34d76c069c9bf14452f40f
+          path: .r011-frozen-source
+          persist-credentials: false
+      - name: Publish only new isolated candidate directory
+        run: |
+          set -euo pipefail
+          test ! -e safari-r011
+          git -C .r011-frozen-source rev-parse HEAD | grep -Fx b8274e1418a5536bbf34d76c069c9bf14452f40f
+          test "$(git -C .r011-frozen-source rev-parse HEAD:r011-safari-sha256.txt)" = a75f589f04e9077a8885535e87ff6eed1571f9e4
+          (cd .r011-frozen-source && sha256sum -c r011-safari-sha256.txt)
+          cp -a .r011-frozen-source/safari-r011 .
+          test "$(find safari-r011 -type f | wc -l)" = 9
+          git add safari-r011
+          git diff --cached --name-status
+          test "$(git diff --cached --name-only | wc -l)" = 9
+          git diff --cached --name-status | awk '$1!="A" || $2 !~ /^safari-r011\// {exit 1}'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish frozen tested R011 Safari lab without modifying previous builds'
+          git push origin HEAD:main
