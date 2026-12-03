@@ -1,0 +1,49 @@
+name: TEETER Motion and Flow 006 - native 60fps
+on:
+  push:
+    branches: ['film/features-preview-002']
+    paths: ['tools/render-features-motion-006.mjs','.github/workflows/features-motion-006.yml']
+permissions:
+  contents: read
+jobs:
+  shot:
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [snow, savanna, island]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/render-features-motion-006.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Native 60 fps preview with validated trick sequence
+        env:
+          WORLD: ${{ matrix.world }}
+        run: |
+          python3 -m http.server 8765 >/tmp/motion-server.log 2>&1 &
+          node tools/render-features-motion-006.mjs "$WORLD"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: features-006-native60-${{ matrix.world }}
+          path: |
+            frames/*.jpg
+            reveal-frames/*.jpg
+            capture.json
+            reveal.json
+            preflight.json
+          retention-days: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: features-006-diagnostic-${{ matrix.world }}
+          path: |
+            preflight.json
+            capture.json
+            reveal.json
+          retention-days: 2
+          if-no-files-found: warn
