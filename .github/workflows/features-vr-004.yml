@@ -1,0 +1,42 @@
+name: TEETER Features Preview 004 - refined wrist contact
+on:
+  push:
+    branches: ['film/features-preview-002']
+    paths: ['tools/render-features-vr-004.mjs','.github/workflows/features-vr-004.yml']
+permissions:
+  contents: read
+jobs:
+  reveal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/render-features-vr-004.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Capture refined hand motion and close approach
+        run: |
+          python3 -m http.server 8765 >/tmp/features-vr-server.log 2>&1 &
+          node tools/render-features-vr-004.mjs island
+      - uses: actions/upload-artifact@v4
+        with:
+          name: features-004-white-visor-frames
+          path: |
+            reveal-frames/*.jpg
+            reveal.json
+            capture.json
+            preflight.json
+          retention-days: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: features-004-diagnostic
+          path: |
+            preflight.json
+            capture.json
+            reveal.json
+          retention-days: 2
+          if-no-files-found: warn
