@@ -77,7 +77,7 @@ let world=source.slice(start,end);
 assert.ok(world.includes('function alpineFrame'));
 if(id==='snow')world=replace(world,"snowMode='clear'","snowMode='snow'");
 const setup=`const cinematicWorld=(()=>{
- for(const [name,value] of [['alpineWeather','snow'],['alpineCamera','orbit'],['localSnow002','75']]){
+ for(const [name,value] of [['alpineWeather',`+JSON.stringify(id==='savanna'?'clear':'snow')+`],['alpineCamera','orbit'],['localSnow002','75']]){
   const el=document.createElement('input');el.id=name;el.value=value;el.hidden=true;document.body.append(el);
  }
  `+world+`
