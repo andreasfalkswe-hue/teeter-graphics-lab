@@ -11,13 +11,13 @@ permissions:
   actions: read
 concurrency:
   group: artist-showcase-001-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   film:
     strategy:
       fail-fast: false
       matrix:
-        film: [arena, city, island]
+        film: [city, island] # Arena retained from successful run 47092751282
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -56,6 +56,7 @@ jobs:
             TEETER-Artist-*.mp4
             manifest.json
             preflight.json
+            decoded-*.png
           if-no-files-found: error
           retention-days: 30
       - name: Preserve render evidence for edit-only recovery if encoding fails
