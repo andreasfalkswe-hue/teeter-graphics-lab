@@ -1,0 +1,41 @@
+name: Rust Lab 005 persistent simulation state
+on:
+  push:
+    branches: [lab/rust-005]
+    paths:
+      - rust-lab-005/**
+      - '**/*rust005.html'
+      - tools/browser-rust-005.mjs
+      - .github/workflows/rust-lab-005.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [arena, city, island, wrapper]
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32-unknown-unknown
+      - run: rustc --edition=2021 --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=3 -C panic=abort rust-lab-005/physics.rs -o rust-lab-005/physics.wasm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright three@0.180.0
+      - name: Numeric and animation parity
+        run: node rust-lab-005/parity.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/rust005-http.log 2>&1 &
+          node tools/browser-rust-005.mjs ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust005-${{ matrix.mode }}
+          path: |
+            rust-lab-005/physics.wasm
+            rust-lab-005/parity.mjs
+            rust-lab-005/engine.js
