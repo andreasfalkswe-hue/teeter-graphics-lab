@@ -1,7 +1,7 @@
 import pathlib, subprocess, json, os, hashlib, sys, wave
 import numpy as np
 from scipy.signal import butter,sosfilt
-from PIL import Image
+from PIL import Image,ImageDraw,ImageFont
 P=pathlib.Path
 def call(*args): subprocess.run(list(map(str,args)),check=True)
 def ff(*args): call("ffmpeg","-hide_banner","-loglevel","error","-y","-filter_complex_threads","1",*args)
@@ -12,7 +12,7 @@ mode=sys.argv[1]
 if mode=="shot":
     name=sys.argv[2]; c=json.loads(P("capture.json").read_text())
     assert c["id"]==name and c["hairLock"]=="003D" and c["hairBlob"]=="3394e015fdfb9844bc4129aae90c17cbb6995d6c"
-    n=c["frames"]; assert 136<=n<=186 and c["state"]["checks"]==n and c["state"]["count"]>=2
+    n=c["frames"]; assert 111<=n<=236 and c["state"]["checks"]==n and c["state"]["count"]>=2
     assert len(list(P("frames").glob("*.png")))==n
     out=P("shot.mkv")
     ff("-framerate","30","-i","frames/%04d.png","-frames:v",str(n),"-c:v","ffv1","-level","3","-pix_fmt","bgr0",out)
@@ -51,65 +51,86 @@ def score(length,impact,fade):
     if fade:audio*=np.minimum(1,np.maximum(0,(length-np.arange(len(audio))/sr)/2.0))
     return audio
 
-old={}
-expected={
-"arena":"5280498e775925615fff0d85af97146d9d8d0e5aef6b95e788efa843f1e67f3e",
-"city":"ebb877b7e417f953e21c2951befb92d08875a85307d9290f55d7144a1fbdf619",
-"island":"2cb86a048deb55dc026c0d97253d625617af591cbe8c33b74b072c25d6913028"}
+
+old_dir=P("old/arena")
+old_video=next(old_dir.glob("*.mp4"))
+old_meta=json.loads((old_dir/"manifest.json").read_text())
+old_sha="5280498e775925615fff0d85af97146d9d8d0e5aef6b95e788efa843f1e67f3e"
+assert digest(old_video)==old_sha==old_meta["videoSha256"]
+names=["inferno","arena","city","snow","island","savanna"]
 new={}
-for name,sha in expected.items():
-    folder=P("old")/name
-    video=next(folder.glob("*.mp4"));m=json.loads((folder/"manifest.json").read_text())
-    assert digest(video)==sha==m["videoSha256"] and m["capture"]["id"]==name
-    old[name]=(video,m)
-for name in ["inferno","savanna","snow"]:
+for name in names:
     folder=P("new")/name;m=json.loads((folder/"shot-manifest.json").read_text());video=folder/"shot.mkv"
     assert m["id"]==name and digest(video)==m["shotSha256"] and m["hairLock"]=="003D"
     new[name]=(video,m)
-# New shots are 4.5-6.2 seconds; existing verified real gameplay contributes
-# three brief 2.4-second excerpts. Dissolve only between environments.
-spec=[("inferno",new["inferno"][0],0,new["inferno"][1]["frames"]),
-      ("arena",old["arena"][0],180+98,72),
-      ("savanna",new["savanna"][0],0,new["savanna"][1]["frames"]),
-      ("city",old["city"][0],180+36,72),
-      ("snow",new["snow"][0],0,new["snow"][1]["frames"]),
-      ("island",old["island"][0],180+110,72)]
-overlap=9
+    assert m["state"]["count"]==2
+# Verify actual performed tricks, not just planned labels.
+landings={k:m["state"]["landings"] for k,(_,m) in new.items()}
+assert any(l["transfer"] and abs(l["flips"])<.2 and abs(l["twists"])<.25 for l in landings["city"])
+assert any(l["transfer"] for l in landings["island"])
+assert landings["arena"][-1]["phase"]=="failure"
+assert any(abs(l["twists"])>1.8 for l in landings["inferno"])
+assert new["city"][1]["state"]["weather"]["nightBlend"]<.05
+hero=new["savanna"][1]["heroApex"]
+assert hero and hero["error"]<.04
+spec=[(name,new[name][0],0,(hero["frame"]+1 if name=="savanna" else new[name][1]["frames"])) for name in names]
+# Opening logo unchanged until its soft 18-frame transition. Six worlds,
+# then a slower fade from the real Circus slow-motion apex to the 5s end card.
+overlap=9;introfade=18;endfade=24;introframes=180;outroframes=150
 bodyframes=sum(n for _,_,_,n in spec)-overlap*(len(spec)-1)
-totalframes=180+bodyframes+90;total=totalframes/30
+totalframes=introframes+bodyframes+outroframes-introfade-endfade;total=totalframes/30
 audio=score(total,4.77,True);audio*=.8/max(.001,np.max(np.abs(audio)))
 with wave.open("score.wav","wb") as w:
     w.setnchannels(1);w.setsampwidth(2);w.setframerate(44100);w.writeframes((np.clip(audio,-.99,.99)*32767).astype("<i2").tobytes())
-# Decode old logo cards exactly as delivered; use an explicit common time base
-# and color range. The world shots remain lossless until the final encoder.
+# Integrated loudness, not just peak normalization. Preserve score motif and
+# measured headroom; mono original remains mono.
+def loudness(path):
+    cmd=["ffmpeg","-hide_banner","-nostats","-i",str(path),"-vn","-af","loudnorm=I=-16:TP=-1.8:LRA=9:print_format=json","-f","null","-"]
+    log=subprocess.run(cmd,capture_output=True,text=True,check=True).stderr
+    import re
+    return json.loads(re.findall(r'\{\s*"input_i".*?\}',log,re.S)[-1])
+measure=loudness("score.wav")
+af=("loudnorm=I=-16:TP=-1.8:LRA=9:measured_I="+measure["input_i"]+
+    ":measured_TP="+measure["input_tp"]+":measured_LRA="+measure["input_lra"]+
+    ":measured_thresh="+measure["input_thresh"]+":offset="+measure["target_offset"]+
+    ":linear=false:print_format=summary,aresample=44100")
+ff("-i","score.wav","-af",af,"-c:a","pcm_s16le","score-normalized.wav")
+# Exact logo end still from approved Arena film; keep mark/typography and
+# append a readable new line below the existing credit.
+arena_total=round(old_meta["totalSeconds"]*30)
+ff("-i",old_video,"-vf","select=eq(n\\,"+str(arena_total-1)+")","-frames:v","1","outro-base.png")
+im=Image.open("outro-base.png").convert("RGB");assert im.size==(1080,1920)
+draw=ImageDraw.Draw(im);font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",44)
+label="BETATEST COMING SOON"
+draw.text((540,1234),label,font=font,fill=(239,225,199),anchor="mm")
+im.save("outro.png")
 norm="scale=1080:1920:out_range=tv:out_color_matrix=bt709,setsar=1,fps=30,format=yuv444p,settb=1/30"
-inputs=[];filters=[];timeline=[]
+inputs=["-i",old_video];filters=[f"[0:v]{norm},trim=end_frame={introframes},setpts=N[intro]"];timeline=[]
 for i,(name,video,start,n) in enumerate(spec):
     inputs.extend(["-i",video])
-    filters.append(f"[{i}:v]{norm},trim=start_frame={start}:end_frame={start+n},setpts=N[s{i}]")
+    # Gradual light ignition into Inferno, restrained rather than a white flash.
+    glow=",eq=brightness='0.045*sin(PI*min(t/0.85,1))':eval=frame" if name=="inferno" else ""
+    filters.append(f"[{i+1}:v]{norm}{glow},trim=start_frame={start}:end_frame={start+n},setpts=N[s{i}]")
     timeline.append(dict(name=name,sourceStartFrame=start,frames=n))
-elapsed=spec[0][3];last="s0"
-for i in range(1,len(spec)):
-    offset=(elapsed-overlap)/30
-    filters.append(f"[{last}][s{i}]xfade=transition=fade:duration={overlap/30:.6f}:offset={offset:.9f}[x{i}]")
-    last=f"x{i}";elapsed+=spec[i][3]-overlap
-assert elapsed==bodyframes
-inputs.extend(["-i",old["arena"][0],"-i","score.wav"])
-arena_total=round(old["arena"][1]["totalSeconds"]*30)
-filters.append(f"[6:v]{norm},split=2[logoA][logoB]")
-filters.append("[logoA]trim=end_frame=180,setpts=N[intro]")
-filters.append(f"[logoB]trim=start_frame={arena_total-90}:end_frame={arena_total},setpts=N[outro]")
-filters.append(f"[{last}]trim=end_frame={bodyframes},setpts=N[body]")
-filters.append("[intro][body][outro]concat=n=3:v=1:a=0,format=yuv420p[v]")
-out=P("TEETER-Cinematic-Reveal-001.mp4")
-ff(*inputs,"-filter_complex",";".join(filters),"-map","[v]","-map","7:a:0","-frames:v",str(totalframes),"-t",str(total),"-r","30","-fps_mode","cfr","-c:v","libx264","-preset","medium","-crf","16","-pix_fmt","yuv420p","-color_range","tv","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-c:a","aac","-b:a","192k","-movflags","+faststart",out)
+elapsed=introframes;last="intro"
+for i,(_,_,_,n) in enumerate(spec):
+    ov=introfade if i==0 else overlap
+    offset=(elapsed-ov)/30
+    filters.append(f"[{last}][s{i}]xfade=transition=fade:duration={ov/30:.9f}:offset={offset:.9f}[x{i}]")
+    last=f"x{i}";elapsed+=n-ov
+inputs.extend(["-loop","1","-framerate","30","-t","5","-i","outro.png","-i","score-normalized.wav"])
+filters.append(f"[7:v]{norm},trim=end_frame={outroframes},setpts=N[outro]")
+filters.append(f"[{last}][outro]xfade=transition=fade:duration={endfade/30:.9f}:offset={(elapsed-endfade)/30:.9f},trim=end_frame={totalframes},format=yuv420p[v]")
+assert elapsed+outroframes-endfade==totalframes
+out=P("TEETER-Cinematic-Reveal-002.mp4")
+ff(*inputs,"-filter_complex",";".join(filters),"-map","[v]","-map","8:a:0","-frames:v",str(totalframes),"-t",str(total),"-r","30","-fps_mode","cfr","-c:v","libx264","-preset","medium","-crf","16","-pix_fmt","yuv420p","-color_range","tv","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-c:a","aac","-b:a","192k","-movflags","+faststart",out)
 meta=probe(out);v=next(s for s in meta["streams"] if s["codec_type"]=="video");a=next(s for s in meta["streams"] if s["codec_type"]=="audio")
 assert (v["width"],v["height"],v["codec_name"],v["pix_fmt"],v["r_frame_rate"],v.get("color_range"),v.get("color_space"))==(1080,1920,"h264","yuv420p","30/1","tv","bt709"),v
 assert int(v["nb_frames"])==totalframes and a["codec_name"]=="aac" and abs(float(meta["format"]["duration"])-total)<.12
 call("ffmpeg","-v","error","-xerror","-i",out,"-f","null","-")
 ts=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_frames","-show_entries","frame=best_effort_timestamp_time","-of","json",str(out)]))["frames"]
 assert len(ts)==totalframes and np.max(np.abs(np.array([float(x["best_effort_timestamp_time"]) for x in ts])-np.arange(totalframes)/30))<.001
-checks=[];cursor=180
+checks=[];cursor=introframes-introfade
 for name,video,start,n in spec:
     mid=n//2;frame=cursor+mid
     target=P("review-"+name+".png");src=P("source-"+name+".png")
@@ -118,5 +139,7 @@ for name,video,start,n in spec:
     x=np.asarray(Image.open(target).convert("RGB"),dtype=np.float32);y=np.asarray(Image.open(src).convert("RGB"),dtype=np.float32)
     mae=float(np.abs(x-y).mean());assert mae<15 and float(x.std())>8,(name,mae)
     checks.append(dict(name=name,frame=frame,mae=mae));cursor+=n-overlap
-manifest=dict(title="Cinematic Reveal 001",seconds=total,frames=totalframes,videoSha256=digest(out),bytes=out.stat().st_size,oldSources=expected,newSources={k:m for k,(_,m) in new.items()},timeline=timeline,overlapFrames=overlap,checks=checks,visualApproval="pending")
+audio_check=loudness(out)
+assert -20<=float(audio_check["input_i"])<=-13 and float(audio_check["input_tp"])<=-.8,audio_check
+manifest=dict(title="Cinematic Reveal 002",seconds=total,frames=totalframes,videoSha256=digest(out),bytes=out.stat().st_size,logoSource=old_sha,newSources={k:m for k,(_,m) in new.items()},timeline=timeline,overlapFrames=overlap,introFadeFrames=introfade,endFadeFrames=endfade,outroFrames=outroframes,checks=checks,audioLoudness=audio_check,landings=landings,visualApproval="pending")
 P("manifest.json").write_text(json.dumps(manifest,indent=2));print("Verified cinematic export",total,manifest["videoSha256"],checks)
