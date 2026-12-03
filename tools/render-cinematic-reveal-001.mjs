@@ -11,13 +11,13 @@ const worldSources={
 const outdoor={path:'environment-lab/island-play-071d-replay.html',sha:'552070de5f7870da362d8a0e5a94f384c26c039b',env:{weather:'clear',time:'day'}};
 const configs={
  inferno:{...outdoor,pair:['male-swept','male-dreads'],yaw:.72,style:0},
- savanna:{...outdoor,pair:['female-circus','female-puff'],yaw:.24,style:1},
+ savanna:{...outdoor,pair:['female-puff','female-circus'],yaw:.24,style:1},
  snow:{...outdoor,pair:['male-middle','female-middle'],yaw:-.42,style:2},
- arena:{path:'artist-integration-002-js.html',sha:'9e6008ff49b505e285fcc9b11eb90d6ad3484218',pair:['female-puff','female-circus'],env:{lighting:1},yaw:.28},
- city:{path:'environment-lab/shibuya-play-071d-replay.html',sha:'20eb4a7927214b8fd27ad5af710c66c0399c6519',pair:['male-dreads','male-swept'],env:{weather:'clear',time:'night'},yaw:-.38},
- island:{path:'environment-lab/island-play-071d-replay.html',sha:'552070de5f7870da362d8a0e5a94f384c26c039b',pair:['male-middle','female-middle'],env:{weather:'clear',time:'dusk'},yaw:.42}
+ arena:{path:'artist-integration-002-js.html',sha:'9e6008ff49b505e285fcc9b11eb90d6ad3484218',pair:['female-puff','female-circus'],env:{lighting:1},yaw:.28,style:3},
+ city:{path:'environment-lab/shibuya-play-071d-replay.html',sha:'20eb4a7927214b8fd27ad5af710c66c0399c6519',pair:['male-dreads','male-swept'],env:{weather:'storm',time:'day'},yaw:-.38,style:4},
+ island:{path:'environment-lab/island-play-071d-replay.html',sha:'552070de5f7870da362d8a0e5a94f384c26c039b',pair:['male-middle','female-middle'],env:{weather:'clear',time:'dusk'},yaw:.42,style:5}
 };
-assert.ok(worldSources[id]&&configs[id]);const cfg=configs[id];
+assert.ok(configs[id]);const cfg=configs[id];
 const blob=s=>crypto.createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 function read(path,sha){let s=fs.readFileSync(path,'utf8');if(sha)assert.equal(blob(s),sha,path+' source mismatch');return s;}
 function replace(s,a,b){assert.equal(s.split(a).length,2,'Expected one source match: '+a.slice(0,100));return s.replace(a,b);}
@@ -70,19 +70,22 @@ html=replace(html,"bodies.push(body);if(profile.variant)installVariantExtras(bod
 html=replace(html,"info.textContent='Character load failed: '+e.message;console.error(e);","info.textContent='Character load failed: '+e.message;window.__filmBootError=String(e.stack||e);console.error(e);");
 // Port only the original Environment Lab scene construction and tick, not its
 // old game snapshot, auto-start, or control UI. Retain the tested 071D film rig.
-const [worldPath,worldSha,worldBegin,worldEnd]=worldSources[id];
+let worldPath=cfg.path,worldSha=cfg.sha,setup='const cinematicWorld=null;';
+if(worldSources[id]){
+ const [wp,ws,worldBegin,worldEnd]=worldSources[id];worldPath=wp;worldSha=ws;
 const source=read(worldPath,worldSha),start=source.indexOf(worldBegin),end=source.indexOf(worldEnd,start);
 assert.ok(start>0&&end>start,'Environment Lab source block missing');
 let world=source.slice(start,end);
 assert.ok(world.includes('function alpineFrame'));
 if(id==='snow')world=replace(world,"snowMode='clear'","snowMode='snow'");
-const setup=`const cinematicWorld=(()=>{
+setup=`const cinematicWorld=(()=>{
  for(const [name,value] of [['alpineWeather',`+JSON.stringify(id==='savanna'?'clear':'snow')+`],['alpineCamera','orbit'],['localSnow002','75']]){
   const el=document.createElement('input');el.id=name;el.value=value;el.hidden=true;document.body.append(el);
  }
  `+world+`
  return {tick:alpineFrame,rootName:`+JSON.stringify({inferno:'Inferno',savanna:'Savanna Heights',snow:'Snow Summit'}[id])+`};
 })();`;
+}
 const original=read('hype-arena-005.html','28fcb434752e707c893b3b73fac5a097fa05a9d9');
 const control=original.slice(original.indexOf('function hypeControl(dt)'),original.indexOf('function hypeCamera(dt)'));
 assert.ok(control.includes('hypeTw')&&control.includes('contactWindow(g)'));
@@ -99,29 +102,34 @@ const hook=
  function filmInspect(){
   if(!hypeActive)return;
   // Same renderer and 100% quality. No post effects, captions, UI or fake models.
-  islandRoot.visible=false;cinematicWorld.tick(1/30,filmClock);
-  if(!scene.getObjectByName(cinematicWorld.rootName)?.visible)throw Error('Missing Environment Lab scenery');
+  if(cinematicWorld){islandRoot.visible=false;cinematicWorld.tick(1/30,filmClock);
+   if(!scene.getObjectByName(cinematicWorld.rootName)?.visible)throw Error('Missing Environment Lab scenery');}
   scene.updateMatrixWorld(true);
   const t=(filmFrame-1)/30,style=FILM_STYLE;
   const ease=(a,b,x)=>{const u=T.MathUtils.clamp((x-a)/(b-a),0,1);return u*u*(3-2*u);};
-  const head=bodies[0].rest.find(([o])=>/^head$/i.test(o.name))?.[0];
+  const u=game.phase==='air'?game.t/game.duration:0;
+  const subject=style===1?bodies.find(b=>b.profile.id==='female-circus'):bodies[game.phase==='air'?game.j:0];
+  const head=subject.rest.find(([o])=>/^head$/i.test(o.name))?.[0];
   if(!head)throw Error('Missing portrait head');
-  const hp=head.getWorldPosition(new T.Vector3()),close=hp.clone().add(new T.Vector3(0,-.24,0));
-  const wide=new T.Vector3(0,4.35,0);
-  // Inferno: head portrait to orbit. Savanna: high crane back to reveal the ledge.
-  // Snow: moving wide orbit then push toward the artist waiting for the next jump.
-  let pull=style===0?ease(.38,2.1,t):style===1?ease(.1,2.5,t):1-.72*ease(3.2,5.2,t);
-  let yaw=style===0?T.MathUtils.lerp(1.05,.48,ease(0,2.5,t))-.18*ease(2.5,5.5,t):style===1?T.MathUtils.lerp(.92,.20,ease(0,4.8,t)):T.MathUtils.lerp(-.62,.75,ease(0,5.5,t));
-  let dist=T.MathUtils.lerp(style===1?4.1:2.7,style===1?14:12.4,pull);
+  const hp=head.getWorldPosition(new T.Vector3()),close=hp.clone().add(new T.Vector3(0,-.32,0));
+  const wide=new T.Vector3(0,3.8,0);
+  // Real camera travel, not sped-up gameplay. Use broad arcs and eased entry/exit.
+  const orbit=[2.45,2.1,2.75,1.95,2.55,2.35][style];
+  let yaw=[1.05,-.65,-1.1,.95,-.8,.65][style]+orbit*ease(0,5.1,t)*(style===3||style===5?-1:1);
+  let pull=style===0?ease(.25,1.6,t):style===2?1-.62*ease(2.4,4.7,t):style===3?.85-.46*ease(1.0,3.0,t):style===4?1-.62*ease(2.4,4.2,t):style===5?.48+.52*ease(.2,2.2,t):1-.92*ease(2.5,4.7,t);
+  // Close on the Circus artist during her final high straight jump. The edit
+  // ends at a sampled apex; physics still runs and lands in the validation.
+  if(style===1){yaw=-.75+1.15*ease(0,4.6,t);}
+  const dist=T.MathUtils.lerp(style===1?2.45:3.1,style===2||style===5?15.3:12.8,pull);
   const target=close.clone().lerp(wide,pull);
-  let lift=style===1?T.MathUtils.lerp(.85,5.6,pull):T.MathUtils.lerp(.10,1.35,pull);
-  camera.fov=T.MathUtils.lerp(39,58,pull);camera.updateProjectionMatrix();
+  const lift=T.MathUtils.lerp(.18,style===2||style===5?6.2:2.6,pull);
+  camera.fov=T.MathUtils.lerp(39,59,pull);camera.updateProjectionMatrix();
   camera.position.set(target.x+Math.sin(yaw)*dist,target.y+lift,target.z+Math.cos(yaw)*dist);
   camera.lookAt(target);camera.updateMatrixWorld(true);
   const pHead=hp.clone().project(camera);
   if(!pHead.toArray().every(Number.isFinite))throw Error('Nonfinite head projection');
-  if(pull<.3&&(Math.abs(pHead.x)>.92||Math.abs(pHead.y)>.92||pHead.z>1||pHead.z< -1))throw Error('Portrait head out of view');
-  filmCamera.push({frame:filmFrame,position:camera.position.toArray(),target:target.toArray(),fov:camera.fov,pull,head:pHead.toArray()});
+  if(pull<.23&&(Math.abs(pHead.x)>.92||Math.abs(pHead.y)>.92||pHead.z>1||pHead.z< -1))throw Error('Portrait head out of view');
+  filmCamera.push({frame:filmFrame,position:camera.position.toArray(),target:target.toArray(),fov:camera.fov,pull,yaw,head:pHead.toArray(),subject:subject.profile.id,phase:game.phase,flight:game.count,progress:u});
   scene.updateMatrixWorld(true);
   for(const body of bodies){
    if(!body.valid)throw Error('Missing real artist rig');
@@ -172,13 +180,16 @@ html=replace(html,'</script></html>',setup+hook.replace('FILM_STYLE',String(cfg.
 fs.mkdirSync('frames',{recursive:true});
 const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const config={mode:'free',quality:100,gameplayCamera:'dynamic',sfx:false,sfxVolume:0,replay:false,artists:cfg.pair.map(artistId=>({artistId,body:50,height:50,face:0,style:0,level:100})),environment:cfg.env};
-const plans=[
- [[1,0,1,0],[2,1,0,0],[2,2,0,1],[2,1,0,0],[3,0,0,0],[2,2,0,0],[3,1,0,0]],
- [[2,1,0,0],[1,0,1,0],[2,2,0,0],[3,0,0,0],[2,1,0,0],[2,2,0,0],[1,0,1,0]],
- [[2,1,0,0],[1,0,1,0],[2,1,0,0],[2,0,0,0],[2,2,0,0],[1,0,1,0],[2,1,0,0]],
- [[2,0,0,0],[2,1,0,0],[1,0,1,0],[2,1,0,0],[2,0,0,0],[2,1,0,0],[2,0,0,0]]
-];
-plans.unshift([[2,1,0,0],[2,1,0,0],[1,0,1,0],[2,2,0,0],[2,1,0,0],[3,0,0,0],[2,1,0,0]]);
+// Each scene has a distinct trick brief. Tuples: flips, twists, forward, overjump.
+const P={
+ inferno:[[[2,3,0,0],[1,0,0,0]],[[2,2,0,0],[1,0,1,0]]],
+ arena:[[[1,1,0,0],[.5,0,0,0]],[[1,0,1,0],[.5,0,0,0]],[[0,0,0,0],[.5,0,0,0]]],
+ city:[[[0,0,0,1],[1,1,0,0]],[[0,0,0,1],[1,0,0,0]]],
+ snow:[[[1,0,1,0],[2,0,0,0]],[[1,0,0,0],[2,0,0,0]]],
+ island:[[[2,1,0,1],[0,0,0,0]],[[1,0,0,1],[0,0,0,0]],[[0,0,0,1],[2,0,0,0]]],
+ savanna:[[[1,1,0,0],[0,0,0,0]],[[1,0,0,0],[0,0,0,0]]]
+};
+const plans=P[id].map(p=>[...p,[0,0,0,0],[1,0,0,0]]);
 async function open(plan){
  const page=await browser.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
  const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});page.on('console',m=>{if(m.type()==='error')console.log('BROWSER ERROR',m.text());});
@@ -193,8 +204,11 @@ async function open(plan){
  const s=await page.evaluate(({config,plan})=>window.artistFilm.begin(config,plan),{config,plan});
  assert.deepEqual(s.artists.map(a=>a.id),cfg.pair);return {page,errors};
 }
+function match(l,p){return Math.abs(l.flips-p[0])<.20&&Math.abs(Math.abs(l.twists)-p[1])<.25&&l.forward===!!p[2]&&l.transfer===!!p[3];}
 function valid(s,plan){
- return s.count>=2&&s.landings.length===s.count&&s.landings.filter(l=>l.flips>1.8).length>=1&&s.landings.some(l=>Math.abs(l.twists)>.8)&&s.landings.every((l,i)=>Math.abs(l.flips-plan[i][0])<.20&&Math.abs(Math.abs(l.twists)-plan[i][1])<.25&&l.forward===!!plan[i][2]&&l.transfer===!!plan[i][3])&&s.phase!=='failure';
+ if(s.count!==2||s.landings.length!==2||!match(s.landings[0],plan[0]))return false;
+ if(id==='arena')return s.phase==='failure'&&s.landings[1].phase==='failure';
+ return s.phase==='press'&&s.landings.every((l,i)=>match(l,plan[i]));
 }
 const attempts=[];
 try{
@@ -205,8 +219,8 @@ try{
    const o=await open(plan);page=o.page;let best=null;
    for(let i=0;i<191;i++){
     const s=await page.evaluate(()=>window.artistFilm.step(false));
-    if(s.phase==='failure'||o.errors.length)break;
-    if(i>=135&&i<=185&&s.phase==='press'&&valid(s,plan)&&(!best||Math.abs(s.frame-160)<Math.abs(best.frame-160)))best=s;
+    if((s.phase==='failure'&&id!=='arena')||o.errors.length)break;
+    if(i>=135&&i<=185&&valid(s,plan)&&(!best||Math.abs(s.frame-(id==='arena'?180:160))<Math.abs(best.frame-(id==='arena'?180:160))))best=s;
    }
    attempts.push({plan,best,errors:o.errors});
    if(best){selection={plan,frames:best.frame,state:best};break;}
@@ -215,17 +229,18 @@ try{
  }
  fs.writeFileSync('preflight.json',JSON.stringify(attempts,null,2));assert.ok(selection,'No clean cinematic series in 4.5–6.2 seconds');
  const {page,errors}=await open(selection.plan);const cdp=await page.context().newCDPSession(page);
- const hashes=[],cameraSamples=[];let state;
+ const hashes=[],cameraSamples=[];let state,heroApex=null;
  for(let i=0;i<selection.frames;i++){
   state=await page.evaluate(()=>window.artistFilm.step(true));
-  assert.notEqual(state.phase,'failure');assert.deepEqual(state.canvas,[1080,1920]);assert.equal(state.quality,100);
+  if(id!=='arena')assert.notEqual(state.phase,'failure');assert.deepEqual(state.canvas,[1080,1920]);assert.equal(state.quality,100);
   const result=await cdp.send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false});
   const bytes=Buffer.from(result.data,'base64');assert.ok(bytes.length>10000);
   fs.writeFileSync('frames/'+String(i).padStart(4,'0')+'.png',bytes);
+  if(id==='savanna'&&state.camera.subject==='female-circus'&&state.camera.flight===1&&state.camera.phase==='air'&&Math.abs(state.camera.progress-.53)<(heroApex?heroApex.error:1))heroApex={frame:i,error:Math.abs(state.camera.progress-.53)};
   if(i%15===0||i===selection.frames-1){cameraSamples.push(state.camera);hashes.push(crypto.createHash('sha256').update(bytes).digest('hex'));console.log(id,i,state.count,state.phase);}
  }
- assert.ok(valid(state,selection.plan));assert.equal(state.checks,selection.frames);assert.ok(state.samples>0);assert.deepEqual(errors,[]);assert.ok(new Set(hashes).size>=8);assert.ok(Math.max(...cameraSamples.map(c=>c.fov))-Math.min(...cameraSamples.map(c=>c.fov))>8,'Camera did not change');assert.deepEqual(state.hair,selection.state.hair);
- fs.writeFileSync('capture.json',JSON.stringify({id,pair:cfg.pair,environment:cfg.env,source:cfg.path,sourceBlob:cfg.sha,artistBlob:'9e6008ff49b505e285fcc9b11eb90d6ad3484218',hairLock:'003D',hairBlob:'3394e015fdfb9844bc4129aae90c17cbb6995d6c',worldPath,worldBlob:worldSha,frames:selection.frames,fps:30,quality:100,state,plan:selection.plan,hashes,cameraSamples,visualApproval:'pending'},null,2));
+ assert.ok(valid(state,selection.plan));assert.equal(state.checks,selection.frames);assert.ok(state.samples>0);assert.deepEqual(errors,[]);assert.ok(new Set(hashes).size>=8);assert.ok(Math.max(...cameraSamples.map(c=>c.yaw))-Math.min(...cameraSamples.map(c=>c.yaw))>1,'Camera did not orbit');if(id==='savanna')assert.ok(heroApex&&heroApex.error<.04,'Missing Circus apex');assert.deepEqual(state.hair,selection.state.hair);
+ fs.writeFileSync('capture.json',JSON.stringify({id,pair:cfg.pair,environment:cfg.env,source:cfg.path,sourceBlob:cfg.sha,artistBlob:'9e6008ff49b505e285fcc9b11eb90d6ad3484218',hairLock:'003D',hairBlob:'3394e015fdfb9844bc4129aae90c17cbb6995d6c',worldPath,worldBlob:worldSha,heroApex,frames:selection.frames,fps:30,quality:100,state,plan:selection.plan,hashes,cameraSamples,visualApproval:'pending'},null,2));
  await page.close();
 
 }finally{await browser.close();}
