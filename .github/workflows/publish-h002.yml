@@ -1,0 +1,37 @@
+name: Publish H002 experimental visual comparison
+on:
+  push:
+    branches: [lab/h002-publish]
+    paths: ['.github/workflows/publish-h002.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: andreasfalkswe-hue/teeter-rust-edition
+          ref: 8b8ad2a14f75a69febb2f332ba2adf70f0a86dfd
+          path: .h002-source
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          test ! -e hero-h002
+          git -C .h002-source rev-parse HEAD | grep -Fx 8b8ad2a14f75a69febb2f332ba2adf70f0a86dfd
+          test "$(git -C .h002-source rev-parse HEAD:h002-release-sha256.txt)" = cb9d29f88832a74a07c20e8e39a52c830bdd05f3
+          (cd .h002-source && sha256sum -c h002-release-sha256.txt)
+          cp -a .h002-source/hero-h002 .
+          test "$(find hero-h002 -type f | wc -l)" = 7
+          git add hero-h002
+          test "$(git diff --cached --name-only | wc -l)" = 7
+          git diff --cached --name-status | awk '$1!="A" || $2 !~ /^hero-h002\// {exit 1}'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish separate H002 diagnostic visual lab, not Safari accepted'
+          git push origin HEAD:main
