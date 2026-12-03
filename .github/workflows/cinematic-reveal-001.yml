@@ -1,0 +1,115 @@
+name: TEETER Cinematic Reveal 001
+on:
+  pull_request:
+    paths:
+      - .github/workflows/cinematic-reveal-001.yml
+      - tools/render-cinematic-reveal-001.mjs
+      - tools/edit-cinematic-reveal-001.py
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cinematic-reveal-001-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shot:
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [inferno, savanna, snow]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/render-cinematic-reveal-001.mjs && python3 -m py_compile tools/edit-cinematic-reveal-001.py
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python3 -m pip install numpy scipy pillow
+      - name: Confirm locked artists and protected products
+        run: |
+          test "$(git hash-object menu-lab/artist-system-013.js)" = 3394e015fdfb9844bc4129aae90c17cbb6995d6c
+          test "$(git hash-object artist-integration-002-js.html)" = 9e6008ff49b505e285fcc9b11eb90d6ad3484218
+          test "$(git hash-object environment-lab/inferno-002.html)" = ec6ac3275fef906bfc2e81fa52123da45c9eb522
+          test "$(git hash-object environment-lab/savanna-heights-002.html)" = fcaa9f10bd17c6c609bde8047bae4555468f62fd
+          test "$(git hash-object environment-lab/snow-summit-002.html)" = 949119d28697df65c8bcf6833e5badf4cdc8c761
+          test "$(git hash-object teeter-official-trailer.html)" = 41b3c0760be2a07c7b4af89033a6a1415e1f395d
+      - name: Render real advanced gameplay with cinematic camera
+        env:
+          WORLD: ${{ matrix.world }}
+        run: |
+          python3 -m http.server 8765 >/tmp/cinematic-server.log 2>&1 &
+          node tools/render-cinematic-reveal-001.mjs "$WORLD"
+          python3 tools/edit-cinematic-reveal-001.py shot "$WORLD"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-shot-${{ matrix.world }}
+          path: |
+            shot.mkv
+            shot-manifest.json
+            probe-*.png
+            preflight.json
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: cinematic-diagnostic-${{ matrix.world }}
+          path: |
+            preflight.json
+            capture.json
+            probe-*.png
+          if-no-files-found: warn
+          retention-days: 2
+  montage:
+    needs: shot
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python3 -m pip install numpy scipy pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: cinematic-shot-inferno
+          path: new/inferno
+      - uses: actions/download-artifact@v4
+        with:
+          name: cinematic-shot-savanna
+          path: new/savanna
+      - uses: actions/download-artifact@v4
+        with:
+          name: cinematic-shot-snow
+          path: new/snow
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47092751282
+          name: TEETER-Artist-arena-003D
+          path: old/arena
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47098259140
+          name: TEETER-Artist-city-003D
+          path: old/city
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47098259140
+          name: TEETER-Artist-island-003D
+          path: old/island
+      - name: Edit six environments and verify final video
+        run: python3 tools/edit-cinematic-reveal-001.py edit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEETER-Cinematic-Reveal-001
+          path: |
+            TEETER-Cinematic-Reveal-001.mp4
+            manifest.json
+            review-*.png
+          if-no-files-found: error
+          retention-days: 30
