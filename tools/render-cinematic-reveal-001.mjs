@@ -108,7 +108,7 @@ const hook=
   const t=(filmFrame-1)/30,style=FILM_STYLE;
   const ease=(a,b,x)=>{const u=T.MathUtils.clamp((x-a)/(b-a),0,1);return u*u*(3-2*u);};
   const u=game.phase==='air'?game.t/game.duration:0;
-  const subject=style===1?bodies.find(b=>b.profile.id==='female-circus'):bodies[game.phase==='air'?game.j:0];
+  const subject=style===1?bodies.find(b=>b.profile.id==='female-circus'):bodies[style===0?0:game.phase==='air'?game.j:0];
   const head=subject.rest.find(([o])=>/^head$/i.test(o.name))?.[0];
   if(!head)throw Error('Missing portrait head');
   const hp=head.getWorldPosition(new T.Vector3()),close=hp.clone().add(new T.Vector3(0,-.32,0));
@@ -116,7 +116,7 @@ const hook=
   // Real camera travel, not sped-up gameplay. Use broad arcs and eased entry/exit.
   const orbit=[2.45,2.1,2.75,1.95,2.55,2.35][style];
   let yaw=[1.05,-.65,-1.1,.95,-.8,.65][style]+orbit*ease(0,5.1,t)*(style===3||style===5?-1:1);
-  let pull=style===0?ease(.25,1.6,t):style===2?1-.62*ease(2.4,4.7,t):style===3?.85-.46*ease(1.0,3.0,t):style===4?1-.62*ease(2.4,4.2,t):style===5?.48+.52*ease(.2,2.2,t):1-.92*ease(2.5,4.7,t);
+  let pull=style===0?ease(.25,1.6,t):style===2?1-.62*ease(2.4,4.7,t):style===3?.85-.46*ease(1.0,3.0,t):style===4?1-.62*ease(2.4,4.2,t):style===5?.48+.52*ease(.2,2.2,t):1-.92*ease(2.2,4.3,t);
   // Close on the Circus artist during her final high straight jump. The edit
   // ends at a sampled apex; physics still runs and lands in the validation.
   if(style===1){yaw=-.75+1.15*ease(0,4.6,t);}
@@ -170,13 +170,13 @@ const hook=
    hypePlan=plan;hypeActive=true;
    return window.integratedGame.artist009();
   },
-  step(draw){filmFrame++;filmClock+=1000/30;window.__filmDraw=draw;window.__filmStep=true;
+  step(draw){filmFrame++;const slow=FILM_HERO&&game.count===1&&game.phase==='air'&&game.t/game.duration>.29&&game.t/game.duration<.68?.42:1;filmClock+=1000/30*slow;window.__filmDraw=draw;window.__filmStep=true;
     try{frame(filmClock)}finally{window.__filmStep=false}
     return {frame:filmFrame,phase:game.phase,count:game.count,energy:game.energy,landings:hypeLandings.slice(),checks:filmChecks,samples:filmSamples,hair:filmHair,camera:filmCamera.at(-1),canvas:[r.domElement.width,r.domElement.height],pair:window.integratedGame.artist009().pair,quality:menuConfig.quality};
   }
  };
 `;
-html=replace(html,'</script></html>',setup+hook.replace('FILM_STYLE',String(cfg.style))+'</script></html>');
+html=replace(html,'</script></html>',setup+hook.replace('FILM_STYLE',String(cfg.style)).replace('FILM_HERO',String(id==='savanna'))+'</script></html>');
 fs.mkdirSync('frames',{recursive:true});
 const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const config={mode:'free',quality:100,gameplayCamera:'dynamic',sfx:false,sfxVolume:0,replay:false,artists:cfg.pair.map(artistId=>({artistId,body:50,height:50,face:0,style:0,level:100})),environment:cfg.env};
@@ -217,17 +217,17 @@ try{
   let page;
   try{
    const o=await open(plan);page=o.page;let best=null;
-   for(let i=0;i<191;i++){
+   for(let i=0;i<(id==='savanna'?240:205);i++){
     const s=await page.evaluate(()=>window.artistFilm.step(false));
     if((s.phase==='failure'&&id!=='arena')||o.errors.length)break;
-    if(i>=135&&i<=185&&valid(s,plan)&&(!best||Math.abs(s.frame-(id==='arena'?180:160))<Math.abs(best.frame-(id==='arena'?180:160))))best=s;
+    if(i>=110&&i<=(id==='savanna'?235:200)&&valid(s,plan)&&(!best||Math.abs(s.frame-(id==='arena'?180:id==='savanna'?215:160))<Math.abs(best.frame-(id==='arena'?180:id==='savanna'?215:160))))best=s;
    }
    attempts.push({plan,best,errors:o.errors});
    if(best){selection={plan,frames:best.frame,state:best};break;}
   }catch(e){attempts.push({plan,error:String(e)});console.log(String(e));if(String(e).includes('FILM_BOOT:'))break;}
   finally{if(page)await page.close();}
  }
- fs.writeFileSync('preflight.json',JSON.stringify(attempts,null,2));assert.ok(selection,'No clean cinematic series in 4.5–6.2 seconds');
+ fs.writeFileSync('preflight.json',JSON.stringify(attempts,null,2));assert.ok(selection,'No validated scene-specific cinematic series');
  const {page,errors}=await open(selection.plan);const cdp=await page.context().newCDPSession(page);
  const hashes=[],cameraSamples=[];let state,heroApex=null;
  for(let i=0;i<selection.frames;i++){
@@ -236,7 +236,7 @@ try{
   const result=await cdp.send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false});
   const bytes=Buffer.from(result.data,'base64');assert.ok(bytes.length>10000);
   fs.writeFileSync('frames/'+String(i).padStart(4,'0')+'.png',bytes);
-  if(id==='savanna'&&state.camera.subject==='female-circus'&&state.camera.flight===1&&state.camera.phase==='air'&&Math.abs(state.camera.progress-.53)<(heroApex?heroApex.error:1))heroApex={frame:i,error:Math.abs(state.camera.progress-.53)};
+  if(id==='savanna'&&state.camera.subject==='female-circus'&&state.camera.flight===1&&state.camera.phase==='air'&&Math.abs(state.camera.progress-.60)<(heroApex?heroApex.error:1))heroApex={frame:i,error:Math.abs(state.camera.progress-.60)};
   if(i%15===0||i===selection.frames-1){cameraSamples.push(state.camera);hashes.push(crypto.createHash('sha256').update(bytes).digest('hex'));console.log(id,i,state.count,state.phase);}
  }
  assert.ok(valid(state,selection.plan));assert.equal(state.checks,selection.frames);assert.ok(state.samples>0);assert.deepEqual(errors,[]);assert.ok(new Set(hashes).size>=8);assert.ok(Math.max(...cameraSamples.map(c=>c.yaw))-Math.min(...cameraSamples.map(c=>c.yaw))>1,'Camera did not orbit');if(id==='savanna')assert.ok(heroApex&&heroApex.error<.04,'Missing Circus apex');assert.deepEqual(state.hair,selection.state.hair);
