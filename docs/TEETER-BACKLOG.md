@@ -4,6 +4,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Nästa huvudversion 0.71 – obligatorisk planeringspunkt
 
+- **Full Rust R003 passed / R004 Pose Lab started, 2026-12-03:** run 47089191381 passed actual touch→Rust simulation→Bevy original rig/board→landing, 13 native tests, 12 skins, 27 board meshes, 104 stage meshes; y=1.5114564, count=1 quality=1, no recorded clip. Creator authorized continue. Separate Rust repo branch `port/r004-pose` source ac45c6d47472a8bdeb49e4876df86e818440e037 ports original pose channels, live joint aiming and grip IK, foot height and CoG; 10 reference pose cases from both actual original skeletons, browser gate 47091681605 pending. See `docs/R004-POSE-CHECKPOINT.md` in Rust repo. No playable public R004 or full animation parity claim yet. Remaining animation layers, full trace parity, other environments, scoring/menu/audio and physical QA. Replay weather deferred; earlier comparison builds unchanged.
+
+
 - **Full Rust live checkpoint 2026-12-03:** 005 Hybrid Pages verification 47087786141 success; Creator short physical test successful, not full acceptance. Full Rust repo `port/r003-state` at 646991053ad1fb13f3d8c23b175f10e267e56560 implements native touch adapter and live Bevy original-rig/board transform diagnostic with 20px identification. Native run 47089190885 passed 13 tests and wasm32 library check; actual Bevy browser gate 47089191381 pending, no playable release claimed. Continue from `docs/R003-STATE-CHECKPOINT.md` in Rust repo. Next verify actual touch-to-hop/landing and renderer, then original procedural posing/IK and full trace parity. Replay deferred; 005 and older builds preserved.
 
 
