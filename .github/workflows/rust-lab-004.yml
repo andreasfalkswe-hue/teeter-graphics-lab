@@ -1,0 +1,41 @@
+name: Rust Lab 004 state and landing
+on:
+  push:
+    branches: [lab/rust-004]
+    paths:
+      - rust-lab-004/**
+      - '**/*rust004.html'
+      - tools/browser-rust-004.mjs
+      - .github/workflows/rust-lab-004.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [arena, city, island, wrapper]
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32-unknown-unknown
+      - run: rustc --edition=2021 --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=3 -C panic=abort rust-lab-004/physics.rs -o rust-lab-004/physics.wasm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright three@0.180.0
+      - name: Numeric and animation parity
+        run: node rust-lab-004/parity.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/rust004-http.log 2>&1 &
+          node tools/browser-rust-004.mjs ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust004-${{ matrix.mode }}
+          path: |
+            rust-lab-004/physics.wasm
+            rust-lab-004/parity.mjs
+            rust-lab-004/engine.js
