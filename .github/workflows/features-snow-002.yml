@@ -20,13 +20,11 @@ jobs:
         run: |
           python3 -m http.server 8765 >/tmp/features-snow-server.log 2>&1 &
           node tools/render-features-preview-002.mjs snow
-          ffmpeg -v error -framerate 30 -i frames/%04d.jpg -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -movflags +faststart shot.mp4
-          ffmpeg -v error -xerror -i shot.mp4 -f null -
       - uses: actions/upload-artifact@v4
         with:
           name: features-002-source-snow
           path: |
-            shot.mp4
+            frames/*.jpg
             capture.json
             preflight.json
           retention-days: 2
