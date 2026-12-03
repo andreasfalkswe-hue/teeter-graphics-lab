@@ -4,6 +4,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Nästa huvudversion 0.71 – obligatorisk planeringspunkt
 
+- **Full Rust live checkpoint 2026-12-03:** 005 Hybrid Pages verification 47087786141 success; Creator short physical test successful, not full acceptance. Full Rust repo `port/r003-state` at 646991053ad1fb13f3d8c23b175f10e267e56560 implements native touch adapter and live Bevy original-rig/board transform diagnostic with 20px identification. Native run 47089190885 passed 13 tests and wasm32 library check; actual Bevy browser gate 47089191381 pending, no playable release claimed. Continue from `docs/R003-STATE-CHECKPOINT.md` in Rust repo. Next verify actual touch-to-hop/landing and renderer, then original procedural posing/IK and full trace parity. Replay deferred; 005 and older builds preserved.
+
+
 - **Creator physical 005 feedback 2026-12-03:** short iPhone test successful; preliminary, not full acceptance, no FPS or exhaustive feature claims. Replay remains deferred. Creator authorizes proceeding toward complete Rust, prioritizing live Bevy integration. Preserve 005 Hybrid as comparison candidate.
 
 
