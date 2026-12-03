@@ -1,0 +1,52 @@
+name: Artist Hair 003D visibility
+on:
+  push:
+    paths:
+      - menu-lab/artist-hair-003d.html
+      - .github/workflows/artist-hair-003d.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 >/tmp/hair003d.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium,webkit} from 'playwright';
+          for(const [name,type] of [['chromium',chromium],['webkit',webkit]]){
+            const browser=await type.launch(name==='chromium'?{args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+            try{
+              const p=await browser.newPage({viewport:{width:393,height:740},hasTouch:true,deviceScaleFactor:1});
+              const errors=[];p.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});
+              await p.goto('http://127.0.0.1:8765/menu-lab/artist-hair-003d.html');
+              await p.waitForFunction(()=>window.artistLab?.state().ready,{}, {timeout:60000});
+              for(const [id,style] of [[0,'man-bun'],[2,'anime-sweep']]){
+                await p.locator('#artistPick').selectOption('0:'+id);
+                await p.waitForFunction(id=>window.artistLab.state().artists[0].id===id&&window.artistLab.state().models[0],id);
+                const x=await p.evaluate(()=>({state:window.artistLab.state(),pixel:window.artistLab.pixelProbe(),hair:window.artistLab.hairReport()}));
+                assert.equal(x.state.error,null);assert.equal(x.state.viewMode,'face');assert.equal(x.hair.style,style);assert.ok(x.hair.meshes>=7&&x.hair.finite);assert.ok(x.hair.fit.hits>1000&&x.hair.fit.misses<100,JSON.stringify(x.hair.fit));assert.equal(x.hair.fit.blonde,id===2);assert.ok(x.pixel.fraction>.025,JSON.stringify(x));
+                const a=x.state.models[0].rotation;await p.waitForFunction(a=>Math.abs(window.artistLab.state().models[0].rotation-a)>.12,a,{timeout:10000});
+                await p.locator('#spinHair').click();const b=await p.evaluate(()=>window.artistLab.state().models[0].rotation);await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>window.artistLab.state().models[0].rotation),b);
+                await p.screenshot({path:'evidence/'+name+'-'+style+'.jpg',type:'jpeg',quality:80});
+                await p.locator('#spinHair').click();console.log('VISIBLE',JSON.stringify({name,style,pixel:x.pixel,hair:x.hair}));
+              }
+              assert.deepEqual(errors,[]);
+            }finally{await browser.close();}
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hair-003d
+          path: evidence/
