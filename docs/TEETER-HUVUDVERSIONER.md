@@ -1,5 +1,5 @@
 # TEETER – Aktuella huvudversioner
-Uppdaterad 2026-12-01. Endast aktuella huvudprodukter, inga labb eller kandidater.
+Uppdaterad 2026-12-03. Endast aktuella huvudprodukter, inga labb eller kandidater.
 
 | Produkt | Aktuell version | Direktlänk | Status / godkännande |
 | --- | --- | --- | --- |
@@ -9,6 +9,7 @@ Uppdaterad 2026-12-01. Endast aktuella huvudprodukter, inga labb eller kandidate
 | Official Trailer | 1.0 (från 0.17) | [Officiell trailer](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-official-trailer.html) / [Instagram Edition](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-instagram-preview.html) | Godkänd publicering 2026-11-29, commit 3d8a4431a287471e9e5ae96a375a80f2ee4b7769; Instagram är inspelningskälla, ej verifierad exporterad video |
 | Teaser | 007 | [Webbfilm](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-teaser-007.html) / [Instagram MP4](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-teaser-007-instagram.mp4) | Tekniskt och visuellt godkänd, skyddad. CI 46526910803 success, Codex PR 19 utan anmärkningar. Instagramfil verifierad i GitHub; nedladdning via separat nedladdningssida bekräftad av användaren. Instagram-exporten visuellt godkänd av Creator och publicerad på Instagram enligt användaren 2026-12-01. |
 | Moon Teaser | 005 | [Webbfilm](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-moon-005.html) / [Instagram-nedladdning](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/teeter-moon-005-download.html) | Tekniskt verifierad och slutgodkänd av Creator 2026-12-01, skyddad separat marknadsföringsprodukt. Actions 46667512964 och Pages 46667955941 success. 49 s, Instagram 1080×1920. Creator sköter social publicering. |
+| Cinematic Reveal | 002 | [Verifierat MP4-original i Actions-paket](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47128660379/artifacts/15734308269) (ZIP, tidsbegränsat) | Creator-slutgodkänd 2026-12-03, CI 47128660379 success, 40,1 s, 1080×1920/30 FPS. Separat filmprodukt; 001 reserv. Individuell MP4 levererad i chatten; permanent direktlänk och social publicering ej utförda. |
 
 Slutgiltig logotyp/animation läggs till först efter godkännande som huvudprodukt. Inga tomma kandidatrader.
 
