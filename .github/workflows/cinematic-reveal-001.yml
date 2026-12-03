@@ -1,4 +1,4 @@
-name: TEETER Cinematic Reveal 001
+name: TEETER Cinematic Reveal 002
 on:
   pull_request:
     paths:
@@ -10,16 +10,16 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: cinematic-reveal-001-${{ github.ref }}
+  group: cinematic-reveal-002-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   shot:
     strategy:
       fail-fast: false
       matrix:
-        world: [inferno, savanna, snow]
+        world: [inferno, arena, city, snow, island, savanna]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,7 +27,7 @@ jobs:
           node-version: '22'
       - run: node --check tools/render-cinematic-reveal-001.mjs && python3 -m py_compile tools/edit-cinematic-reveal-001.py
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
-      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: python3 -m pip install numpy scipy pillow
       - name: Confirm locked artists and protected products
         run: |
@@ -46,7 +46,7 @@ jobs:
           python3 tools/edit-cinematic-reveal-001.py shot "$WORLD"
       - uses: actions/upload-artifact@v4
         with:
-          name: cinematic-shot-${{ matrix.world }}
+          name: cinematic-002-shot-${{ matrix.world }}
           path: |
             shot.mkv
             shot-manifest.json
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: cinematic-diagnostic-${{ matrix.world }}
+          name: cinematic-002-diagnostic-${{ matrix.world }}
           path: |
             preflight.json
             capture.json
@@ -67,49 +67,50 @@ jobs:
   montage:
     needs: shot
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: python3 -m pip install numpy scipy pillow
       - uses: actions/download-artifact@v4
         with:
-          name: cinematic-shot-inferno
+          name: cinematic-002-shot-inferno
           path: new/inferno
       - uses: actions/download-artifact@v4
         with:
-          name: cinematic-shot-savanna
-          path: new/savanna
+          name: cinematic-002-shot-arena
+          path: new/arena
       - uses: actions/download-artifact@v4
         with:
-          name: cinematic-shot-snow
+          name: cinematic-002-shot-city
+          path: new/city
+      - uses: actions/download-artifact@v4
+        with:
+          name: cinematic-002-shot-snow
           path: new/snow
+      - uses: actions/download-artifact@v4
+        with:
+          name: cinematic-002-shot-island
+          path: new/island
+      - uses: actions/download-artifact@v4
+        with:
+          name: cinematic-002-shot-savanna
+          path: new/savanna
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
           run-id: 47092751282
           name: TEETER-Artist-arena-003D
           path: old/arena
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 47098259140
-          name: TEETER-Artist-city-003D
-          path: old/city
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 47098259140
-          name: TEETER-Artist-island-003D
-          path: old/island
       - name: Edit six environments and verify final video
         run: python3 tools/edit-cinematic-reveal-001.py edit
       - uses: actions/upload-artifact@v4
         with:
-          name: TEETER-Cinematic-Reveal-001
+          name: TEETER-Cinematic-Reveal-002
           path: |
-            TEETER-Cinematic-Reveal-001.mp4
+            TEETER-Cinematic-Reveal-002.mp4
             manifest.json
             review-*.png
+            outro.png
           if-no-files-found: error
           retention-days: 30
