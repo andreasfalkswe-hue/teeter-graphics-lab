@@ -4,6 +4,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Nästa huvudversion 0.71 – obligatorisk planeringspunkt
 
+- **Creator physical 005 feedback 2026-12-03:** short iPhone test successful; preliminary, not full acceptance, no FPS or exhaustive feature claims. Replay remains deferred. Creator authorizes proceeding toward complete Rust, prioritizing live Bevy integration. Preserve 005 Hybrid as comparison candidate.
+
+
 - **Rust 005 Hybrid verified publication, 2026-12-03:** isolated `lab/rust-005` validation 47086866190 at 96b776643a34cc75e7df8b28d0b6b719985500d0 passed 4/4 (Arena, Shibuya, Castaway, wrapper; 2,000 persistent state traces, max numerical error 5.684341886080802e-14). Rust WASM owns phase/time/side/count/energy/quality/streak with read-only JS getters and actual transition calls. Remaining flight inputs/score/UI/Three.js host still JS; label 005 – Rust Hybrid, first screen 18px and menu 15px, browser assertions passed. Publication 47087646079 success, exact artifact 15708417333, main df301c677317cc2a27d609292343c99760553952; WASM SHA256 c152182c405c363c345207517764b33b2edee0cc93d4aca63f87f7baa73bfa64. Only eight new 005 files added, no prior version overwritten. Link arena-071d-rust005.html pending Pages verification and physical iPhone test. Full Rust repo branch port/r003-state includes native deterministic round core (phase/flight/twist/transfer/assist/landing/clock); run 47087401080 passed 11 tests and wasm32 library check. See docs/R003-STATE-CHECKPOINT.md in Rust repo; raw input, live Bevy transforms, scoring, procedural rig and environment parity remain open. No 100% label yet. Replay atmosphere remains deferred. No physical FPS claim.
 
 
