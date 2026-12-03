@@ -1,0 +1,54 @@
+name: Publish verified Rust 004 candidate
+on:
+  push:
+    branches: [lab/rust-004]
+    paths: ['.github/workflows/publish-rust-004.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Confirm exact successful validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/${{ github.repository }}/actions/runs/47066262774 --jq '[.head_sha,.conclusion] | @tsv' | grep -Fx $'e1dab1645fe05d70fec2820beb9717905918f4be\tsuccess'
+          gh api repos/${{ github.repository }}/actions/artifacts/15698074950 --jq '.digest' | grep -Fx 'sha256:40d299663d27de425541e874223db90f7ef3f329e8dac7082197c5bdf5360784'
+      - uses: actions/download-artifact@v4
+        with:
+          name: rust004-arena
+          run-id: 47066262774
+          github-token: ${{ github.token }}
+          path: /tmp/rust004-tested
+      - name: Publish only new candidate files
+        run: |
+          set -euo pipefail
+          tested=e1dab1645fe05d70fec2820beb9717905918f4be
+          git fetch origin lab/rust-004
+          git cat-file -e "$tested^{commit}"
+          files=(arena-071d-rust004.html arena-play-071d-rust004.html environment-lab/shibuya-play-071d-rust004.html environment-lab/island-play-071d-rust004.html rust-lab-004/engine.js rust-lab-004/physics.rs rust-lab-004/parity.mjs)
+          for f in "${files[@]}" rust-lab-004/physics.wasm; do
+            if git cat-file -e "HEAD:$f" 2>/dev/null; then echo "Refusing overwrite: $f"; exit 1; fi
+          done
+          git diff --exit-code "$tested" HEAD -- menu-lab/premium-071b.js menu-lab/climate-replay-069.js menu-lab/shape-007.js
+          git checkout "$tested" -- "${files[@]}"
+          cmp /tmp/rust004-tested/engine.js rust-lab-004/engine.js
+          cmp /tmp/rust004-tested/parity.mjs rust-lab-004/parity.mjs
+          test "$(od -An -tx1 -N4 /tmp/rust004-tested/physics.wasm | tr -d ' \n')" = 0061736d
+          sha256sum /tmp/rust004-tested/physics.wasm
+          cp /tmp/rust004-tested/physics.wasm rust-lab-004/physics.wasm
+          git add rust-lab-004/physics.wasm
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --name-status
+          test "$(git diff --cached --name-only | wc -l)" = 8
+          git commit -m 'Publish tested Rust 004 comparison candidate only'
+          git push origin HEAD:main
