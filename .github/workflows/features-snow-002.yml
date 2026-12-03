@@ -1,0 +1,42 @@
+name: TEETER Features Preview 002 - Snow retry
+on:
+  push:
+    branches: ['film/features-preview-002']
+    paths: ['.github/workflows/features-snow-002.yml']
+permissions:
+  contents: read
+jobs:
+  snow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/render-features-preview-002.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Real Snow Summit capture
+        run: |
+          python3 -m http.server 8765 >/tmp/features-snow-server.log 2>&1 &
+          node tools/render-features-preview-002.mjs snow
+          ffmpeg -v error -framerate 30 -i frames/%04d.jpg -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -movflags +faststart shot.mp4
+          ffmpeg -v error -xerror -i shot.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: features-002-source-snow
+          path: |
+            shot.mp4
+            capture.json
+            preflight.json
+          retention-days: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: features-002-diagnostic-snow
+          path: |
+            preflight.json
+            capture.json
+          retention-days: 2
+          if-no-files-found: warn
