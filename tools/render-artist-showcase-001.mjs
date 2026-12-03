@@ -55,8 +55,10 @@ if(id!=='arena'){
 assert.ok(html.includes('beginWaistGaze({bodies')&&html.includes('artistSources=models'));
 html=replace(html,"beginWaistGaze} from '","beginWaistGaze,hasHair011,installHair011,hair011Report} from '");
 html=replace(html,"artist-system-010.js'","artist-system-013.js'");
-html=replace(html,"bodies.push(body);if(profile.variant)installVariantExtras(body,g,scene);else installCharacterHair(body,g);","bodies.push(body);if(hasHair011(body)){if(!installHair011(body,scene))throw Error('Hair 003D attachment failed');}else if(profile.variant)installVariantExtras(body,g,scene);else installCharacterHair(body,g);");
+html=replace(html,"bodies.push(body);if(profile.variant)installVariantExtras(body,g,scene);else installCharacterHair(body,g);","bodies.push(body);if(hasHair011(body)){scene.updateMatrixWorld(true);if(!installHair011(body,scene))throw Error('Hair 003D attachment failed');}else if(profile.variant)installVariantExtras(body,g,scene);else installCharacterHair(body,g);");
 
+// Propagate the original model-load error to the film preflight immediately.
+html=replace(html,"info.textContent='Character load failed: '+e.message;console.error(e);","info.textContent='Character load failed: '+e.message;window.__filmBootError=String(e.stack||e);console.error(e);");
 const original=read('hype-arena-005.html','28fcb434752e707c893b3b73fac5a097fa05a9d9');
 const control=original.slice(original.indexOf('function hypeControl(dt)'),original.indexOf('function hypeCamera(dt)'));
 assert.ok(control.includes('hypeTw')&&control.includes('contactWindow(g)'));
@@ -137,10 +139,14 @@ if(id==='city')plans.unshift([[2,2,0,0],[3,0,0,0],[1,0,1,0],[2,1,0,0],[2,2,0,0],
 if(id==='island')plans.unshift([[3,1,0,0],[2,1,0,0],[1,0,1,0],[2,2,0,0],[2,1,0,0],[3,0,0,0],[2,1,0,0]]);
 async function open(plan){
  const page=await browser.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
- const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});
+ const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});page.on('console',m=>{if(m.type()==='error')console.log('BROWSER ERROR',m.text());});
  await page.route('**/'+cfg.path+'*',route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html}));
  await page.goto('http://127.0.0.1:8765/'+cfg.path+'?a='+cfg.pair[0]+'&b='+cfg.pair[1],{timeout:90000});
- await page.waitForFunction(()=>window.arena49?.ready()&&window.artistFilm&&window.teeterBooted,{},{timeout:120000});
+ try{
+  await page.waitForFunction(()=>window.__filmBootError||(window.arena49?.ready()&&window.artistFilm&&window.teeterBooted),{},{timeout:120000});
+  const bootError=await page.evaluate(()=>window.__filmBootError||null);
+  if(bootError)throw Error(bootError);
+ }catch(e){const diagnostic=await page.evaluate(()=>({bootError:window.__filmBootError,ready:window.arena49?.ready(),booted:window.teeterBooted,film:!!window.artistFilm,info:document.querySelector('#info')?.textContent})).catch(()=>null);console.log('BOOT DIAGNOSTIC',JSON.stringify({diagnostic,errors}));await page.close();throw Error('FILM_BOOT: '+String(e));}
  await page.addStyleTag({content:'body > :not(canvas):not(script):not(style),body > :not(canvas):not(script):not(style) *{visibility:hidden!important;pointer-events:none!important}'});
  const s=await page.evaluate(({config,plan})=>window.artistFilm.begin(config,plan),{config,plan});
  assert.deepEqual(s.artists.map(a=>a.id),cfg.pair);return {page,errors};
@@ -162,7 +168,7 @@ try{
    }
    attempts.push({plan,best,errors:o.errors});
    if(best){selection={plan,frames:best.frame,state:best};break;}
-  }catch(e){attempts.push({plan,error:String(e)});console.log(String(e));}
+  }catch(e){attempts.push({plan,error:String(e)});console.log(String(e));if(String(e).includes('FILM_BOOT:'))break;}
   finally{if(page)await page.close();}
  }
  fs.writeFileSync('preflight.json',JSON.stringify(attempts,null,2));assert.ok(selection,'No clean advanced series in 13–16 seconds');
