@@ -4,6 +4,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Nästa huvudversion 0.71 – obligatorisk planeringspunkt
 
+- **Full Rust R004 verified / R005 live integration, 2026-12-03:** R004 run 47091681605 passed, 170 original joint rotations max error 0.00069053395 rad (<0.04°), live CoG residual 0.0000000021702238 m, touch/hop/landing. R005 native 22/22 previously passed. `port/r005-secondary` source 5f65ba31c447104366c6923e07f5fa57978a9660 integrates handoffs, air/landing channels, balance, head response and six original ponytail segments into Bevy; 20px version. Live test 47098612037 running, no claim of pass or new public game yet. See `docs/R005-SECONDARY-CHECKPOINT.md` in Rust repo. Remaining exact animation trace parity, sole/crash/morph/head-follow, board flex geometry, environments and full game functions. Replay deferred, comparison builds unchanged.
+
+
 - **Full Rust R005 secondary modules, 2026-12-03:** R004 capture succeeded (170 original joint quaternion references across 10 poses, both artists, 12 skins); Bevy live build 47091681605 still running. Separate Rust repo branch `port/r005-secondary` source 3130aff3bd15171bd848017de24cf9f6218a305c adds native Rust handoff, support balance, landing/air channels, head response and ponytail constraints; native run 47092332367 passed 22/22 and wasm32 library check. New secondary modules not yet wired to actual Bevy rig. See `docs/R005-SECONDARY-CHECKPOINT.md`; first finish R004 live gate and carry fixes, then integrate and verify R005 secondary animation in live renderer. Approved Character Lab 002 head-follow and remaining morph/sole/crash/individual work distinct. No new public release, no FPS claims, replay deferred, prior candidates unchanged.
 
 
