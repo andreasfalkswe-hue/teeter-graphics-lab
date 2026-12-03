@@ -1,4 +1,8 @@
 # TEETER – Artist 009 / Integration Lab 001 → planerad 0.72
+
+## BESLUT 2026-12-03 EET – LAB 002 CREATOR-GODKÄND, VALD INTEGRATIONSBAS
+Creator har själv testat Lab 002 och uttryckligen valt den som versionen för kommande integration efter 071D (planerad 0.72), både JavaScript och Rust. Lab 002 ersätter Lab 001 som funktionell integrationsreferens; bevara båda oförändrade. Godkännandet gäller upplevelse/design, inte full teknisk release-QA. Automatisk QA 47068358459 slutade FAILURE efter timeout vid nästa JS-testscens start: Chromium/WebKit-meny godkända (30 giltiga, 6 spärrade), JS samtliga 30 par laddade och 6 dubbla startförsök avvisade; JS Dreads+Swept verkligt ljushopp, pelvis-gaze och replay-endpoints godkända. Återstående JS-parhopp samt Rust-delen slutfördes inte i den körningen. Ingen konstaterad produktbugg av timeouten, men orsaken ej verifierad. Felsök/upprepa återstående QA innan release; kontrollera mobilprestanda, avancerade volter, transfer, Career, legacy replay och alla miljöer. Gemensam modul artist-system-010.js med beroende av 009. Ingen ändring av skyddade spelversioner.
+Obligatorisk aktuell överlämning: [Lab 002](ARTIST-INTEGRATION-072-LAB002.md). Äldre 001-plan nedan är historisk där den strider mot detta beslut.
 Datum 2026-12-03 EET. Creator gav uttryckligt klartecken att bygga separat, dokumentera överlämning och inkludera både JavaScript- och Rust-spåret i nästa version efter 071D. **Kandidat verifierad i första Arena-testet; INTE en färdig eller godkänd huvudversion.**
 
 ## Gemensam källa
