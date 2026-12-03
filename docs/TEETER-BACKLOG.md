@@ -4,6 +4,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Nästa huvudversion 0.71 – obligatorisk planeringspunkt
 
+- **Creator physical 071D landscape / home-screen web app feedback, 2026-12-03:** iPhone screenshots show Safari-free home-screen presentation; menu title too close to environment selector (overlap in earlier Safari landscape screenshot), gameplay landscape view relatively small artists and room for HUD/camera refinement. Creator suspects landscape easier to play; not yet extended control acceptance. Portrait screenshot shows graphics panel at 25%, landscape gameplay HUD visible, fresh Guest/0 XP in home-screen app versus earlier Safari profile 1925 XP; likely separate local storage, not evidence of deletion of Safari profile. Next candidate: responsive landscape menu spacing, safe-area/short viewport layout, gameplay framing including high jumps and touch controls, verify HUD and replay both orientations, preserve portrait design and gameplay rules. Keep 071D unchanged as JS comparison reference for separate Rust experiment; no new code or engine integration in this feedback step.
+
+
 - **0.71 D CoG first physical feedback, 2026-12-03:** Creator briefly played Arena and observed better rotations for both male and female artists; promising, not extended testing or final approval. Retain B as development direction; no further rotation tuning based on this limited test alone. Automated regression run 46988008102 passed all six jobs at 64e9e16bd6b9d858775738c87455dbe27e3c70b6; Pages 46988052584 succeeded. Remaining extended gameplay, transitions, morphs, replay visuals and physical performance; Shibuya pedestrian defect separate. Keep 071 C reserve.
 
 
