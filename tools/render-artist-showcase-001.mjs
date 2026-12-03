@@ -16,6 +16,7 @@ const base=read('arena-play-071d-replay.html','48f7f152cc4f5a1e738817614bffcdfbd
 const artist=read('artist-integration-002-js.html','9e6008ff49b505e285fcc9b11eb90d6ad3484218').split('\n');
 read('menu-lab/artist-system-010.js','286e7b65cc0038e708da2cf1f6b65c3db5a5e86e');
 read('menu-lab/artist-system-009.js','8e16cdddd36acfa6691eb725285ce9d4e870b566');
+read('menu-lab/artist-system-013.js','3394e015fdfb9844bc4129aae90c17cbb6995d6c');
 let html=read(cfg.path,cfg.sha);
 // Port exactly the approved Arena artist-only changes into private, in-memory
 // film copies of the original outdoor 071D scenes. Never alter game files.
@@ -52,6 +53,10 @@ if(id!=='arena'){
  html=v.join('\n');
 }
 assert.ok(html.includes('beginWaistGaze({bodies')&&html.includes('artistSources=models'));
+html=replace(html,"beginWaistGaze} from '","beginWaistGaze,hasHair011,installHair011,hair011Report} from '");
+html=replace(html,"artist-system-010.js'","artist-system-013.js'");
+html=replace(html,"bodies.push(body);if(profile.variant)installVariantExtras(body,g,scene);else installCharacterHair(body,g);","bodies.push(body);if(hasHair011(body)){if(!installHair011(body,scene))throw Error('Hair 003D attachment failed');}else if(profile.variant)installVariantExtras(body,g,scene);else installCharacterHair(body,g);");
+
 const original=read('hype-arena-005.html','28fcb434752e707c893b3b73fac5a097fa05a9d9');
 const control=original.slice(original.indexOf('function hypeControl(dt)'),original.indexOf('function hypeCamera(dt)'));
 assert.ok(control.includes('hypeTw')&&control.includes('contactWindow(g)'));
@@ -165,7 +170,7 @@ try{
   if(i%30===0||i===selection.frames-1){hashes.push(crypto.createHash('sha256').update(bytes).digest('hex'));console.log(id,i,state.count,state.phase);}
  }
  assert.ok(valid(state,selection.plan));assert.equal(state.checks,selection.frames);assert.ok(state.samples>0);assert.deepEqual(errors,[]);assert.ok(new Set(hashes).size>=10);
- fs.writeFileSync('capture.json',JSON.stringify({id,pair:cfg.pair,environment:cfg.env,source:cfg.path,sourceBlob:cfg.sha,artistBlob:'9e6008ff49b505e285fcc9b11eb90d6ad3484218',frames:selection.frames,fps:30,quality:100,state,plan:selection.plan,hashes,visualApproval:'pending'},null,2));
+ fs.writeFileSync('capture.json',JSON.stringify({id,pair:cfg.pair,environment:cfg.env,source:cfg.path,sourceBlob:cfg.sha,artistBlob:'9e6008ff49b505e285fcc9b11eb90d6ad3484218',hairLock:'003D',hairBlob:'3394e015fdfb9844bc4129aae90c17cbb6995d6c',frames:selection.frames,fps:30,quality:100,state,plan:selection.plan,hashes,visualApproval:'pending'},null,2));
  await page.close();
  // Exact first official trailer logo and typography, isolated from the game.
  const first=read('teeter-official-trailer.html');
