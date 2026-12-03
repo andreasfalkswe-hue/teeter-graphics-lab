@@ -1,0 +1,45 @@
+name: TEETER Features Preview 002 - VR visor prototype
+on:
+  push:
+    branches: ['film/features-preview-002']
+    paths: ['tools/render-features-vr-002.mjs','.github/workflows/features-vr-002.yml']
+permissions:
+  contents: read
+jobs:
+  reveal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/render-features-vr-002.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Capture real Castaway artists and film-only visor
+        run: |
+          python3 -m http.server 8765 >/tmp/features-vr-server.log 2>&1 &
+          node tools/render-features-vr-002.mjs island
+          ffmpeg -v error -framerate 30 -i reveal-frames/%04d.jpg -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -movflags +faststart reveal.mp4
+          ffmpeg -v error -xerror -i reveal.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: features-002-visor-source
+          path: |
+            reveal.mp4
+            reveal.json
+            capture.json
+            preflight.json
+          retention-days: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: features-002-visor-diagnostic
+          path: |
+            preflight.json
+            capture.json
+            reveal.json
+          retention-days: 2
+          if-no-files-found: warn
