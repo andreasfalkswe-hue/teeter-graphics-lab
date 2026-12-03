@@ -4,6 +4,9 @@ Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound L
 
 ## Nästa huvudversion 0.71 – obligatorisk planeringspunkt
 
+- **Full Rust R005 secondary modules, 2026-12-03:** R004 capture succeeded (170 original joint quaternion references across 10 poses, both artists, 12 skins); Bevy live build 47091681605 still running. Separate Rust repo branch `port/r005-secondary` source 3130aff3bd15171bd848017de24cf9f6218a305c adds native Rust handoff, support balance, landing/air channels, head response and ponytail constraints; native run 47092332367 passed 22/22 and wasm32 library check. New secondary modules not yet wired to actual Bevy rig. See `docs/R005-SECONDARY-CHECKPOINT.md`; first finish R004 live gate and carry fixes, then integrate and verify R005 secondary animation in live renderer. Approved Character Lab 002 head-follow and remaining morph/sole/crash/individual work distinct. No new public release, no FPS claims, replay deferred, prior candidates unchanged.
+
+
 - **Full Rust R003 passed / R004 Pose Lab started, 2026-12-03:** run 47089191381 passed actual touch→Rust simulation→Bevy original rig/board→landing, 13 native tests, 12 skins, 27 board meshes, 104 stage meshes; y=1.5114564, count=1 quality=1, no recorded clip. Creator authorized continue. Separate Rust repo branch `port/r004-pose` source ac45c6d47472a8bdeb49e4876df86e818440e037 ports original pose channels, live joint aiming and grip IK, foot height and CoG; 10 reference pose cases from both actual original skeletons, browser gate 47091681605 pending. See `docs/R004-POSE-CHECKPOINT.md` in Rust repo. No playable public R004 or full animation parity claim yet. Remaining animation layers, full trace parity, other environments, scoring/menu/audio and physical QA. Replay weather deferred; earlier comparison builds unchanged.
 
 
