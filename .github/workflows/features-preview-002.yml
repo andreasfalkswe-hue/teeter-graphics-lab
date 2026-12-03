@@ -1,0 +1,49 @@
+name: TEETER Features Preview 002 - low-res source shots
+on:
+  push:
+    branches: ['film/features-preview-002']
+    paths: ['tools/render-features-preview-002.mjs','.github/workflows/features-preview-002.yml']
+permissions:
+  contents: read
+jobs:
+  shot:
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [snow, savanna, island]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/render-features-preview-002.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Real game capture (360 x 640)
+        env:
+          WORLD: ${{ matrix.world }}
+        run: |
+          python3 -m http.server 8765 >/tmp/features-server.log 2>&1 &
+          node tools/render-features-preview-002.mjs "$WORLD"
+          ffmpeg -v error -framerate 30 -i frames/%04d.jpg -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -movflags +faststart shot.mp4
+          ffmpeg -v error -xerror -i shot.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: features-002-source-${{ matrix.world }}
+          path: |
+            shot.mp4
+            capture.json
+            preflight.json
+          retention-days: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: features-002-diagnostic-${{ matrix.world }}
+          path: |
+            preflight.json
+            capture.json
+          retention-days: 2
+          if-no-files-found: warn
