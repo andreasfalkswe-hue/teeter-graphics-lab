@@ -1,0 +1,68 @@
+name: 0.72A six-artist main game integration
+on:
+  push:
+    branches: [lab/072-artists]
+    paths:
+      - 'arena-072a-artists.html'
+      - 'arena-play-072a-artists.html'
+      - 'environment-lab/*-play-072a-artists.html'
+      - 'tools/check-072-artists.mjs'
+      - '.github/workflows/artist-072a.yml'
+permissions:
+  contents: read
+concurrency:
+  group: artist-072a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: node tools/check-072-artists.mjs static
+  browser:
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {case: menu, engine: chromium}
+          - {case: menu, engine: webkit}
+          - {case: arena, engine: chromium}
+          - {case: city, engine: chromium}
+          - {case: island, engine: chromium}
+          - {case: pairs-0, engine: chromium}
+          - {case: pairs-1, engine: chromium}
+          - {case: pairs-2, engine: chromium}
+          - {case: pairs-3, engine: chromium}
+          - {case: pairs-4, engine: chromium}
+          - {case: pairs-5, engine: chromium}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Exercise actual new artist integration
+        env:
+          CASE: ${{ matrix.case }}
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8765 >/tmp/artist-072a.log 2>&1 &
+          node tools/check-072-artists.mjs "$CASE" "$ENGINE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artist-072a-${{ matrix.case }}-${{ matrix.engine }}
+          path: evidence/
+  gate:
+    needs: [static, browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "All six identities, 30 ordered pairs, two-browser main menu and three live environment checks passed. Physical iPhone, advanced tricks/transfer, legacy replay and full career regression still require acceptance."
