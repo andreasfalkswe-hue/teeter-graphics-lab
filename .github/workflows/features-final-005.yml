@@ -1,0 +1,53 @@
+name: TEETER Features Final 005 - native Full HD
+on:
+  push:
+    branches: ['film/features-preview-002']
+    paths: ['tools/render-features-final-005.mjs','tools/render-features-vr-final-005.mjs','.github/workflows/features-final-005.yml']
+permissions:
+  contents: read
+jobs:
+  shot:
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [snow, savanna, island, visor]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/render-features-final-005.mjs && node --check tools/render-features-vr-final-005.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Native 1080 x 1920 approved physics and cameras
+        env:
+          WORLD: ${{ matrix.world }}
+        run: |
+          python3 -m http.server 8765 >/tmp/final-server.log 2>&1 &
+          if [ "$WORLD" = visor ]; then
+            node tools/render-features-vr-final-005.mjs island
+          else
+            node tools/render-features-final-005.mjs "$WORLD"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: features-005-fullhd-${{ matrix.world }}
+          path: |
+            frames/*.jpg
+            reveal-frames/*.jpg
+            reveal.json
+            capture.json
+            preflight.json
+          retention-days: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: features-005-diagnostic-${{ matrix.world }}
+          path: |
+            preflight.json
+            capture.json
+            reveal.json
+          retention-days: 2
+          if-no-files-found: warn
