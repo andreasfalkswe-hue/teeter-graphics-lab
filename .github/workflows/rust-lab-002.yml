@@ -1,0 +1,41 @@
+name: Rust Lab 002 real game
+on:
+  push:
+    branches: [lab/rust-002]
+    paths:
+      - rust-lab-002/**
+      - arena-071d-rust002.html
+      - '**/*071d-rust002.html'
+      - tools/browser-rust-002.mjs
+      - .github/workflows/rust-lab-002.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [arena, city, island, wrapper]
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32-unknown-unknown
+      - run: rustc --edition=2021 --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=3 -C panic=abort rust-lab-002/physics.rs -o rust-lab-002/physics.wasm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Numeric parity
+        run: node rust-lab-002/parity.mjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/rust002-http.log 2>&1 &
+          node tools/browser-rust-002.mjs ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust002-${{ matrix.mode }}
+          path: |
+            rust-lab-002/physics.wasm
+            rust-lab-002/parity.mjs
+            rust-lab-002/engine.js
