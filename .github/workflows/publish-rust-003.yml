@@ -1,0 +1,47 @@
+name: Publish tested Rust 003 candidate
+on:
+  push:
+    branches: [lab/rust-003]
+    paths: [.github/workflows/publish-rust-003.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47061596817
+          name: rust003-arena
+          path: /tmp/rust003-tested
+      - name: Publish only new candidate files
+        shell: bash
+        run: |
+          set -euo pipefail
+          tested=323076201bb3b96c9acb3723b718267ff0722cb7
+          git fetch origin lab/rust-003
+          git cat-file -e "$tested^{commit}"
+          files=(arena-071d-rust003.html arena-play-071d-rust003.html environment-lab/shibuya-play-071d-rust003.html environment-lab/island-play-071d-rust003.html rust-lab-003/engine.js rust-lab-003/physics.rs rust-lab-003/parity.mjs)
+          for f in "${files[@]}" rust-lab-003/physics.wasm; do
+            if git cat-file -e "HEAD:$f" 2>/dev/null; then echo "Refusing overwrite: $f"; exit 1; fi
+          done
+          # Never publish with changed shared modules or art assets used by the frozen comparison.
+          git diff --exit-code "$tested" HEAD -- menu-lab/premium-071b.js menu-lab/climate-replay-069.js menu-lab/shape-007.js
+          git checkout "$tested" -- "${files[@]}"
+          cmp /tmp/rust003-tested/engine.js rust-lab-003/engine.js
+          cmp /tmp/rust003-tested/parity.mjs rust-lab-003/parity.mjs
+          echo '8a0c1c60d3b16f96651b03b04b408ac219552d5fc8d13fcdbbe213a415c66e6b  /tmp/rust003-tested/physics.wasm' | sha256sum -c
+          cp /tmp/rust003-tested/physics.wasm rust-lab-003/physics.wasm
+          git add rust-lab-003/physics.wasm
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --name-status
+          git commit -m 'Publish tested Rust 003 comparison candidate only'
+          git push origin HEAD:main
