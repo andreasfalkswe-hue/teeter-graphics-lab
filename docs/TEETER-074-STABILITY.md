@@ -10,3 +10,6 @@ Separated audio and diagnostics into independent lens rows, exclude collapsed co
 
 ## Dedicated scroll viewport
 Moved Smart Lens toggle, settings header and Done outside the scroll content so they remain accessible. Lens ON uses a single column in both orientations (073 had inherited a landscape grid). Independent scroll viewport with first/last row centering padding and stable cached slot geometry. OFF keeps original two-column option where appropriate. First iteration 074 CI 47381428777: all 11 integration jobs passed; this latest revision supersedes that build and needs its own pass.
+
+## Codex P2: final coach landing recovery
+Initial full gate at fd3111c passed 11/11 integration + 16/16 Academy cases. Codex found the 1.5 s tail could trigger an automatic next takeoff through the hall's press branch. New coach-only per-round tail state suppresses input and automatic next launch, lets compression finish then damps the board into grounded recovery. Practice and all ordinary coach jumps unchanged; the tail keeps 40% compression and 75% settling. The 16-case regression now requires real tail frames, final touchdown, no air/drive phase, no extra landing, and grounded recovery before Try Yourself. New revision not accepted until its gates pass. Physical device verification remains open.
