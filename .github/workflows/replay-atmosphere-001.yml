@@ -6,7 +6,11 @@ on:
       - 'arena-replay-atmosphere-001.html'
       - 'environment-lab/*-play-replay-atmosphere-001.html'
       - 'tools/check-replay-atmosphere-001.mjs'
+      - 'tools/check-replay-atmosphere-editor-001.mjs'
       - '.github/workflows/replay-atmosphere-001.yml'
+concurrency:
+  group: replay-atmosphere-001-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -40,5 +44,27 @@ jobs:
         if: always()
         with:
           name: replay-atmosphere-${{ matrix.world }}
+          path: evidence/
+          if-no-files-found: warn
+  editor:
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python3 -m http.server 8765 > /tmp/ra001-http.log 2>&1 &
+          node tools/check-replay-atmosphere-editor-001.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-atmosphere-editor
           path: evidence/
           if-no-files-found: warn
