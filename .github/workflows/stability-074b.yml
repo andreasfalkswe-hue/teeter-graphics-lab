@@ -1,0 +1,114 @@
+name: 074B Performance integration gate
+on:
+  push:
+    branches: ['lab/074b-performance']
+  workflow_dispatch:
+concurrency:
+  group: performance-074b-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          const hash=p=>execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim();
+          assert.equal(hash('arena-073-discovery.html'),'160421047326e8de5e166225ab991e4c722564fc');
+          assert.equal(hash('tutorial-lab/073.html'),'3daab994147452a360c2455ee21d4fedbd4e94bd');
+          assert.equal(hash('tutorial-hall-play-073.html'),'6a74a7dc944bd02c54f9c55c9cb31ef74299f3ee');
+          assert.equal(hash('arena-072b-locations.html'),'ea03eebcde88842f6570ea3a9538469562b36cf1');
+          assert.equal(hash('arena-orientation-004.html'),'c86855ca6d7d3726c2919730e1301f76302113e5');
+          assert.equal(hash('environment-lab/neolttwigi-004.html'),'0861f05f201e1ae76e9e2c55b5915d2850105bb2');
+          assert.equal(hash('tutorial-lab/008.html'),'0e6d039bc6d7fddf28106c6572ed3320f664a636');
+          assert.equal(hash('menu-lab/artist-system-013.js'),'3394e015fdfb9844bc4129aae90c17cbb6995d6c');
+          assert.equal(hash('menu-lab/artist-neolttwigi-005g.js'),'e4d4e0d2865d6a03f56abdb26f76ce95b4730672');
+          assert.equal(hash('arena-074-stability.html'),'3ea05c050fbf3e74880c486dd61f4db2161f9cac');
+          assert.equal(hash('tutorial-hall-play-074.html'),'369ec63a962c679d18cb9e30d5df1bc11c5264d5');
+          assert.equal(hash('tutorial-lab/074.html'),'54922215878fee9676d8e7e9396ed0033b34bd4b');
+          const html=['arena-074b-performance.html','arena-play-073-discovery.html','tutorial-lab/074.html','tutorial-hall-play-074.html',...['shibuya','island','inferno','snow-summit','savanna-heights','neolttwigi'].map(x=>'environment-lab/'+x+'-play-073-discovery.html')];
+          for(const p of html){const s=fs.readFileSync(p,'utf8');for(const m of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(/src=|importmap|application\/json/.test(m[1]))continue;fs.writeFileSync('/tmp/073-check.'+(/type=["']module/.test(m[1])?'mjs':'cjs'),m[2]);execFileSync('node',['--check','/tmp/073-check.'+(/type=["']module/.test(m[1])?'mjs':'cjs')],{stdio:'inherit'});}}
+          fs.copyFileSync('menu-lab/artist-system-073.js','/tmp/073-artist.mjs');execFileSync('node',['--check','/tmp/073-artist.mjs'],{stdio:'inherit'});
+          const w=fs.readFileSync(html[0],'utf8');
+          for(const k of ['teeter.careerTest071.profile','teeter.careerTest071.players','teeter-replay-068'])assert(w.includes(k));
+          console.log('Protected hashes, storage keys, and all candidate scripts checked');
+          JS
+  browser:
+    needs: static
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          python3 -m http.server 8765 >/tmp/discovery073.log 2>&1 &
+          node tools/check-074b-stability.mjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: discovery073-${{ matrix.engine }}
+          path: 073-*.png
+          if-no-files-found: ignore
+
+  replay:
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [shibuya, arena, island, inferno, snow-summit, savanna-heights, neolttwigi]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/discovery073-replay.log 2>&1 &
+          node tools/check-074b-replay.mjs ${{ matrix.world }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: discovery073-replay-${{ matrix.world }}
+          path: evidence/
+          if-no-files-found: warn
+  editor:
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python3 -m http.server 8765 >/tmp/discovery073-editor.log 2>&1 &
+          node tools/check-074b-editor.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: discovery073-editor
+          path: evidence/
+          if-no-files-found: warn
