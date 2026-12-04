@@ -23,6 +23,13 @@ jobs:
           - {orientation: portrait, lesson: 4, trick: double}
           - {orientation: portrait, lesson: 4, trick: miller}
           - {orientation: portrait, lesson: 4, trick: quad}
+          - {orientation: portrait, lesson: 4, trick: frontfull}
+          - {orientation: portrait, lesson: 4, trick: doublefront}
+          - {orientation: landscape, lesson: 4, trick: twice}
+          - {orientation: portrait, lesson: 4, trick: doublefull}
+          - {orientation: portrait, lesson: 4, trick: gainer}
+          - {orientation: portrait, lesson: 4, trick: triple}
+          - {orientation: landscape, lesson: 4, trick: triplefull}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -85,7 +92,7 @@ jobs:
             if(lesson===1){assert.equal(coach.rows.length,9);assert.ok(coach.summary.peak>=.85,'coach built height');assert.ok(coach.summary.pairs>=4);}
             else if(lesson===2){assert.equal(coach.rows.length,4);assert.ok(coach.targetOK,'coach pirouette/backflip target achieved');}
             else if(lesson===3){assert.equal(coach.rows.length,process.env.SUB==='front'?1:3);assert.ok(coach.targetOK,'coach selected transfer/front flip achieved');}
-            else {assert.equal(coach.rows.length,1);if(process.env.TRICK!=='quad')assert.ok(coach.targetOK,'coach selected advanced target achieved');else console.log('EXPERIMENTAL QUAD',coach.targetOK);}
+            else {assert.equal(coach.rows.length,process.env.TRICK==='gainer'?3:1);if(process.env.TRICK!=='quad')assert.ok(coach.targetOK,'coach selected advanced target achieved');else console.log('EXPERIMENTAL QUAD',coach.targetOK);}
             assert.equal(await page.evaluate(()=>localStorage.getItem('teeter.academy.v1')),stored,'coach must not award stars');
             assert.deepEqual(errors,[]);
           } finally {await browser.close();}
