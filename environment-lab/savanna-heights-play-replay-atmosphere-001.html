@@ -1240,7 +1240,7 @@ function r68Begin(config){
  r68Record=null;
  if(config.replayPlayback||config.replay===false)return;
  const nodes=r68Nodes();if(!nodes.length)return;
- r68Record={nodes,schema:r68Schema(nodes),frames:[],atmos:[],camRot:[],qualitySamples:[],start:null,last:-Infinity,config:structuredClone(config),bad:0,free:config.mode!=='career'&&config.mode!=='competition'};
+ r68Record={nodes,schema:r68Schema(nodes),frames:[],atmos:[],camRot:[],qualitySamples:[],bonusSamples:[],start:null,last:-Infinity,config:structuredClone(config),bad:0,free:config.mode!=='career'&&config.mode!=='competition'};
 }
 function r68Capture(now){
  const rec=r68Record;if(!rec||!playing||introStart>=0||document.hidden)return;
@@ -1254,8 +1254,8 @@ function r68Capture(now){
   let k=11;
   for(const o of rec.nodes){o.position.toArray(data,k);o.quaternion.toArray(data,k+3);o.scale.toArray(data,k+7);data[k+10]=o.visible?1:0;k+=11;}
   if(!data.every(Number.isFinite)){rec.bad++;return;}
-  rec.frames.push(data);rec.camRot.push(camera.quaternion.toArray());rec.qualitySamples.push(menuConfig.quality);rec.atmos.push(r69Keys.map(k=>Number(r69Weather?.[k]??0)).concat([islandTime,islandClock.value]));rec.last=t;
-  if(rec.free)while(rec.frames.length>1&&(t-rec.frames[0][0]>60||rec.frames.length>1500)){rec.frames.shift();rec.atmos.shift();rec.camRot.shift();rec.qualitySamples.shift();}
+  const bonus=savannaWorld.snapshot(now);if(!bonus.state.every(Number.isFinite)){rec.bad++;return;}rec.bonusSamples.push(bonus);rec.frames.push(data);rec.camRot.push(camera.quaternion.toArray());rec.qualitySamples.push(menuConfig.quality);rec.atmos.push(r69Keys.map(k=>Number(r69Weather?.[k]??0)).concat([islandTime,islandClock.value]));rec.last=t;
+  if(rec.free)while(rec.frames.length>1&&(t-rec.frames[0][0]>60||rec.frames.length>1500)){rec.frames.shift();rec.atmos.shift();rec.camRot.shift();rec.qualitySamples.shift();rec.bonusSamples.shift();}
  }catch(e){rec.bad++;console.warn('Replay capture',String(e));}
 }
 function r68Take(stop=true){
@@ -1264,7 +1264,7 @@ function r68Take(stop=true){
  const first=rec.frames[0][0],last=rec.frames.at(-1)[0],stride=rec.frames[0].length;
  const data=new Float32Array(stride*rec.frames.length);
  rec.frames.forEach((f,i)=>{data.set(f,i*stride);data[i*stride]-=first;});
- return {format:1,schema:rec.schema,stride,count:rec.frames.length,duration:last-first,data,config:rec.config,sourceStart:first,atmos:new Float32Array(rec.atmos.flat()),atmosStride:12,qualitySamples:Uint8Array.from(rec.qualitySamples),camRotation:new Float32Array(rec.camRot.flat())};
+ const bonusStride=rec.bonusSamples[0].state.length,particleStride=rec.bonusSamples[0].particles.length,bonusState=new Float64Array(rec.frames.length*bonusStride),bonusParticles=new Int16Array(rec.frames.length*particleStride);rec.bonusSamples.forEach((v,i)=>{bonusState.set(v.state,i*bonusStride);bonusParticles.set(v.particles,i*particleStride);});return {bonusMotionVersion:1,bonusStride,particleStride,bonusState,bonusParticles,format:1,schema:rec.schema,stride,count:rec.frames.length,duration:last-first,data,config:rec.config,sourceStart:first,atmos:new Float32Array(rec.atmos.flat()),atmosStride:12,qualitySamples:Uint8Array.from(rec.qualitySamples),camRotation:new Float32Array(rec.camRot.flat())};
 }
 function r68Seek(t){if(!r68Playback)return false;r68Playback.t=Math.max(0,Math.min(r68Playback.clip.duration,Number(t)||0));return true;}
 function r68Camera(mode){
@@ -1301,7 +1301,7 @@ function r68Draw(now){
   camera.updateProjectionMatrix();if(p.mode===c.config?.gameplayCamera&&c.camRotation?.length===c.count*4){camera.quaternion.fromArray(c.camRotation,lo*4).slerp(r68Q.fromArray(c.camRotation,hi*4),u);}else camera.lookAt(controls.target);
  }
  scene.updateMatrixWorld(true);
- if(r69Override)weatherFrame(0);islandUpdate(p.t*1000,r69Override?0:(p.paused?0:delta*p.speed));weatherFrame(r69Override?0:(p.paused?0:delta*p.speed));p.renderQuality=c.qualitySamples?.length===c.count?c.qualitySamples[u<.5?lo:hi]:menuConfig.quality;syncResolution071(p.renderQuality,true);premium.frame(p.renderQuality,true,weather.report());bonusFrame072(p.paused?0:delta*p.speed,p.t*1000,p.renderQuality);
+ if(r69Override)weatherFrame(0);islandUpdate(p.t*1000,r69Override?0:(p.paused?0:delta*p.speed));weatherFrame(r69Override?0:(p.paused?0:delta*p.speed));p.renderQuality=c.qualitySamples?.length===c.count?c.qualitySamples[u<.5?lo:hi]:menuConfig.quality;syncResolution071(p.renderQuality,true);premium.frame(p.renderQuality,true,weather.report());const recordedBonus=ra001BonusSample(c,lo,hi,u);bonusFrame072(recordedBonus?0:(p.paused?0:delta*p.speed),p.t*1000,p.renderQuality,recordedBonus);
  r.render(scene,camera);if(r69RenderHook)try{const gl=r.getContext();gl.finish();const w=r.domElement.width,h=r.domElement.height;if(!r69Pixels||r69Pixels.length!==w*h*4)r69Pixels=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,r69Pixels);if(!r69Image||r69Image.width!==w||r69Image.height!==h){r69Image=new ImageData(w,h);r69Surface=document.createElement('canvas');r69Surface.width=w;r69Surface.height=h;r69SurfaceCtx=r69Surface.getContext('2d');}for(let y=0;y<h;y++)r69Image.data.set(r69Pixels.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);r69SurfaceCtx.putImageData(r69Image,0,0);r69RenderHook(r69Surface,p.t,p.paused);}catch(e){console.warn('Editor capture',e);}
 }
 window.replay68={renderHook:fn=>{r69RenderHook=typeof fn==='function'?fn:null;if(!r69RenderHook){r69Pixels=r69Image=r69Surface=r69SurfaceCtx=null;}},atmosphere:()=>r69Weather?{...r69Weather}:null,take:r68Take,open:r68Open,seek:r68Seek,camera:r68Camera,suspend:v=>{v=!!v;if(v===r68Suspended)return;if(v){r68SuspendAt=performance.now();clearHands();padRelease071();}else if(r68Record?.start!=null)r68Record.start+=performance.now()-r68SuspendAt;r68Suspended=v;},pause:v=>{if(r68Playback)r68Playback.paused=!!v;},speed:v=>{if(r68Playback&&[.25,.5,1,2].includes(v))r68Playback.speed=v;},state:()=>r68Playback?{t:r68Playback.t,duration:r68Playback.clip.duration,paused:r68Playback.paused,mode:r68Playback.mode}:null,sample:()=>{const p=r68Playback;if(!p)return null;return {angle:board.rotation.z,flex:bend.slice(),nodes:p.nodes.flatMap(o=>[...o.position.toArray(),...o.quaternion.toArray(),...o.scale.toArray(),o.visible?1:0])};},recording:()=>r68Record?{count:r68Record.frames.length,bad:r68Record.bad}:null};
@@ -1354,13 +1354,17 @@ const sky=add(new T.SphereGeometry(295,48,28),new T.ShaderMaterial({side:T.BackS
 const key=new T.DirectionalLight(0xffd5a0,2.7);key.position.set(-11,12,-10);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:90});key.shadow.normalBias=.023;root.add(key,key.target);
 const fill=new T.HemisphereLight(0xc5ddf6,0xc0a477,1.8);root.add(fill);
 const weather={get value(){return bonusAtmosphere072();}};let day=0,dusty=0,t=0;
-function tick(dt,now){t+=dt;const k=1-Math.exp(-dt*1.5);day=T.MathUtils.lerp(day,weather.value==='snow'?1:0,k);dusty=T.MathUtils.lerp(dusty,weather.value==='storm'?1:0,k);uniforms.day.value=day;uniforms.dust.value=dusty;uniforms.sun.value.set(-.62,.20+.39*day-.10*dusty,-.74).normalize();key.position.copy(uniforms.sun.value).multiplyScalar(23);key.color.set(0xffcb89).lerp(new T.Color(0xfff1dc),day);key.intensity=2.75-.55*dusty;fill.intensity=1.75+.3*day;scene.background.set(0xc8ab82).lerp(new T.Color(0xb3d1e5),day).lerp(new T.Color(0xbe8455),dusty);scene.fog.color.copy(scene.background);scene.fog.density=.007+.012*dusty;r.toneMappingExposure=1.03;
+function tick(dt,now,recorded=null){if(recorded){[day,dusty,t]=recorded.state;}else{t+=dt;const k=1-Math.exp(-dt*1.5);day=T.MathUtils.lerp(day,weather.value==='snow'?1:0,k);dusty=T.MathUtils.lerp(dusty,weather.value==='storm'?1:0,k);}uniforms.day.value=day;uniforms.dust.value=dusty;uniforms.sun.value.set(-.62,.20+.39*day-.10*dusty,-.74).normalize();key.position.copy(uniforms.sun.value).multiplyScalar(23);key.color.set(0xffcb89).lerp(new T.Color(0xfff1dc),day);key.intensity=2.75-.55*dusty;fill.intensity=1.75+.3*day;scene.background.set(0xc8ab82).lerp(new T.Color(0xb3d1e5),day).lerp(new T.Color(0xbe8455),dusty);scene.fog.color.copy(scene.background);scene.fog.density=.007+.012*dusty;r.toneMappingExposure=1.03;
 for(const a of animals){const angle=t*.035*a.speed+a.phase,x=a.x+Math.cos(angle)*a.range,z=a.z+Math.sin(angle)*a.range*.65;a.a.position.set(x,altitude(x,z),z);a.a.rotation.y=Math.atan2(-.65*Math.cos(angle),-Math.sin(angle));for(let i=0;i<a.legs.length;i++)a.legs[i].rotation.z=Math.sin(t*1.8+a.phase+(i===0||i===3?0:Math.PI))*.11;}
 for(let i=0;i<birds.length;i++){const o=birds[i],a=t*.095+i*.31;o.b.position.set(Math.sin(a)*26,4.6+i*.34+Math.sin(a*2)*.8,Math.cos(a)*26);o.b.rotation.y=a+Math.PI/2;o.wings[0].rotation.z=.22*Math.sin(t*4+i);o.wings[1].rotation.z=-.22*Math.sin(t*4+i);}}
-return {tick,state:()=>({ready,playing,count:game?.count??0,environment:'savanna-heights',atmosphere:weather.value,day,dusty,wildlife:animals.length+birds.length,camera:islandMode(),fps:fps.textContent})};
+return {tick,snapshot:()=>({state:[day,dusty,t],particles:new Int16Array(0)}),state:()=>({ready,playing,count:game?.count??0,environment:'savanna-heights',atmosphere:weather.value,day,dusty,wildlife:animals.length+birds.length,camera:islandMode(),fps:fps.textContent})};
 })();
-function alpineFrame(dt,now){savannaWorld.tick(dt,now);}
+function alpineFrame(dt,now,recorded){savannaWorld.tick(dt,now,recorded);}
 window.environmentLab=savannaWorld;
-function bonusFrame072(dt,now,quality){bonusQuality072=quality;islandRoot.visible=false;alpineFrame(dt,now);}
+// Optional visual timeline; 1/256 world-unit particle precision, nearest sample at resets.
+function ra001PackParticles(values){const packed=new Int16Array(values.length);for(let i=0;i<values.length;i++)packed[i]=Math.round(T.MathUtils.clamp(values[i]*256,-32768,32767));return packed;}
+function ra001BonusSample(c,lo,hi,u){const n=c.bonusStride,m=c.particleStride;if(c.bonusMotionVersion!==1||n!==3||m!==0||c.bonusState?.length!==c.count*n||c.bonusParticles?.length!==c.count*m)return null;return {state:Array.from({length:n},(_,j)=>T.MathUtils.lerp(c.bonusState[lo*n+j],c.bonusState[hi*n+j],u)),particles:c.bonusParticles,particleStride:m,lo,hi,u};}
+function ra001RestoreParticles(values,s){if(values.length!==s.particleStride)return;for(let i=0;i<values.length;i+=3){const a=s.lo*s.particleStride+i,b=s.hi*s.particleStride+i,p=s.particles,jump=Math.max(Math.abs(p[b]-p[a]),Math.abs(p[b+1]-p[a+1]),Math.abs(p[b+2]-p[a+2]))>1024;for(let j=0;j<3;j++)values[i+j]=(jump?p[(s.u<.5?a:b)+j]:T.MathUtils.lerp(p[a+j],p[b+j],s.u))/256;}}
+function bonusFrame072(dt,now,quality,recorded=null){bonusQuality072=quality;islandRoot.visible=false;alpineFrame(dt,now,recorded);}
 window.location072b={id:'savanna-heights',source:'fcaa9f10bd17c6c609bde8047bae4555468f62fd',state:()=>({id:'savanna-heights',atmosphere:bonusAtmosphere072(),quality:bonusQuality072,visible:!islandRoot.visible,mode:integrationMode})};
 </script></html>
