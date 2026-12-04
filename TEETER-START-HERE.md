@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — GEORGE 004 FINAL NARRATION LOCK (2026-12-04)
+Creator listened to and approved [George 004 Tribute Edition](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/audio-lab/origins-kokoro-004-tribute.html), 17 paragraphs, same music/settings; use for next trailer cut. Preserve 003 and 004, Preview 001 remains unchanged pending visual feedback. Actual WAV archive not confirmed. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## 073 THE DISCOVERY UPDATE — Creator-authorized integration candidate (2026-12-04)
 Creator said build. Actual new isolated main-game candidate on [lab/073-discovery](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/tree/lab/073-discovery), [PR44](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/pull/44), latest QA head 70db9c3bee04e7a9183bf1a7752b978c5604a629. All ten agreed areas represented in code, seven environments/eight artists; offline global leaderboard UI only. Static gate SUCCESS, first Chromium smoke SUCCESS, WebKit Academy navigation timing assertion corrected; five expanded replay jobs passed; Codex P2 picker-focus finding corrected and assertion added. Latest [QA 47355403927](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47355403927) pending (two browsers, all seven replay routes, editor/export). No release/public playable link, no Firebase or score/XP rule changes. 072B verified unchanged. Mandatory [073 handoff](docs/TEETER-073-DISCOVERY-HANDOFF.md). Next inspect actual latest jobs and PR review, fix failures, verify protected refs, then publish only verified new candidate; physical iPhone, controller, Academy landscape and full QA remain. Do not start a parallel competing 073 branch.
 
