@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — TRAILER PREVIEW 004 (2026-12-04)
+[Preview 004](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/origins-trailer-preview-004.html): longer Academy opening, distinct camera paths and full orbits, Korean impact and high launch, one high-five/side hug, grounded walk choreography instead of dance, softer text scrim. Same 17 George004 paragraphs/WAV. Low graphics, still choreographed not actual replay. Syntax/manuscript checked; smoke 47372120616 in_progress; physical contact, composition, mobile playback not verified. 003 preserved, smoke passed. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## ORIGINS — TRAILER PREVIEW 003 (2026-12-04)
 [Preview 003](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/origins-trailer-preview-003.html) built from positive 002 feedback: alternating Academy/Arena, varied jumps/cameras, high-five, more elegant warm paragraph typography, ~30s Origins return. Same approved George 004 WAV/cache and 17 paragraphs; approximate cue timing. Syntax/read-back verified; smoke pending pending, hand-contact/visual/mobile validation pending. 002 smoke passed and protected. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
