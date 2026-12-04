@@ -13,9 +13,9 @@ Checkpoint: 2026-12-04. Creator requests a recurring compact three-track project
 ## 03 – Documentary & Trailer
 - 🟢 English third-person narration direction accepted. Roderic preferred among three HeyGen audition clips. Existing synthesized game theme from audio-065.js to open strongly, duck under narration and rise at the end.
 - 🟠 HeyGen full narration failed because free monthly allowance insufficient. No purchase. Budget €0.
-- 🟠 Kokoro George 002: isolated page created, JS syntax checked, actual synthesis, publication, mobile playback and exported audio not verified. No completed prerecorded George audio yet.
-- https://andreasfalkswe-hue.github.io/teeter-graphics-lab/audio-lab/origins-kokoro-002.html
-- ○ Final narration, soundtrack mix, picture edit, export.
+- 🟢 Creator approved Kokoro George full narration and default music mix in Voice Lab 003 on 2026-12-04; no remarks. George replaces Roderic as chosen production voice; Roderic remains a reference. Creator reports successful listening. Preserve approved build and settings: bm_george, speed 1.0, q8 WASM model, original synthesized theme, music under voice 13%, intro/outro 3 s each; paragraph gap 0.28 s (0.65 s near ending). No subscription.
+- https://andreasfalkswe-hue.github.io/teeter-graphics-lab/audio-lab/origins-kokoro-003-full.html
+- ○ Archive the approved generated WAV (not yet received/verified independently), picture edit and final trailer export. Preserve accepted audio direction for future Opening Cinematic.
 - All tracks independent until explicitly approved. No main game integration. Show this tree at major milestones or on request for status.
 
 ## English master narration – third-person working version
