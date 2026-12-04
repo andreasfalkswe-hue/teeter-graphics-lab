@@ -1,5 +1,9 @@
 # TEETER – START HÄR
 
+## ORIGINS — Korea shared workspace / two independent test tracks (2026-12-04)
+Creator requested both environment and artist tests in the same Korea conversation, separately playable and independently versioned. Environment 001 published-path file `environment-lab/neolttwigi-001.html` copied byte-identically from QA-approved `lab/neolttwigi-001` (blob cf17f38c61aa7a5d5d593f0bc6dd7546959e11fb; all directly referenced shared JS/model files matched). [Environment test](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-001.html) · [Environment QA](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47290714310). Uses original 001 artists, not D. [Character 004D test](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/origins-character-004d.html) · [Character QA](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47307826540) passed. Keep approved C design, refine D motion separately. Environment visual acceptance and actual mobile FPS remain open. No main-game integration until separately approved; documentary/trailer material remains a separate subtrack.
+
+
 ## ORIGINS — 004D motion candidate (2026-12-04)
 Creator approves 003C clothing style. Preserve C; new D for leg-following fabric, hand exclusion and linked braid/loose-strand springs. [Checkpoint](docs/ORIGINS-CHARACTER-004D.md) · [Candidate](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/origins-character-004d.html). Browser and visual QA pending; no integration or mobile FPS approval.
 
