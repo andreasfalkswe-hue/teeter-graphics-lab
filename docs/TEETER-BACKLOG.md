@@ -1,4 +1,8 @@
 # TEETER – Levande utvecklingslista
+
+## Future Easter Egg Libraries / Expansion Packs — Creator 2026-12-04
+- ⚪ [Location & Character Libraries / Expansion Packs 001](TEETER-EXPANSION-LIBRARIES-001.md): extend 0.72B bonus-location Easter-egg theme to a parallel character library; keep starter menus curated, future unlock grants unrestricted access to available unlocked bonus content; scalable catalogs; explore optional later packs of 20/30/50 locations or characters. Unlock criteria, entitlements, pricing and implementation undecided. Current 0.72B free bonus locations and six artists remain unchanged. No build order.
+- 🟢 [Development Tree 05 – approved chat presentation](TEETER-DEVELOPMENT-TREE-05.md): render directly in chat on request, with grouped colored boxes and refreshed live status; preserve snapshot as reference.
 Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound Lab-fas och slutgodkänd Moon 005. Historiska checkpoints bevaras i projektloggen och Git-historiken. Ingen ny byggorder.
 
 
