@@ -1,5 +1,32 @@
 # TEETER – Levande utvecklingslista
 
+## Flexibel Falkfire-arbetsplan — 5–6 december 2026 (Creator 2026-12-04)
+Creator's optional personal work menu, separate from the technical dependency order and release gates. Selections are flexible, may be reordered, skipped or changed based on available time and motivation. This is planning only: **no build, release, migration, purchase or new implementation authorized**. Keep the Souls-inspired mobile game and merchandise under Falkfire Development, separate from TEETER. Duo Online/AI, beta and other future initiatives remain subject to their own decisions and gates. When asked for the technical next step, consult current project state independently of this list.
+
+### Lördag 5 december (13 val)
+- 074 – Stability & Polish
+- Praktisk speltestning
+- Prestanda och FPS
+- Planering av nästa huvudversion
+- Realistisk kroppsmotorik
+- Grand Canyon
+- Djur, natur och väder
+- Duo Mode Online
+- Duo AI – datorstyrd partner
+- Replay Editor – slutkontroll
+- Three.js-optimering
+- Friend Test och Closed Beta
+- Souls-inspirerat mobilspel
+
+### Söndag 6 december (7 val)
+- Ansikten, blickar och personlighet
+- Beyond Reality – fantasimiljöer
+- Ultra Graphics och optimering
+- Duo Mode Online
+- Duo AI – datorstyrd partner
+- Souls-inspirerat mobilspel
+- Merch och webbshop
+
 ## 0.73 — Academy 008 Creator-approved integration candidate
 Creator 2026-12-04: Academy 008 approved for 0.73 integration, with one outstanding visual adjustment: Landscape static camera is too far from the artists. At integration, tighten Landscape-specific framing, use available screen area and preserve visibility of board, artists and maximal flight envelope; Portrait stays as approved. No new isolated tutorial build or main build yet; wait for explicit combined integration start. 008 regression run 47348784879 completed 16/16 successful; quad remains experimental (target not mandatory in QA). Preserve 008, all lessons/tricks open, stars per profile, practice physics, coach-only selective slow motion, native-free TEETER menus and no gesture trails/rulers. Verify physical iPhone Landscape and combined regression before release. [Mandatory handoff](TEETER-TUTORIAL-008.md).
 
