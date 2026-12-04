@@ -7,7 +7,7 @@ Checkpoint: 2026-12-04. Creator requests a recurring compact three-track project
 - https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-001.html
 
 ## 02 – Yeon & Hana Character Lab
-- 🟠 005G waist lock and fitted yoke candidate built after creator reported skirt slippage during tuck. 005F browser QA passed; G technical/visual acceptance open. 003C style accepted; earlier candidates preserved.
+- 🟢 005G creator approved and technical browser QA passed. Locked character reference; preserve earlier versions.
 - https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/origins-character-004d.html
 
 ## 03 – Documentary & Trailer
@@ -65,3 +65,6 @@ Creator physically tested the previous Origins/character candidate, reports smoo
 
 ## G/004 technical gate (2026-12-04 15:47 EET)
 Verified Actions job results: 47335492833 both Chromium/WebKit SUCCESS (waist parent, plane/drift assertions, poses and motion, wildlife and eight artists); 47335512840 static, Chromium and WebKit SUCCESS (real Chromium touch hop/landing, entry/exit and storage checks). Physical visual acceptance of skirt during tuck and mobile FPS remain open. No claim of full collision-free cloth. Pages deployment not independently checked. Next Creator review: 004 integrated scene, G tuck/hip, family composition. No new code changes or main-game integration.
+
+## CHARACTER LOCK — 005G (2026-12-04)
+Creator explicitly approved the characters after G/004 technical gates passed. Lock Yeon and Hana 005G visual design, garments, hair and motion as the accepted character reference. Protected module menu-lab/artist-neolttwigi-005g.js blob e4d4e0d2865d6a03f56abdb26f76ce95b4730672; viewer menu-lab/origins-character-005g.html blob 535ba6e13dda5e52506f0324ba284021bd3e8e19. Technical QA 47335492833 and gameplay QA 47335512840 passed. Do not modify the approved versions; future changes in separate candidates only. This approval is for characters, not an independent FPS, entire Origins 004, family scene, trailer, or main-game release approval. Next: integrated graphics review and family scene composition, with George narration/music locked.
