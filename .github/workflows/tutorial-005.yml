@@ -1,0 +1,100 @@
+name: Tutorial Lab 005 QA
+on:
+  push:
+    paths:
+      - 'tutorial-lab/005.html'
+      - 'tutorial-hall-play-005.html'
+      - '.github/workflows/tutorial-005.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {orientation: portrait, lesson: 1}
+          - {orientation: landscape, lesson: 1}
+          - {orientation: portrait, lesson: 2}
+          - {orientation: portrait, lesson: 3, sub: over}
+          - {orientation: landscape, lesson: 3, sub: front}
+          - {orientation: landscape, lesson: 4, trick: full}
+          - {orientation: portrait, lesson: 4, trick: double}
+          - {orientation: portrait, lesson: 4, trick: miller}
+          - {orientation: portrait, lesson: 4, trick: quad}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8765 > /tmp/tutorial-server.log 2>&1 &
+      - name: Verify menus, genuine practice and coach technique
+        env:
+          ORIENTATION: ${{ matrix.orientation }}
+          LESSON: ${{ matrix.lesson }}
+          TRICK: ${{ matrix.trick }}
+          SUB: ${{ matrix.sub }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          const lesson=Number(process.env.LESSON);
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try {
+            const page=await browser.newPage({viewport:process.env.ORIENTATION==='portrait'?{width:390,height:844}:{width:844,height:390},hasTouch:true,isMobile:true});
+            const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});
+            const wait=(fn,arg)=>page.waitForFunction(fn,arg,{timeout:160000});
+            await page.goto('http://127.0.0.1:8765/tutorial-lab/005.html');
+            await page.locator('#open').tap();
+            await wait(()=>!document.querySelector('#watch').disabled);
+            for(let n=1;n<4;n++){assert.equal(await page.locator('#select').inputValue(),String(n));assert.ok(await page.locator('#next').isEnabled());await page.locator('#next').tap();}
+            assert.equal(await page.locator('#trick option').count(),11);
+            await page.locator('#hints').tap();assert.equal(await page.locator('#hints').getAttribute('aria-pressed'),'false');await page.locator('#hints').tap();
+            await page.locator('#select').selectOption(String(lesson));
+            if(lesson===4)await page.locator('#trick').selectOption(process.env.TRICK);
+            if(lesson===3)await page.locator(process.env.SUB==='front'?'#front':'#over').tap();
+            await page.locator('#angle').tap();await page.locator('#leanBack').tap();assert.match(await page.locator('#leanValue').innerText(),/CRASH/);await page.locator('#leanUpright').tap();assert.match(await page.locator('#leanValue').innerText(),/SAFE/);await page.locator('#doneGuide').tap();
+            await page.screenshot({path:'menu.png'});
+            await page.locator('#try').tap();
+            await wait(()=>document.querySelector('#heading').textContent==='YOUR TURN');
+            assert.equal(await page.evaluate(()=>document.querySelector('#game').contentWindow.tutorial003.state().lesson),lesson);
+            const box=await page.locator('#game').boundingBox();
+            const vp=page.viewportSize();assert.ok(box.width>=vp.width-2&&box.height>=vp.height-2,'full viewport stage');
+            const before=await page.evaluate(()=>({x:scrollX,y:scrollY,w:innerWidth,h:innerHeight}));
+            const j=await page.evaluate(()=>document.querySelector('#game').contentWindow.tutorial003.state().j);
+            const cdp=await page.context().newCDPSession(page),y=box.y+box.height*.52,d=Math.min(45,box.height*.22);
+            const x1=box.x+box.width*(j===0?.75:.25),x2=box.x+box.width*(j===0?.25:.75);
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x1,y,id:1},{x:x2,y,id:2}]});
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x1,y:y+d,id:1},{x:x2,y:y-d,id:2}]});
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+            await wait(()=>document.querySelector('#game').contentWindow.tutorial003.events().length>=1);
+            const after=await page.evaluate(()=>({x:scrollX,y:scrollY,w:innerWidth,h:innerHeight}));assert.deepEqual(after,before,'touch must not move page');
+            await page.screenshot({path:'practice.png'});
+            await page.locator('#try').tap();
+            const practice=await page.evaluate(()=>window.lastPractice005);
+            assert.ok(practice.rows.length>=1);
+            assert.equal(practice.summary.assisted,0);
+            if(lesson===1)assert.ok(practice.rows.every(e=>Math.abs(e.rotation)<.001&&Math.abs(e.twist)<.001));
+            const stored=await page.evaluate(()=>localStorage.getItem('teeter.academy.v1'));
+            await page.locator('#watch').tap();
+            await wait(()=>window.lastCoach005&&document.querySelector('#heading').textContent==='Your turn');
+            const coach=await page.evaluate(()=>window.lastCoach005);
+            console.log('COACH',JSON.stringify(coach));assert.equal(coach.lesson,lesson);
+            if(lesson===1){assert.equal(coach.rows.length,9);assert.ok(coach.summary.peak>=.85,'coach built height');assert.ok(coach.summary.pairs>=4);}
+            else if(lesson===2){assert.equal(coach.rows.length,4);assert.ok(coach.targetOK,'coach pirouette/backflip target achieved');}
+            else if(lesson===3){assert.equal(coach.rows.length,process.env.SUB==='front'?1:3);assert.ok(coach.targetOK,'coach selected transfer/front flip achieved');}
+            else {assert.equal(coach.rows.length,1);if(process.env.TRICK!=='quad')assert.ok(coach.targetOK,'coach selected advanced target achieved');else console.log('EXPERIMENTAL QUAD',coach.targetOK);}
+            assert.equal(await page.evaluate(()=>localStorage.getItem('teeter.academy.v1')),stored,'coach must not award stars');
+            assert.deepEqual(errors,[]);
+          } finally {await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tutorial-005-${{ matrix.orientation }}-${{ matrix.lesson }}-${{ matrix.trick }}-${{ matrix.sub }}
+          path: |
+            menu.png
+            practice.png
+          if-no-files-found: ignore
