@@ -23,6 +23,7 @@ try{
  await p.locator('#artistHost .choiceTrigger073').first().click();
  await p.locator('#choiceItems073 button').filter({hasText:'Yeon'}).click();
  assert.equal(await p.locator('#artistChoice072-0').inputValue(),'korea-yeon');
+ await wait(()=>document.activeElement===document.querySelector('#artistChoice072-0').nextElementSibling);
  await p.locator('#artistBack').click();
  await p.locator('#locationOpen072').click();
  assert.equal(await p.locator('#locationList072 [data-location]').count(),4);
