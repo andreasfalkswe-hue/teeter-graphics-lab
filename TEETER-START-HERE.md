@@ -1,5 +1,9 @@
 # TEETER – START HÄR
 
+## ORIGINS — Character Lab 002B clothing candidate (2026-12-04)
+Creator tested 001, requested more ambitious clothing and animated skirts, keeping both faces and hairstyles. Isolated 002B built; layered pleats, decorative colors, hand/forearm sampled collision adjustment, stand/tuck/pike/landing and wind/motion review. Browser QA [47305385175](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47305385175) running when logged; no confirmed collision-free result or mobile FPS. A and game files preserved. See [ORIGINS-CHARACTER-002B](docs/ORIGINS-CHARACTER-002B.md). [Candidate link](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/origins-character-002b.html). No integration without Creator approval.
+
+
 ## FILMSPÅR – avslutat, Motion Final 007 och Cinematic Reveal 002 slutgodkända
 
 🟢 **Motion Final 007** är senaste slutgodkända separata trailern (Creator 2026-12-03 EET; fönstret avslutas 2026-12-04). 1080×1920/60 FPS, 34,25 s, 20 212 021 byte; master privat arkiverad, återhämtad och byteidentisk, full decode OK. [Actions 47180902998](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47180902998) 3/3 success. Källgren `film/features-preview-002` bevarad, rena slutrenderingar, Creator-original, 006 som rörelsereferens och längre 004-ljudmix privat sparade. Ingen ny rendering/publicering eller integration utan nytt Creator-besked. [Filmarkiv](docs/TEETER-FILMARKIV.md) och [huvudversionsregister](docs/TEETER-HUVUDVERSIONER.md) uppdaterade. Tidigare slutgodkända filmer förblir separata skyddade produkter.
