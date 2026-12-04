@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — TRAILER PRODUCTION 006A (2026-12-04)
+Internal candidate only; Creator explicitly requires visual review before viewing. 005 rejected for near-black Academy, unnatural Korean takeoff and static social motorics; sections 03 and 06 approved. 006A uses existing game landing/air/gaze functions, continuous alternating Korean flights, restored Academy/Arena light values, social gaze/walk, supersampling. Exact 005 timeline/master voice preserved. Hard rendered-pixel and motion gate 47393827957; final manual visual review and MP4 audio mux pending. No main-game changes; 001–005 protected. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## ORIGINS — TRAILER PRODUCTION 005 (2026-12-04)
 [Production 005](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/origins-trailer-production-005.html) full-quality candidate: 100 graphics, detailed blossom/shadows, diffuse Academy vs Arena spots, straight backward tricks/overjumps, male-swept triple pirouette, full-full-full failure, facing right-hand high-five, conversational groups, camera tree exclusion. Game sequence curves reused, not captured replay; exact George004 WAV and script retained. [1080p24 picture-master render run 47377922691](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47377922691) started; silent render, final mux with local approved WAV and visual review pending. 004 smoke passed, earlier versions and main game protected. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
