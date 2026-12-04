@@ -1,0 +1,28 @@
+name: Orientation Lab 001 QA
+on:
+  push:
+    branches: ['lab/orientation-001']
+    paths: ['**/*orientation-001*','tools/check-orientation-001.mjs','.github/workflows/orientation-001.yml']
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          python3 -m http.server 8765 >/tmp/orientation.log 2>&1 &
+          node tools/check-orientation-001.mjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orientation-001-${{ matrix.engine }}
+          path: orientation-*.png
