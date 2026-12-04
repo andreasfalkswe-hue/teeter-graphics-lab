@@ -1,0 +1,28 @@
+name: Orientation Lab 002 layout QA
+on:
+  push:
+    branches: [main]
+    paths: ['arena-orientation-002.html','tools/check-orientation-002.mjs','.github/workflows/orientation-002.yml']
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          python3 -m http.server 8765 >/tmp/orientation002.log 2>&1 &
+          node tools/check-orientation-002.mjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orientation-002-${{ matrix.engine }}
+          path: orientation002-*.png
