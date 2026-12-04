@@ -6,3 +6,6 @@ Creator direction 2026-12-04: reuse existing Tutorial Lab; 008 and 074 have iden
 
 ## First render correction
 First job 47420264464 failed before encoding: ffmpeg executable missing on the CI runner. Install ffmpeg explicitly using the existing trailer pipeline approach; export media info and contact sheet for review. Release video source on exit/try to avoid retaining decoded frames or continuing download, and anchor paused virtual time to the browser clock. Source 074 and all other versions unchanged.
+
+## Follow-up
+Second render timed out at the 45-minute CI limit after 840+ frames (24fps, software WebGL). For the first technical comparison, reduce capture viewport to 960×540, retain 24fps and raise the runner ceiling to 120 minutes; this is a limit, not a delivery forecast. Codex found stale navigation during lazy practice loading; bind error handling to the initiating generation so cancelled requests cannot halt a later session. No approved sources modified.

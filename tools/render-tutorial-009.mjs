@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {chromium} from 'playwright';import {spawn} from 'node:child_process';import {once} from 'node:events';import {createHash} from 'node:crypto';
 const out='tutorial-lab/media/coach-009-height-rhythm.mp4';fs.mkdirSync('tutorial-lab/media',{recursive:true});
 const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
-const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1,reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+const page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1,reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(String(e)));
 await page.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}})});
 try{
  await page.clock.install();await page.goto('http://127.0.0.1:8765/tutorial-lab/074.html');await page.locator('#open').click();await page.waitForFunction(()=>!document.querySelector('#watch').disabled,null,{timeout:120000});
