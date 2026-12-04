@@ -1,0 +1,70 @@
+name: Origins Cloth 002B QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/origins-cloth-002b.yml'
+      - 'menu-lab/origins-character-002b.html'
+      - 'menu-lab/artist-neolttwigi-002b.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          python3 -m http.server 8765 >/tmp/origins-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import {chromium,webkit} from 'playwright';
+          const hash=p=>execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim();
+          assert.equal(hash('menu-lab/origins-character-001.html'),'fb723b1a63f98ca177b27ccdaa4ba03191f9fe35');
+          const h=fs.readFileSync('menu-lab/origins-character-002b.html','utf8');
+          const mod=h.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+          fs.writeFileSync('/tmp/origins002b.mjs',mod);execFileSync('node',['--check','/tmp/origins002b.mjs']);
+          fs.copyFileSync('menu-lab/artist-neolttwigi-002b.js','/tmp/origins-cloth.mjs');execFileSync('node',['--check','/tmp/origins-cloth.mjs']);
+          const engine='${{ matrix.engine }}';
+          const browser=await(engine==='webkit'?webkit.launch():chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']}));
+          const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          fs.mkdirSync('evidence',{recursive:true});const reports=[];
+          try{
+          await page.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
+          await page.goto('http://127.0.0.1:8765/menu-lab/origins-character-002b.html');
+          await page.waitForFunction(()=>window.artistLab?.state().ready,null,{timeout:90000});
+          for(const [id,name] of [[1,'yeon'],[2,'hana']]){
+          await page.selectOption('#artistPick','1:'+id);await page.waitForFunction(n=>window.artistLab.identity()==='korea-'+n,name);
+          await page.click('#fullView');await page.waitForTimeout(600);
+          for(const pose of ['stand','takeoff','tuck','pike','twist','land']){
+          await page.selectOption('#clothPose',pose);await page.waitForTimeout(250);
+          const data=await page.evaluate(()=>({cloth:artistLab.clothReport(),pixels:artistLab.pixelProbe()}));
+          assert.ok(data.cloth?.finite);assert.equal(data.cloth.layers,2);assert.equal(data.cloth.vertices,1176);assert.ok(data.pixels.count>300);
+          reports.push({name,pose,...data.cloth});
+          if(['stand','tuck','land'].includes(pose))await page.screenshot({path:'evidence/'+name+'-'+pose+'.png'});
+          }
+          await page.selectOption('#clothPose','stand');await page.click('#clothWind');await page.waitForTimeout(500);await page.click('#clothWind');
+          await page.click('#playFit');await page.waitForTimeout(2800);assert.ok(await page.evaluate(()=>artistLab.clothReport().finite));await page.click('#playFit');
+          await page.click('#faceView');await page.waitForTimeout(600);assert.ok((await page.evaluate(()=>artistLab.pixelProbe())).count>300);await page.screenshot({path:'evidence/'+name+'-face.png'});
+          }
+          assert.deepEqual(errors,[]);console.log(JSON.stringify(reports,null,2));
+          }finally{fs.writeFileSync('evidence/report.json',JSON.stringify({reports,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: origins-cloth-${{ matrix.engine }}
+          path: evidence/
+          if-no-files-found: ignore
