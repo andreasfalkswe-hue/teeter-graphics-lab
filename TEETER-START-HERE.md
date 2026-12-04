@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## 0.73 — Academy 008 Creator-approved integration candidate
+Creator 2026-12-04: Academy 008 approved for 0.73 integration, with one outstanding visual adjustment: Landscape static camera is too far from the artists. At integration, tighten Landscape-specific framing, use available screen area and preserve visibility of board, artists and maximal flight envelope; Portrait stays as approved. No new isolated tutorial build or main build yet; wait for explicit combined integration start. 008 regression run 47348784879 completed 16/16 successful; quad remains experimental (target not mandatory in QA). Preserve 008, all lessons/tricks open, stars per profile, practice physics, coach-only selective slow motion, native-free TEETER menus and no gesture trails/rulers. Verify physical iPhone Landscape and combined regression before release. [Mandatory handoff](docs/TEETER-TUTORIAL-008.md).
+
 ## ORIGINS — BLOSSOM 005 INTEGRATION (2026-12-04)
 Creator approved flower direction and authorized integration. [Origins 005](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-005.html) uses approved high flower geometry plus capped low-cost LODs, preserves 004/005G. Syntax passed; browser/gameplay gate pending; mobile FPS/visual acceptance not measured. Family scene separate; trailer direction Origins → Academy → Arena → Origins, George/script/music locked, exact edit pending creator direction. No main-game build. See [workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
