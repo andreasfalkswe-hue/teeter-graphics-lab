@@ -1,0 +1,28 @@
+name: Orientation Lab 003 camera and HUD QA
+on:
+  push:
+    branches: [main]
+    paths: ['**/*orientation-003*','.github/workflows/orientation-003.yml']
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          python3 -m http.server 8765 >/tmp/orientation003.log 2>&1 &
+          node tools/check-orientation-003.mjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orientation-003-${{ matrix.engine }}
+          path: orientation003-*.png
