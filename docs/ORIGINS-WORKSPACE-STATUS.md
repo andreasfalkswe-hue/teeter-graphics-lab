@@ -50,3 +50,6 @@ TEETER.
 From tradition to art form.
 
 From reality to virtual reality.
+
+## Future concept — Opening Cinematic / in-game lore intro (2026-12-04)
+Creator proposes reusing the accepted documentary narration in a longer cinematic intro inside TEETER, distinct from the external Official Trailer. Include a spectacular opening video, lore, Origins/Korea and selected gameplay footage, original music and narration. Skip Intro must be available. Suggested (not yet approved) flow: first launch after user audio/start gesture shows cinematic, skip or completion leads to main menu; subsequent launches bypass it; optional replay from menu. Respect iOS/Safari autoplay restrictions, loading and existing menu/gameplay. Treat as a separate future subtrack under 03 Documentary & Trailer; do not build or integrate yet. No additional generation or purchase authorized.
