@@ -1,0 +1,119 @@
+name: Origins production 006A full render
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/origins-trailer-production-006a.yml','environment-lab/origins-trailer-production-006a.html','environment-lab/origins-trailer-production-006a.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0 pngjs
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/trailer-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {chromium} from 'playwright';
+          import {PNG} from 'pngjs';
+          for(const [p,h] of [['environment-lab/neolttwigi-005.html','c513b62aafd144019ee851a0e47c5793803c8ad5'],['menu-lab/artist-neolttwigi-005g.js','e4d4e0d2865d6a03f56abdb26f76ce95b4730672'],['tutorial-hall-play-008.html','33066043fc91332e5af7660b2777c7625a388a94'],['teeter-official-trailer.html','41b3c0760be2a07c7b4af89033a6a1415e1f395d'],['audio-lab/origins-kokoro-003-full.html','78ef48424aee4e9142c1e20be5417b5e8284cfbc']])assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),h);
+          for(const [p,h] of [['environment-lab/origins-trailer-preview-002.html','d0c4aa0bb717195b5c2d4f89bb3f9b3590dfeb1b'],['environment-lab/origins-trailer-preview-002.js','8ca51857a4ef6432d97ed4b6b089f78978b048b4'],['audio-lab/origins-kokoro-004-tribute.html','76ce4399a0a9356341e0cc3e51d375c673a76477']])assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),h);
+          for(const [p,h] of [['environment-lab/origins-trailer-preview-003.html','4a084fa0842549706144a662e2a8fc077823c835'],['environment-lab/origins-trailer-preview-003.js','5c1b330c75304fe33c2b93952baa5b3d3d94b416']])assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),h);
+          for(const [p,h] of [['environment-lab/origins-trailer-preview-004.html','e1de9de302e2d879ee47b59ebda6dba803e429fe'],['environment-lab/origins-trailer-preview-004.js','11300ef443c65cc080c35e5bc80b2a847550b5de']])assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),h);
+          for(const [p,h] of [['environment-lab/origins-trailer-production-005.html','9bb36f2a8906c78d9e02e9dbadd6ed67128194c4'],['environment-lab/origins-trailer-production-005.js','47f2064749b928823130782b2228399d0cc280c8']])assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),h);
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:854,height:480},deviceScaleFactor:1});
+          const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log(String(e));});
+          await page.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
+          fs.mkdirSync('evidence',{recursive:true});const reports=[];
+          try{
+          await page.goto('http://127.0.0.1:8765/environment-lab/origins-trailer-production-006a.html');
+          await page.waitForFunction(()=>window.cinematicReport?.().ready&&window.previewReport,{},{timeout:120000});
+          await page.evaluate(()=>window.teeterRenderFrame(0));
+          const plan=await page.evaluate(()=>previewReport());assert.equal(plan.cues.length,17);assert.ok(plan.shots.filter(x=>x.kind==='arena'||x.kind==='pirouette').length>=6);assert.equal(plan.shots.filter(x=>x.kind==='pirouette').length,1);assert.equal(plan.shots.filter(x=>x.kind==='highfive').length,1);assert.equal(plan.shots.filter(x=>x.kind==='family-social').length,1);assert.ok(plan.shots.filter(x=>x.kind==='family-walk').length===1);assert.ok(plan.shots.some(x=>x.kind==='fall'));assert.equal(plan.shots[0].kind,'board');assert.ok(plan.shots.find(x=>x.kind==='arena').start>40);
+          // Inspect rendered pixels at multiple times, not just JavaScript health.
+          function pictureStats(buf){const p=PNG.sync.read(buf),values=[];let n=0,sum=0,bright=0,ss=0;for(let y=Math.floor(p.height*.12);y<Math.floor(p.height*.77);y+=3)for(let x=Math.floor(p.width*.08);x<Math.floor(p.width*.92);x+=3){const i=(y*p.width+x)*4,v=.2126*p.data[i]+.7152*p.data[i+1]+.0722*p.data[i+2];sum+=v;ss+=v*v;bright+=v>45;values.push(v);n++;}values.sort((a,b)=>a-b);return {mean:sum/n,median:values[Math.floor(n/2)],bright:bright/n,contrast:Math.sqrt(Math.max(0,ss/n-(sum/n)**2))};}
+          const failures=[];const verify=(ok,msg)=>{if(!ok)failures.push(msg);};
+          async function sample(t,label,save=true){const d=await page.evaluate(t=>window.teeterRenderFrame(t),t);const buf=await page.screenshot({path:save?'evidence/'+label+'.png':undefined});const stats=pictureStats(buf);reports.push({label,t,stats,cinematic:d});console.log(label,JSON.stringify(stats),d.shot,d.actors.filter(a=>a.visible).length);
+          verify(d.count===8&&d.triangles>1000&&d.actors.every(a=>a.p.every(Number.isFinite)&&a.rot.every(Number.isFinite)),label+' invalid actor/scene');
+          verify(d.quality===100&&d.shadows,label+' quality regression');
+          if(t>3.1&&t<plan.duration-2){verify(stats.contrast>8,label+' flat or absent image');if(d.scene==='academy'){verify(d.academyLights&&!d.arenaLights&&Math.max(...d.lights.academy)>1,label+' incorrect Academy lights');verify(stats.mean>43&&stats.bright>.35,label+' Academy too dark');}else if(d.scene==='arena'){verify(d.arenaLights&&!d.academyLights&&Math.max(...d.lights.arena)>50,label+' incorrect Arena lights');verify(stats.mean>22&&stats.bright>.09,label+' Arena too dark');}else{verify(stats.mean>45&&stats.bright>.35,label+' Origins too dark');verify(d.treeClearance>=3.44||d.camera[1]>=7,label+' tree intrusion');}}
+          if(d.shot!=='board'&&t>3.1&&t<plan.duration-2)verify(d.actors.filter(a=>a.visible).length>=2,label+' missing artists');return d;}
+          for(const [index,s] of plan.shots.entries()){
+            for(const fraction of [.24,.52,.79]){const d=await sample(s.start+fraction*(s.end-s.start),String(index).padStart(2,'0')+'-'+s.kind+'-'+Math.round(fraction*100));verify(d.shot===s.kind,'Missing scene '+s.kind);if(s.kind==='pirouette'){verify(d.trick.artist==='male-swept'&&d.trick.flips===0&&d.trick.twists===3&&d.trick.transfer,'Incorrect triple pirouette');}}
+          }
+          const launch=plan.shots.find(x=>x.kind==='origins-pair'),korea=[];
+          for(const [label,c] of [['start',.05],['preparation',.41],['air1',1.50],['contact1',2.30],['air2',3.31],['contact2',4.30],['air3',5.725],['contact3',7.13],['finish',7.75]]){
+            const d=await sample(launch.start+c/7.82*(launch.end-launch.start),'korea-'+label);korea.push(d);
+            if(label.startsWith('contact')){verify(d.impact.phase==='press'&&d.impact.compression>.04,label+' no board loading');verify(d.ground.some(a=>Math.max(...a.knee)>.65),label+' missing knee flexion');}
+            if(label.startsWith('air')){verify(d.impact.phase==='flight'&&d.gaze.some(a=>a.following),label+' gaze or flight absent');}
+          }
+          verify(korea[0].impact.phase==='prep'&&korea[0].actors.filter(a=>a.visible).every(a=>a.p[1]<2),'initial artist suspended');
+          verify(korea[6].impact.flightY>5,'missing final high flight');
+          const fall=plan.shots.find(x=>x.kind==='fall'),crash=await sample(fall.start+.83*(fall.end-fall.start),'full-full-full-crash');verify(crash.trick.name==='Full full full'&&crash.trick.stage==='crash','missing crash');
+          await page.evaluate(t=>window.teeterRenderFrame(t),plan.duration);await page.screenshot({path:'evidence/end.png'});verify(await page.locator('#pvEnd').isVisible(),'missing closing card');
+          fs.writeFileSync('evidence/visual-gate.json',JSON.stringify({failures,checks:reports.length,passed:failures.length===0},null,2));assert.deepEqual(failures,[]);
+          assert.deepEqual(errors,[]);
+          }finally{fs.writeFileSync('evidence/report.json',JSON.stringify({errors,reports},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-006a-visual-evidence
+          path: evidence/
+
+  render:
+    needs: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {part: '00', start: 0, end: 649}
+          - {part: '01', start: 649, end: 1178}
+          - {part: '02', start: 1178, end: 1750}
+          - {part: '03', start: 1750, end: 2422}
+          - {part: '04', start: 2422, end: 3148}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: |
+          python3 -m http.server 8765 >/tmp/trailer-server.log 2>&1 &
+          node tools/render-origins-production-006a.mjs "${{ matrix.start }}" "${{ matrix.end }}" "segment-${{ matrix.part }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film-${{ matrix.part }}
+          path: segment-${{ matrix.part }}.mp4
+          retention-days: 7
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: film-*
+          merge-multiple: true
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          for f in segment-*.mp4; do printf "file '%s'\n" "$f"; done > segments.txt
+          ffmpeg -hide_banner -loglevel error -f concat -safe 0 -i segments.txt -c copy -movflags +faststart TEETER-Production-006A-picture-master.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of json TEETER-Production-006A-picture-master.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEETER-Production-006A-picture-master
+          path: TEETER-Production-006A-picture-master.mp4
+          retention-days: 14
