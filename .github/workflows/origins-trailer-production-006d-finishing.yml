@@ -1,0 +1,79 @@
+name: Origins 006D targeted picture finishing
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/origins-trailer-production-006d-finishing.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  finish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d05b48845fae2cc3d60f6b03261ebed1bbed0f7c
+      - uses: actions/download-artifact@v4
+        with:
+          name: TEETER-Production-006D-picture-master
+          run-id: 47412526109
+          github-token: ${{ github.token }}
+          path: original
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Patch only the temporary runner copy
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('environment-lab/origins-trailer-production-006d.html')
+          s=p.read_text()
+          replacements=[
+            ('shotCamera([3.5,2.2,-2.8],[8.6,2.8,-3.9],[5.85,1.8,-6.0],[5.85,1.8,-6.0],u,43)', 'shotCamera([3.0,2.5,-1.6],[3.6,2.8,-.4],[5.85,1.8,-6.0],[5.85,1.8,-6.0],u,34)'),
+            ('shotCamera([2.35,2.7,-7.2],[2.65,2.55,-4.95],[5.85,1.85,-6.06],[5.86,1.90,-6.06],u,44)', 'shotCamera([3.6,2.6,-.4],[3.0,2.9,-1.6],[5.85,1.85,-6.06],[5.86,1.90,-6.06],u,34)'),
+            ('#pvLogo{position:absolute;', '#pvLogo{display:none!important;position:absolute;')
+          ]
+          for a,b in replacements:
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          p.write_text(s)
+          PY
+      - name: Render only opening background and two bridge shots
+        run: |
+          python3 -m http.server 8765 >/tmp/trailer-server.log 2>&1 &
+          node tools/render-origins-production-006d.mjs 0 72 opening-bg.mp4
+          node tools/render-origins-production-006d.mjs 498 576 bridge-history.mp4
+          node tools/render-origins-production-006d.mjs 2642 2758 bridge-family.mp4
+      - name: Composite original moving logo and replace exact frame ranges
+        run: |
+          set -euo pipefail
+          original=original/TEETER-Production-006D-picture-master.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$original")" = 3148
+          ffmpeg -hide_banner -loglevel error -y -i opening-bg.mp4 -i media/teeter-logo/0.01-fast.mp4 -filter_complex "[1:v]setpts=0.5*PTS,fps=24,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x080b0c,setsar=1,tpad=stop_mode=clone:stop_duration=3,trim=end_frame=72,format=yuva420p,fade=t=out:st=2.52:d=0.48:alpha=1[logo];[0:v][logo]overlay=shortest=1[out]" -map '[out]' -an -c:v libx264 -preset medium -crf 16 -pix_fmt yuv420p -frames:v 72 opening-fixed.mp4
+          ffmpeg -hide_banner -loglevel error -y -i "$original" -i opening-fixed.mp4 -i bridge-history.mp4 -i bridge-family.mp4 -filter_complex "[1:v]setpts=PTS-STARTPTS[a];[0:v]trim=start_frame=72:end_frame=498,setpts=PTS-STARTPTS[b];[2:v]setpts=PTS-STARTPTS[c];[0:v]trim=start_frame=576:end_frame=2642,setpts=PTS-STARTPTS[d];[3:v]setpts=PTS-STARTPTS[e];[0:v]trim=start_frame=2758:end_frame=3148,setpts=PTS-STARTPTS[f];[a][b][c][d][e][f]concat=n=6:v=1:a=0[out]" -map '[out]' -an -c:v libx264 -preset medium -crf 16 -pix_fmt yuv420p -r 24 -movflags +faststart TEETER-Production-006D-finished-picture.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 TEETER-Production-006D-finished-picture.mp4)" = 3148
+          ffmpeg -v error -xerror -i TEETER-Production-006D-finished-picture.mp4 -f null -
+          mkdir -p evidence
+          for pair in 'opening-fixed.mp4 opening' 'bridge-history.mp4 history' 'bridge-family.mp4 family'; do
+            set -- $pair
+            ffmpeg -hide_banner -loglevel error -i "$1" -vf "fps=4,scale=480:-1,tile=4x5" -frames:v 1 "evidence/$2.jpg"
+          done
+          ffmpeg -v error -i opening-fixed.mp4 -f framemd5 evidence/opening.framemd5
+          test "$(grep -v '^#' evidence/opening.framemd5 | cut -d, -f6 | sort -u | wc -l)" -gt 24
+          ffprobe -v error -show_streams -show_format -of json TEETER-Production-006D-finished-picture.mp4 > evidence/ffprobe.json
+          sha256sum TEETER-Production-006D-finished-picture.mp4 > evidence/sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-006d-finishing-evidence
+          path: evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEETER-Production-006D-finished-picture
+          path: TEETER-Production-006D-finished-picture.mp4
+          retention-days: 14
