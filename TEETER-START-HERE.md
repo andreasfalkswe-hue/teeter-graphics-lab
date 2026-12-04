@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — TRAILER PRODUCTION 006D (2026-12-04)
+006C gate failed two of 179 samples (46.83s, 67.17s Academy high-angle dark walls); actual PNGs inspected, other automatic gates passed. 006D isolated neutral wall bounce and diffuse elevated fill (no spotlights), unchanged camera/motion/narration, 38 extra regression samples and original light thresholds. Run 47412526109 in_progress; no final visual approval yet. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## ORIGINS — TRAILER PRODUCTION 006C (2026-12-04)
 006B complete (run 47400721558; 160 checks passed), actual frame inspection found camera/costume intersection around 112s and overly wide high jumps. 006C internal candidate: aerial follow closeups, safe bridge camera, staggered family, PNG render intermediates; exact narration/timeline preserved. Run 47410177029 queued; final image review not completed. No Creator preview before quality approval. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
