@@ -1,0 +1,36 @@
+name: Neolttwigi Origins 004 QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'environment-lab/neolttwigi-004.html'
+      - 'menu-lab/artist-neolttwigi-005g.js'
+      - 'tools/check-neolttwigi-004.mjs'
+      - '.github/workflows/neolttwigi-004.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [static, chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - if: matrix.engine != 'static'
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          python3 -m http.server 8765 >/tmp/origins-server.log 2>&1 &
+          node tools/check-neolttwigi-004.mjs "${{ matrix.engine }}"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.engine != 'static'
+        with:
+          name: origins-${{ matrix.engine }}
+          path: evidence/
+          if-no-files-found: ignore
