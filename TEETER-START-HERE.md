@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — BLOSSOM 005 INTEGRATION (2026-12-04)
+Creator approved flower direction and authorized integration. [Origins 005](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-005.html) uses approved high flower geometry plus capped low-cost LODs, preserves 004/005G. Syntax passed; browser/gameplay gate pending; mobile FPS/visual acceptance not measured. Family scene separate; trailer direction Origins → Academy → Arena → Origins, George/script/music locked, exact edit pending creator direction. No main-game build. See [workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## ORIGINS — ENVIRONMENT & CHARACTER LOCK (2026-12-04)
 Creator approved Origins 004 environment, Korean artists and camera sweeps. Freeze 004 (0861f05f201e1ae76e9e2c55b5915d2850105bb2) and 005G; technical gates passed. [Approved scene](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-004.html). Optional separate blossom lab proposed: clear five-petal maehwa instead of pink round clusters; preserve FPS/scene and approved baseline. Question only, no code build authorized. Family finale, measured mobile FPS, final films and main-game integration remain separate. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
