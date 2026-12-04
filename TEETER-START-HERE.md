@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — TRAILER PREVIEW 002 (2026-12-04)
+[Preview 002](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/origins-trailer-preview-002.html) first rough cut using all 17 approved George 004 paragraphs and uploaded actual WAV (131.165s; verified in chat, not uploaded to GitHub). Choose already saved WAV once; browser cache when supported, no regeneration. Empty board, pair, training fall, ensemble and Arena/family. Approximate waveform-derived cues, not word-perfect. Syntax verified; smoke 47361790098 in_progress, publication/playback/visual verification pending. 001 smoke passed. Protected versions unchanged. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## ORIGINS — GEORGE 004 FINAL NARRATION LOCK (2026-12-04)
 Creator listened to and approved [George 004 Tribute Edition](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/audio-lab/origins-kokoro-004-tribute.html), 17 paragraphs, same music/settings; use for next trailer cut. Preserve 003 and 004, Preview 001 remains unchanged pending visual feedback. Actual WAV archive not confirmed. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
