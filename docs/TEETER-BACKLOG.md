@@ -2,6 +2,13 @@
 Aktuell 2026-12-01 efter praktiskt godkänd Arena 0.62 Audio B, avslutad Sound Lab-fas och slutgodkänd Moon 005. Historiska checkpoints bevaras i projektloggen och Git-historiken. Ingen ny byggorder.
 
 
+## Framtida Menu Lab – Smart Lens (2026-12-04)
+
+- **PLANERAT TEST / möjlig framtida integration – Creator-idé:** Små reglage i Settings och Advanced Settings är svåra att läsa och hantera på telefon, särskilt i porträttläge. Prova en transparent glasbubbla/förstoringszon som förstorar den aktuella raden med text, värde och reglage när användaren scrollar. Föreslagen utgångspunkt ca 150 %, mjuka övergångar, stabil layout, verkligt större tryckyta (inte bara visuell zoom). Eget ON/OFF-reglage med sparad preferens; standardläge och slutlig design avgörs efter test.
+- Bygg vid senare byggorder som isolerat Menu Lab-test (arbetsnamn Smart Lens), med realistiska sliders, toggles och långa listor. Verifiera fysisk iPhone/Safari i porträttläge, scroll kontra slider-drag, inga oavsiktliga ändringar, safe areas, textläsbarhet, stängning/återöppning och av/på; kontrollera äldre telefoner, landscape och reduced motion. Jämför faktisk användbarhet med vanlig meny; undvik dyr blur/rendering, dubbla interaktiva kontroller och påverkan på spel-FPS. Endast aktiv i öppna menyer.
+- **Integrationsgrind:** praktiskt Creator-godkännande av labbet före eventuell integration i framtida Three.js-huvudversion. Ingen specifik versionssiffra beslutad, ingen byggstart eller speländring nu. Skydda 071D, 0.72A/B, sparade data och vänlänk; Rust förblir pausat.
+
+
 ## Nästa huvudversion 0.71 – obligatorisk planeringspunkt
 
 - **Creator direction H001 Hero Slice, 2026-12-03:** R011 rejected visually on real iPhone (portrait crop/blank bottom, overlapping lab HUD, flat stage; screenshots 20.4/27.7 FPS at quality 25). Aim is to substantially exceed original 0.71D visuals, not merely match. Creator approved separate interactive single-environment slice. Rust repo `lab/hero-h001` source 55c60b455da8c03f33f51be7bd7ec90a5617feb4: new batched PBR Arena architecture, stage inlays and tier LEDs, key/rim lighting, one shadow, actual original rig and board, compact full-viewport start/HUD, 60s interactive series, no career/storage/replay. DPR3 mobile Chromium and WebKit gate 47121689758 pending; no claim of superior quality or physical performance until creator tests. Details `docs/H001-HERO-SLICE.md`. R011 and 071D remain frozen.
