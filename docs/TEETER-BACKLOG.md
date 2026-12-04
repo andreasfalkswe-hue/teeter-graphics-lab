@@ -1,5 +1,8 @@
 # TEETER – Levande utvecklingslista
 
+## 0.73 — Controller carry-forward and acceptance check (Creator 2026-12-04)
+Creator wants controller support included in 073 and will physically verify it in the integrated version. Existing 0.72B wrapper and all six scene sources already contain Gamepad API/input-method attribution and disconnect handling; prior Controller Lab 002 physical DualSense/iPhone/AirPlay acceptance recorded. Carry forward existing controller behavior (not a new controller system), ensure new Origins and Portrait/Landscape paths support it, and verify actual hops, both sticks, touch fallback/disconnect/reconnect, and local PB/Top 3 icons reflect actual accepted inputs (touch/gamepad/mixed/unknown; VR only if reliably identifiable). No global leaderboard implementation, scoring changes or immediate main build authorized. Technical regression and Creator physical test remain required after integration.
+
 ## 0.73 scope confirmed — Creator 2026-12-04
 Creator accepts the proposed next-version scope: themed Location/Character Libraries, Smart Lens 002, Portrait/Landscape, four-lesson Tutorial, Replay Atmosphere, and The Origins with Yeon/Hana, subject to each lab's technical and visual gates. Target seven environments/eight artists if Origins passes. Work in separate lab conversations continues; main integration is explicitly on hold until Creator returns ready to implement. No main-game build now. Preserve 0.72B, gameplay, existing saves and protected references. Duo, Grand Canyon, commercial packs, opening cinematic and full Rust remain outside 0.73 scope. The Discovery Update is a working subtitle, not a release commitment.
 
