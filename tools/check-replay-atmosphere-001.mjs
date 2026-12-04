@@ -12,7 +12,8 @@ const {chromium}=await import('playwright');
 const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1,isMobile:true});
 const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-const probe=`(()=>({fog:scene.fog.density,fogColor:scene.fog.color.toArray(),exposure:r.toneMappingExposure,cam:camera.position.toArray(),fov:camera.fov,weather:r69Weather?{...r69Weather}:null,...(typeof ra001Inspect==='function'?{city:ra001Inspect()}: {})}))()`;
+const visualProbe=kind==='island'?'Array.from(ra001CaptureIsland())':kind==='inferno'?'Array.from(infernoWorld.snapshot(0).particles)':kind==='snow-summit'?'Array.from(alpineFrame.snapshot(0).particles)':kind==='savanna-heights'?'savannaWorld.snapshot(0).state':kind==='shibuya'?'[...crowd.flatMap(p=>[p.pos,p.dir]),...cars.map(c=>c.s)]':'[]';
+const probe=`(()=>({motion:${visualProbe},fog:scene.fog.density,fogColor:scene.fog.color.toArray(),exposure:r.toneMappingExposure,cam:camera.position.toArray(),fov:camera.fov,weather:r69Weather?{...r69Weather}:null,...(typeof ra001Inspect==='function'?{city:ra001Inspect()}: {})}))()`;
 const live='r68Capture(now);r.render(scene,camera);';
 let source=fs.readFileSync(paths[kind],'utf8');assert.equal(source.split(live).length,2);
 source=source.replace(live,live+`if(r68Record?.frames.length){const rows=window.__raLive??=[];const t=r68Record.last;if(rows.at(-1)?.t!==t&&rows.length<1500)rows.push({t,...${probe}});}`);
@@ -27,11 +28,14 @@ fs.mkdirSync('evidence',{recursive:true});
 try{
  await page.goto('http://127.0.0.1:8765/'+paths[kind]);await wait(()=>window.teeterBooted&&window.arena49?.ready?.());
  assert.equal(await page.evaluate(c=>window.integratedGame.start(c),config),true);
- await wait(()=>window.__raLive?.length>=8);
+ await wait(()=>window.__raLive?.length>=12);
  const saved=await page.evaluate(()=>{const clip=window.replay68.take(true);if(!clip)return null;window.__raClip=clip;return {rows:window.__raLive,sourceStart:clip.sourceStart??0,times:Array.from({length:clip.count},(_,i)=>clip.data[i*clip.stride]),duration:clip.duration};});
  assert.ok(saved&&saved.times.length>=8);
  await page.screenshot({path:'evidence/'+kind+'-live.png'});
- assert.equal(await page.evaluate(c=>{window.integratedGame.stop();window.integratedGame.start({...c,replayPlayback:true});return window.replay68.open(window.__raClip);},config),true);
+ // Round-trip typed clip data through JSON, then load a clean renderer as the actual viewer does.
+ const serialized=await page.evaluate(()=>JSON.stringify(window.__raClip,(_,v)=>ArrayBuffer.isView(v)?{__typed:v.constructor.name,values:Array.from(v)}:v));
+ await page.reload();await wait(()=>window.teeterBooted&&window.arena49?.ready?.());
+ assert.equal(await page.evaluate(({c,serialized})=>{const clip=JSON.parse(serialized,(_,v)=>v?.__typed?new ({Float32Array,Float64Array,Uint8Array,Int16Array}[v.__typed])(v.values):v);window.__raClip=clip;return window.integratedGame.start({...c,replayPlayback:true})&&window.replay68.open(clip);},{c:config,serialized}),true);
  const results=[];
  for(const n of [0,Math.floor(saved.times.length/2),saved.times.length-1,0]){
    const t=saved.times[n];await page.evaluate(t=>{window.__raReplay=null;window.replay68.seek(t);},t);await wait(t=>window.__raReplay&&Math.abs(window.__raReplay.t-t)<.0001,t);
@@ -40,10 +44,14 @@ try{
    assert.ok(Math.abs(expected.t-t-saved.sourceStart)<.001,'live sample alignment');
    const delta={fog:Math.abs(actual.fog-expected.fog),exposure:Math.abs(actual.exposure-expected.exposure),fogColor:Math.max(...actual.fogColor.map((x,j)=>Math.abs(x-expected.fogColor[j]))),camera:Math.max(...actual.cam.map((x,j)=>Math.abs(x-expected.cam[j]))),fov:Math.abs(actual.fov-expected.fov)};
    if(expected.city&&actual.city)for(const k of ['wetness','asphalt','reflection','ambient','key','rim','cityTime'])delta[k]=Math.abs(actual.city[k]-expected.city[k]);
-   results.push({t,expected,actual,delta});
+   assert.equal(actual.motion.length,expected.motion.length);
+   const maxMotion=actual.motion.reduce((m,v,j)=>Math.max(m,Math.abs(v-expected.motion[j])),0);
+   if(kind==='snow-summit'||kind==='inferno')assert.ok(maxMotion<=1,kind+' particle sample mismatch '+maxMotion);
+   else delta.motion=maxMotion;
+   results.push({t,expected:{...expected,motion:expected.motion.slice(0,24)},actual:{...actual,motion:actual.motion.slice(0,24)},delta,maxMotion});
  }
  await page.screenshot({path:'evidence/'+kind+'-replay.png'});
  fs.writeFileSync('evidence/'+kind+'.json',JSON.stringify({results,errors},null,2));
  for(const row of results)for(const [k,v] of Object.entries(row.delta))assert.ok(Number.isFinite(v)&&v<.001,kind+' '+k+' mismatch '+v+' at '+row.t);
- assert.deepEqual(errors,[]);console.log('PASS sampled actual render state at four seeks',kind);
+ assert.deepEqual(errors,[]);console.log('PASS sampled live vs fresh replay render state and environmental motion at four seeks',kind);
 }finally{await browser.close();}
