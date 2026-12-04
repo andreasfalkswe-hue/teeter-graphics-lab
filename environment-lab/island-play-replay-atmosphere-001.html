@@ -109,7 +109,7 @@ function islandUpdate(now,dt){
  for(let i=0;i<palms.length;i++){const wind=islandWeatherState?.wind??1;palms[i].rotation.z=.04*wind*Math.sin(t*(.8+.13*(wind-1))+i)+.025*(wind-1);palms[i].rotation.x=.035*wind*Math.cos(t*.62+i);}
  for(const c of clouds){const wx=islandWeatherState,mid=wx?.mid??0,drift=t*.007+mid*.28*Math.sin(t*.19+c.a*.7);c.sp.position.x=Math.sin(c.a+drift)*50;c.sp.position.z=Math.cos(c.a+drift)*50;c.sp.position.y=(c.baseY??=c.sp.position.y)+mid*.7*Math.sin(t*.22+c.a);}
  for(let i=0;i<birds.length;i++){const b=birds[i],a=t*.12+i*.32;b.g.position.set(Math.sin(a)*19,8+i*.36+Math.sin(a*2)*.7,Math.cos(a)*19);b.g.rotation.y=a+Math.PI/2;b.wings[0].rotation.z=.42*Math.sin(t*5+i);b.wings[1].rotation.z=-.42*Math.sin(t*5+i);}
- updateWildlife(t);
+ if(!r68Playback?.recordedIsland)updateWildlife(t);
  // The arena lighting pass is still present in the protected game runtime, but disabled here.
  for(const o of scene.children){if(o.isLight&&!o.userData.island)o.visible=false;if(o.userData.archBeam)o.visible=false;}
  for(const l of preludeLights)l.visible=false;for(const b of preludeBeams)b.visible=false;for(const q of rigTests){q.l.visible=q.glow.visible=q.beam.visible=false;}haze.visible=false;
@@ -1240,7 +1240,7 @@ function r68Begin(config){
  r68Record=null;
  if(config.replayPlayback||config.replay===false)return;
  const nodes=r68Nodes();if(!nodes.length)return;
- r68Record={nodes,schema:r68Schema(nodes),frames:[],atmos:[],camRot:[],qualitySamples:[],start:null,last:-Infinity,config:structuredClone(config),bad:0,free:config.mode!=='career'&&config.mode!=='competition'};
+ r68Record={nodes,schema:r68Schema(nodes),frames:[],atmos:[],camRot:[],qualitySamples:[],islandSamples:[],start:null,last:-Infinity,config:structuredClone(config),bad:0,free:config.mode!=='career'&&config.mode!=='competition'};
 }
 function r68Capture(now){
  const rec=r68Record;if(!rec||!playing||introStart>=0||document.hidden)return;
@@ -1254,8 +1254,8 @@ function r68Capture(now){
   let k=11;
   for(const o of rec.nodes){o.position.toArray(data,k);o.quaternion.toArray(data,k+3);o.scale.toArray(data,k+7);data[k+10]=o.visible?1:0;k+=11;}
   if(!data.every(Number.isFinite)){rec.bad++;return;}
-  rec.frames.push(data);rec.camRot.push(camera.quaternion.toArray());rec.qualitySamples.push(menuConfig.quality);rec.atmos.push(r69Keys.map(k=>Number(r69Weather?.[k]??0)).concat([islandTime,islandClock.value]));rec.last=t;
-  if(rec.free)while(rec.frames.length>1&&(t-rec.frames[0][0]>60||rec.frames.length>1500)){rec.frames.shift();rec.atmos.shift();rec.camRot.shift();rec.qualitySamples.shift();}
+  const islandSample=ra001CaptureIsland();if(!islandSample.every(Number.isFinite)){rec.bad++;return;}rec.islandSamples.push(islandSample);rec.frames.push(data);rec.camRot.push(camera.quaternion.toArray());rec.qualitySamples.push(menuConfig.quality);rec.atmos.push(r69Keys.map(k=>Number(r69Weather?.[k]??0)).concat([islandTime,islandClock.value]));rec.last=t;
+  if(rec.free)while(rec.frames.length>1&&(t-rec.frames[0][0]>60||rec.frames.length>1500)){rec.frames.shift();rec.atmos.shift();rec.camRot.shift();rec.qualitySamples.shift();rec.islandSamples.shift();}
  }catch(e){rec.bad++;console.warn('Replay capture',String(e));}
 }
 function r68Take(stop=true){
@@ -1264,7 +1264,7 @@ function r68Take(stop=true){
  const first=rec.frames[0][0],last=rec.frames.at(-1)[0],stride=rec.frames[0].length;
  const data=new Float32Array(stride*rec.frames.length);
  rec.frames.forEach((f,i)=>{data.set(f,i*stride);data[i*stride]-=first;});
- return {format:1,schema:rec.schema,stride,count:rec.frames.length,duration:last-first,data,config:rec.config,sourceStart:first,atmos:new Float32Array(rec.atmos.flat()),atmosStride:12,qualitySamples:Uint8Array.from(rec.qualitySamples),camRotation:new Float32Array(rec.camRot.flat())};
+ const islandMotionStride=rec.islandSamples[0].length,islandMotion=new Float32Array(rec.frames.length*islandMotionStride);rec.islandSamples.forEach((v,i)=>islandMotion.set(v,i*islandMotionStride));return {islandMotionVersion:1,islandMotionStride,islandMotion,format:1,schema:rec.schema,stride,count:rec.frames.length,duration:last-first,data,config:rec.config,sourceStart:first,atmos:new Float32Array(rec.atmos.flat()),atmosStride:12,qualitySamples:Uint8Array.from(rec.qualitySamples),camRotation:new Float32Array(rec.camRot.flat())};
 }
 function r68Seek(t){if(!r68Playback)return false;r68Playback.t=Math.max(0,Math.min(r68Playback.clip.duration,Number(t)||0));return true;}
 function r68Camera(mode){
@@ -1280,6 +1280,19 @@ function r68Open(clip){
  let maxDist=10;for(let i=0;i<clip.count;i++){const k=i*clip.stride;maxDist=Math.max(maxDist,Math.hypot(clip.data[k+4]-clip.data[k+7],clip.data[k+6]-clip.data[k+9]));}
  r68Playback={clip,nodes,t:0,paused:true,speed:1,mode:'dynamic',last:0,maxDist};controls.enabled=false;return true;
 }
+// Record only moving environment transforms, not static mesh geometry or simulation state.
+let ra001IslandCache=null;
+function ra001IslandLayout(){if(ra001IslandCache)return ra001IslandCache;const nodes=[...palms,...clouds.map(c=>c.sp),...birds.flatMap(b=>[b.g,...b.wings])];
+ for(const c of crabs){nodes.push(c.root,c.shadow,...c.legs.map(l=>l.h));for(const h of c.claws)nodes.push(h.arm,...h.jaws.map(j=>j.jaw));}
+ nodes.push(macaw,...macawWings.map(w=>w.wing),...birdFeet);
+ const wake=wildlifeRoot.children.find(o=>o.isLineSegments),fin=wildlifeRoot.children.find(o=>o.name==='Castaway shark fin');
+ if(fin)nodes.push(fin);if(wake)nodes.push(wake);
+ const unique=[...new Set(nodes)];return ra001IslandCache={nodes:unique,wake,stride:unique.length*8+(wake?1+wake.geometry.attributes.position.array.length:0)};
+}
+function ra001CaptureIsland(){const {nodes,wake,stride}=ra001IslandLayout(),out=new Float32Array(stride);let k=0;for(const o of nodes){o.position.toArray(out,k);o.quaternion.toArray(out,k+3);out[k+7]=o.visible?1:0;k+=8;}if(wake){out[k++]=wake.material.opacity;out.set(wake.geometry.attributes.position.array,k);}return out;}
+function ra001HasIsland(c){const n=ra001IslandLayout().stride;return c.islandMotionVersion===1&&c.islandMotionStride===n&&c.islandMotion?.length===n*c.count;}
+function ra001ApplyIsland(c,lo,hi,u){const {nodes,wake,stride}=ra001IslandLayout(),d=c.islandMotion,A=lo*stride,B=hi*stride,mix=k=>T.MathUtils.lerp(d[A+k],d[B+k],u);let k=0;for(const o of nodes){o.position.set(mix(k),mix(k+1),mix(k+2));o.quaternion.fromArray(d,A+k+3).slerp(r68Q.fromArray(d,B+k+3),u);o.visible=d[(u<.5?A:B)+k+7]>.5;k+=8;}if(wake){wake.material.opacity=mix(k++);const p=wake.geometry.attributes.position;for(let i=0;i<p.array.length;i++)p.array[i]=mix(k+i);p.needsUpdate=true;}}
+window.replayAtmosphere001={islandSample:ra001CaptureIsland};
 function r68Draw(now){
  const p=r68Playback,c=p.clip,d=c.data,s=c.stride;
  const delta=p.last?Math.min(.1,Math.max(0,(now-p.last)/1000)):0;p.last=now;
@@ -1301,7 +1314,7 @@ function r68Draw(now){
   camera.updateProjectionMatrix();if(p.mode===c.config?.gameplayCamera&&c.camRotation?.length===c.count*4){camera.quaternion.fromArray(c.camRotation,lo*4).slerp(r68Q.fromArray(c.camRotation,hi*4),u);}else camera.lookAt(controls.target);
  }
  scene.updateMatrixWorld(true);
- if(r69Override)weatherFrame(0);islandUpdate(p.t*1000,r69Override?0:(p.paused?0:delta*p.speed));weatherFrame(r69Override?0:(p.paused?0:delta*p.speed));p.renderQuality=c.qualitySamples?.length===c.count?c.qualitySamples[u<.5?lo:hi]:menuConfig.quality;syncResolution071(p.renderQuality,true);premium.frame(p.renderQuality,true,weather.report());
+ p.recordedIsland=ra001HasIsland(c);if(r69Override)weatherFrame(0);islandUpdate(p.t*1000,r69Override?0:(p.paused?0:delta*p.speed));weatherFrame(r69Override?0:(p.paused?0:delta*p.speed));if(p.recordedIsland)ra001ApplyIsland(c,lo,hi,u);p.renderQuality=c.qualitySamples?.length===c.count?c.qualitySamples[u<.5?lo:hi]:menuConfig.quality;syncResolution071(p.renderQuality,true);premium.frame(p.renderQuality,true,weather.report());
  r.render(scene,camera);if(r69RenderHook)try{const gl=r.getContext();gl.finish();const w=r.domElement.width,h=r.domElement.height;if(!r69Pixels||r69Pixels.length!==w*h*4)r69Pixels=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,r69Pixels);if(!r69Image||r69Image.width!==w||r69Image.height!==h){r69Image=new ImageData(w,h);r69Surface=document.createElement('canvas');r69Surface.width=w;r69Surface.height=h;r69SurfaceCtx=r69Surface.getContext('2d');}for(let y=0;y<h;y++)r69Image.data.set(r69Pixels.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);r69SurfaceCtx.putImageData(r69Image,0,0);r69RenderHook(r69Surface,p.t,p.paused);}catch(e){console.warn('Editor capture',e);}
 }
 window.replay68={renderHook:fn=>{r69RenderHook=typeof fn==='function'?fn:null;if(!r69RenderHook){r69Pixels=r69Image=r69Surface=r69SurfaceCtx=null;}},atmosphere:()=>r69Weather?{...r69Weather}:null,take:r68Take,open:r68Open,seek:r68Seek,camera:r68Camera,suspend:v=>{v=!!v;if(v===r68Suspended)return;if(v){r68SuspendAt=performance.now();clearHands();padRelease071();}else if(r68Record?.start!=null)r68Record.start+=performance.now()-r68SuspendAt;r68Suspended=v;},pause:v=>{if(r68Playback)r68Playback.paused=!!v;},speed:v=>{if(r68Playback&&[.25,.5,1,2].includes(v))r68Playback.speed=v;},state:()=>r68Playback?{t:r68Playback.t,duration:r68Playback.clip.duration,paused:r68Playback.paused,mode:r68Playback.mode}:null,sample:()=>{const p=r68Playback;if(!p)return null;return {angle:board.rotation.z,flex:bend.slice(),nodes:p.nodes.flatMap(o=>[...o.position.toArray(),...o.quaternion.toArray(),...o.scale.toArray(),o.visible?1:0])};},recording:()=>r68Record?{count:r68Record.frames.length,bad:r68Record.bad}:null};
