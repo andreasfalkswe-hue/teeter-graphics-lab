@@ -37,6 +37,7 @@ try{
  await p.locator('#gameExit').click();await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
  await p.setViewportSize({width:402,height:874});
  await p.locator('#how68').click();assert(await p.locator('#academy073').isVisible());
+ await p.frameLocator('#academyFrame073').locator('#watch').waitFor({state:'visible',timeout:120000});
  const academy=p.frames().find(f=>f.url().includes('tutorial-lab/073.html'));assert(academy);
  await academy.waitForFunction(()=>!document.querySelector('#watch').disabled,null,{timeout:120000});
  await p.locator('#academyExit073').click();assert(!await p.locator('#academy073').isVisible());
