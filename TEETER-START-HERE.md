@@ -1,7 +1,7 @@
 # TEETER – START HÄR
 
 ## ORIGINS — TRAILER PRODUCTION 006D (2026-12-04)
-Base run 47412526109 SUCCESS, 217/217 visual gate, all five segments assembled 3148 frames/1080p24. Actual film frame review found frozen opening logo and two bridge composition defects. Targeted finishing run 47418737212 in_progress, reuses original master and rerenders only affected frames; earlier sources and main game untouched. Exact George004 WAV RECOVERED from private Library, verified original SHA256; local base MP4 audio mux and full decode passed. Final corrected visual review and audio mux pending; no Creator preview before quality approval. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+Final candidate delivered to Creator: base 47412526109 and finishing 47418737212 SUCCESS; original logo and both bridge fixes visually inspected; exact George004 WAV muxed; 1080p24 H264/AAC, 3148 frames, 131.167s, 122122797 bytes, SHA256 af19bcb86dfe8406b2d1b20b23c70b3fcadf1b840300f5219df1ca9bd701a474, full decode passed. Pending Creator playback/visual approval, no more builds without feedback. Prior versions and main game unchanged. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
 ## ORIGINS — TRAILER PRODUCTION 006C (2026-12-04)
 006B complete (run 47400721558; 160 checks passed), actual frame inspection found camera/costume intersection around 112s and overly wide high jumps. 006C internal candidate: aerial follow closeups, safe bridge camera, staggered family, PNG render intermediates; exact narration/timeline preserved. Run 47410177029 queued; final image review not completed. No Creator preview before quality approval. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
