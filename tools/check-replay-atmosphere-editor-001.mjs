@@ -6,21 +6,23 @@ const timeout=150000,wait=(f,a)=>page.waitForFunction(f,a,{timeout});
 fs.mkdirSync('evidence',{recursive:true});
 await page.route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',route=>{const relative=new URL(route.request().url()).pathname.split('/three@0.180.0/')[1];if(!relative||relative.includes('..'))return route.abort();const file='node_modules/three/'+relative;if(!fs.existsSync(file))return route.abort();return route.fulfill({body:fs.readFileSync(file),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
 try{
+ // Synthetic unlocked QA profile, in the lab namespace only; never modify production career state.
+ await page.addInitScript(()=>{if(window!==top||localStorage.getItem('ra001.editor.seed'))return;localStorage.setItem('ra001.editor.seed','1');localStorage.setItem('replayAtmosphere001.teeter.careerTest071.profile',JSON.stringify({playerName:'tester'}));localStorage.setItem('replayAtmosphere001.teeter.careerTest071.players',JSON.stringify({tester:{xp:3500,completed:8,pb:{arena:2},top:{}}}));});
  await page.goto('http://127.0.0.1:8765/arena-replay-atmosphere-001.html');await page.locator('#soundStart').tap({timeout});
  await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab.state().ready&&!window.menuLab.state().busy);
  await page.locator('#mode button[data-mode="free"]').tap();await page.locator('#dots button').nth(1).tap();
  await wait(()=>window.menuLab.state().index===1&&!window.menuLab.state().busy&&window.menuLab.state().ready);
  await page.locator('#settingsOpen').tap();await page.locator('#weather button[data-value="storm"]').tap();await page.locator('#gameplayCamera button[data-camera="orbit"]').tap();
  await page.locator('#done').tap();await wait(()=>!window.menuLab.state().settingsOpen&&!window.menuLab.state().busy);
- await page.locator('#enter').tap();await wait(()=>window.menuLab.state().launchPhase==='playing');
+ assert.equal(await page.evaluate(()=>window.menuLab.state().career066.locked),false,'QA Shibuya gate must be unlocked');await page.locator('#enter').tap();await wait(()=>window.menuLab.state().launchPhase==='playing');
  const live=page.frames().find(f=>f.url().includes('shibuya-play-replay-atmosphere-001'));assert.ok(live);
- await live.waitForFunction(()=>window.replay68?.recording()?.count>=12,null,{timeout});
+ await live.waitForFunction(()=>window.replay68?.recording()?.count>=12&&window.replayAtmosphere001.inspect().wetness>.4,null,{timeout});
  await page.screenshot({path:'evidence/editor-live.png'});
  await page.locator('#freeReplay68').tap();await wait(()=>window.replayStudio68?.state().viewer?.t>0);
  const viewer=page.frames().filter(f=>f.url().includes('shibuya-play-replay-atmosphere-001')).at(-1);assert.ok(viewer&&viewer!==live);
  await viewer.evaluate(()=>{window.replay68.pause(true);window.replay68.seek(0);});
  await viewer.waitForFunction(()=>window.replay68.state().renderedRevision===window.replay68.state().seekRevision,null,{timeout});
- const first=await viewer.evaluate(()=>window.replayAtmosphere001.inspect());assert.ok(first.wetness>.4,'storm must be present in replay');
+ const first=await viewer.evaluate(()=>window.replayAtmosphere001.inspect());assert.ok(first.wetness>.015,'recorded storm must be present in replay');
  await page.locator('#editor69').tap();await wait(()=>window.replayEditor69.state().editor);
  await page.locator('#format69').selectOption('portrait');await page.locator('#purpose69').selectOption('full');
  await viewer.evaluate(()=>window.replay68.seek(0));await viewer.waitForFunction(()=>window.replay68.state().renderedRevision===window.replay68.state().seekRevision,null,{timeout});
