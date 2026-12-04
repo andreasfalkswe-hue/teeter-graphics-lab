@@ -1,0 +1,83 @@
+name: Origins 005G and 004 environment QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/origins-motion-005g.yml'
+      - 'menu-lab/origins-character-005g.html'
+      - 'menu-lab/artist-neolttwigi-005g.js'
+      - 'environment-lab/neolttwigi-004.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          python3 -m http.server 8765 >/tmp/origins-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import {chromium,webkit} from 'playwright';
+          const hash=p=>execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim();
+          assert.equal(hash('menu-lab/origins-character-001.html'),'fb723b1a63f98ca177b27ccdaa4ba03191f9fe35');assert.equal(hash('menu-lab/origins-character-002b.html'),'6110c92cbb7014a0349789dd4fb26945054d250b');assert.equal(hash('menu-lab/artist-neolttwigi-002b.js'),'0af981e978e8add36891e4121367b97a08e7ec16');
+          assert.equal(hash('menu-lab/origins-character-003c.html'),'4f9496239ea61e24c50c0e989a91b17feed4390a');assert.equal(hash('menu-lab/artist-neolttwigi-003c.js'),'0dad7d49f7d42d6b63543738ac7087049c3e9981');
+          assert.equal(hash('menu-lab/artist-neolttwigi-004d.js'),'a8cc8a3ffc8cfe1a2e8561ced00d18fddda42ecd');assert.equal(hash('environment-lab/neolttwigi-001.html'),'cf17f38c61aa7a5d5d593f0bc6dd7546959e11fb');
+          assert.equal(hash('menu-lab/artist-neolttwigi-005f.js'),'dad817561a9ec67ded29f9fa4224ea0e7e67c90b');assert.equal(hash('environment-lab/neolttwigi-003.html'),'c59c3d3c27b9aa643e0d21c981ebdfecf08faf6b');
+          const h=fs.readFileSync('menu-lab/origins-character-005g.html','utf8');
+          const mod=h.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+          fs.writeFileSync('/tmp/origins005g.mjs',mod);execFileSync('node',['--check','/tmp/origins005g.mjs']);
+          fs.copyFileSync('menu-lab/artist-neolttwigi-005g.js','/tmp/origins-cloth.mjs');execFileSync('node',['--check','/tmp/origins-cloth.mjs']);
+          const engine='${{ matrix.engine }}';
+          const browser=await(engine==='webkit'?webkit.launch():chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']}));
+          const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          fs.mkdirSync('evidence',{recursive:true});const reports=[];
+          try{
+          await page.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
+          await page.goto('http://127.0.0.1:8765/menu-lab/origins-character-005g.html');
+          await page.waitForFunction(()=>window.artistLab?.state().ready,null,{timeout:90000});
+          for(const [id,name] of [[1,'yeon'],[2,'hana']]){
+          await page.selectOption('#artistPick','1:'+id);await page.waitForFunction(n=>window.artistLab.identity()==='korea-'+n,name);
+          await page.click('#fullView');await page.waitForTimeout(600);
+          for(const pose of ['stand','takeoff','tuck','pike','twist','land']){
+          await page.selectOption('#clothPose',pose);await page.waitForTimeout(250);
+          const data=await page.evaluate(()=>({cloth:artistLab.clothReport(),pixels:artistLab.pixelProbe()}));
+          assert.ok(data.cloth?.finite);assert.equal(data.cloth.layers,2);assert.ok(data.cloth.seatSamples>0);assert.ok(Number.isFinite(data.cloth.minSeatDistance));assert.ok(data.cloth.axis[1]<0&&Number.isFinite(data.cloth.maxRingStep));assert.ok(data.cloth.waistParent&&data.cloth.lockedRows===3);assert.ok(data.cloth.waistDrift<1e-6&&data.cloth.waistPlaneError<1e-6,'waist must stay in pelvis-local rest ring');assert.ok(await page.evaluate(()=>artistLab.scarfReport()?.finite));assert.equal(data.cloth.vertices,1176);assert.ok(Number.isFinite(data.cloth.minLegClearance));assert.ok(Number.isFinite(data.cloth.minSampleClearance));if(pose==='pike')assert.ok(data.cloth.bend>.10);const hair=await page.evaluate(()=>artistLab.hairMotionReport());assert.ok(hair?.finite);assert.equal(hair.joints,id===1?2:8);assert.ok(data.pixels.count>300);
+          reports.push({name,pose,...data.cloth});
+          if(['stand','tuck','land'].includes(pose))await page.screenshot({path:'evidence/'+name+'-'+pose+'.png'});
+          }
+          await page.selectOption('#clothPose','stand');await page.click('#clothScarf');assert.equal(await page.evaluate(()=>artistLab.scarfReport().visible),false);await page.click('#clothScarf');assert.equal(await page.evaluate(()=>artistLab.scarfReport().visible),true);await page.click('#clothWind');await page.waitForTimeout(400);const h1=await page.evaluate(()=>artistLab.hairMotionReport());await page.waitForTimeout(600);const h2=await page.evaluate(()=>artistLab.hairMotionReport());assert.ok(h2.finite);assert.ok(h2.angles.some((a,i)=>Math.abs(a[0]-h1.angles[i][0])+Math.abs(a[1]-h1.angles[i][1])>.005),'hair motion must change');await page.click('#clothWind');
+          await page.click('#playFit');await page.waitForTimeout(2800);assert.ok(await page.evaluate(()=>{const c=artistLab.clothReport();return c.finite&&c.waistDrift<1e-6&&c.waistPlaneError<1e-6&&c.waistParent;}));await page.click('#playFit');
+          await page.click('#faceView');await page.waitForTimeout(600);assert.ok((await page.evaluate(()=>artistLab.pixelProbe())).count>300);await page.screenshot({path:'evidence/'+name+'-face.png'});
+          }
+          await page.goto('http://127.0.0.1:8765/environment-lab/neolttwigi-004.html');
+          await page.waitForFunction(()=>window.teeterBooted&&window.environmentLab?.state().ready,null,{timeout:90000});
+          const env=await page.evaluate(()=>window.environmentLab.state());assert.ok(env.worldVisible&&env.koi>=3&&env.birds>=2);reports.push({environment:env});
+          await page.screenshot({path:'evidence/origins004-game.png'});
+          await page.setViewportSize({width:960,height:540});
+          await page.goto('http://127.0.0.1:8765/environment-lab/neolttwigi-004.html?family=1');
+          await page.waitForFunction(()=>window.originsFamilyReport?.().count===8&&!window.originsFamilyReport().failed,null,{timeout:90000});
+          const family=await page.evaluate(()=>window.originsFamilyReport());assert.equal(new Set(family.artists.map(a=>a.id)).size,8);assert.ok(family.artists.every(a=>a.visible&&a.position.every(Number.isFinite)));reports.push({family});await page.waitForTimeout(1000);await page.screenshot({path:'evidence/origins004-family-landscape.png'});
+          await page.setViewportSize({width:390,height:844});await page.waitForTimeout(600);await page.screenshot({path:'evidence/origins004-family-portrait.png'});
+          assert.deepEqual(errors,[]);console.log(JSON.stringify(reports,null,2));
+          }finally{fs.writeFileSync('evidence/report.json',JSON.stringify({reports,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: origins-cloth-${{ matrix.engine }}
+          path: evidence/
+          if-no-files-found: ignore
