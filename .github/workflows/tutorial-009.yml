@@ -16,10 +16,12 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save playwright three@0.180.0 && npx playwright install --with-deps chromium webkit
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: |
           python3 -m http.server 8765 >/tmp/tutorial-009.log 2>&1 &
           node tools/render-tutorial-009.mjs
-          ffprobe -v error -show_format -show_streams tutorial-lab/media/coach-009-height-rhythm.mp4
+          ffprobe -v error -show_format -show_streams tutorial-lab/media/coach-009-height-rhythm.mp4 > coach-009-media.txt
+          ffmpeg -hide_banner -loglevel error -y -i tutorial-lab/media/coach-009-height-rhythm.mp4 -vf 'fps=1/5,scale=384:-2,tile=4x4' -frames:v 1 coach-009-contact.png
           node tools/check-tutorial-009.mjs chromium
           node tools/check-tutorial-009.mjs webkit
       - uses: actions/upload-artifact@v4
@@ -29,4 +31,6 @@ jobs:
           path: |
             tutorial-lab/media/coach-009-height-rhythm.mp4
             coach-009-report.json
+            coach-009-media.txt
+            coach-009-contact.png
             009-*.png

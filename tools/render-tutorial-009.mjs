@@ -8,7 +8,7 @@ try{
  const storage=await page.evaluate(()=>localStorage.getItem('teeter.academy.v1'));
  await page.locator('#watch').click();await page.waitForFunction(()=>document.querySelector('#watch').textContent==='Watching…',null,{timeout:120000});
  const box=await page.locator('#stage').boundingBox();assert(box&&box.width>200&&box.height>150);const clip={x:Math.ceil(box.x),y:Math.ceil(box.y),width:Math.floor(box.width/2)*2-2,height:Math.floor(box.height/2)*2-2,scale:1};
- await page.clock.pauseAt(new Date(Date.now()+250));
+ await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+1000));
  const cdp=await page.context().newCDPSession(page);
  const enc=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','24','-vcodec','png','-i','pipe:0','-an','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',out],{stdio:['pipe','inherit','inherit']});
  const done=once(enc,'exit');const hashes=new Set();let count=0,report=null;
