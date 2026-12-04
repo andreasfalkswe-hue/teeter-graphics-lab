@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — TRAILER PRODUCTION 006C (2026-12-04)
+006B complete (run 47400721558; 160 checks passed), actual frame inspection found camera/costume intersection around 112s and overly wide high jumps. 006C internal candidate: aerial follow closeups, safe bridge camera, staggered family, PNG render intermediates; exact narration/timeline preserved. Run 47410177029 queued; final image review not completed. No Creator preview before quality approval. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## ORIGINS — TRAILER PRODUCTION 006B (2026-12-04)
 Internal candidate, no Creator link pending visual approval. 006A gate failed three intended fades/title pixel checks and contact-sheet review found cropped high jumps. 006B adaptive posed-skeleton camera framing, five samples per scene, fade-aware luminance and explicit whole-body projection checks. Run 47400721558 in_progress; no final visual approval yet. Same locked narration/timeline, earlier versions protected. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
