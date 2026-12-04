@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {execFileSync} from 'node:child_process';import {chromium} from 'playwright';
+const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1,isMobile:true});
+const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e))});
+const timeout=150000,wait=(f,a)=>page.waitForFunction(f,a,{timeout});
+fs.mkdirSync('evidence',{recursive:true});
+await page.route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',route=>{const relative=new URL(route.request().url()).pathname.split('/three@0.180.0/')[1];if(!relative||relative.includes('..'))return route.abort();const file='node_modules/three/'+relative;if(!fs.existsSync(file))return route.abort();return route.fulfill({body:fs.readFileSync(file),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
+try{
+ await page.goto('http://127.0.0.1:8765/arena-replay-atmosphere-001.html');await page.locator('#soundStart').tap({timeout});
+ await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab.state().ready&&!window.menuLab.state().busy);
+ await page.locator('#mode button[data-mode="free"]').tap();await page.locator('#dots button').nth(1).tap();
+ await wait(()=>window.menuLab.state().index===1&&!window.menuLab.state().busy&&window.menuLab.state().ready);
+ await page.locator('#settingsOpen').tap();await page.locator('#weather button[data-value="storm"]').tap();await page.locator('#gameplayCamera button[data-camera="orbit"]').tap();
+ await page.locator('#done').tap();await wait(()=>!window.menuLab.state().settingsOpen&&!window.menuLab.state().busy);
+ await page.locator('#enter').tap();await wait(()=>window.menuLab.state().launchPhase==='playing');
+ const live=page.frames().find(f=>f.url().includes('shibuya-play-replay-atmosphere-001'));assert.ok(live);
+ await live.waitForFunction(()=>window.replay68?.recording()?.count>=12,null,{timeout});
+ await page.screenshot({path:'evidence/editor-live.png'});
+ await page.locator('#freeReplay68').tap();await wait(()=>window.replayStudio68?.state().viewer?.t>0);
+ const viewer=page.frames().filter(f=>f.url().includes('shibuya-play-replay-atmosphere-001')).at(-1);assert.ok(viewer&&viewer!==live);
+ await viewer.evaluate(()=>{window.replay68.pause(true);window.replay68.seek(0);});
+ await viewer.waitForFunction(()=>window.replay68.state().renderedRevision===window.replay68.state().seekRevision,null,{timeout});
+ const first=await viewer.evaluate(()=>window.replayAtmosphere001.inspect());assert.ok(first.wetness>.4,'storm must be present in replay');
+ await page.locator('#editor69').tap();await wait(()=>window.replayEditor69.state().editor);
+ await page.locator('#format69').selectOption('portrait');await page.locator('#purpose69').selectOption('full');
+ await viewer.evaluate(()=>window.replay68.seek(0));await viewer.waitForFunction(()=>window.replay68.state().renderedRevision===window.replay68.state().seekRevision,null,{timeout});
+ const editor=await viewer.evaluate(()=>window.replayAtmosphere001.inspect());
+ for(const key of ['fog','exposure','wetness','reflection','ambient','key','rim','cityTime'])assert.ok(Math.abs(editor[key]-first[key])<.001,'editor atmosphere '+key);
+ await page.screenshot({path:'evidence/editor-replay.png'});
+ await page.locator('#record69').tap();await wait(()=>window.replayEditor69.state().recording==='recording'&&window.replayEditor69.state().frames>=5);
+ const ref=await page.evaluate(()=>{const src=document.querySelector('#liveCapture69'),c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(src,0,0,64,64);return Array.from(x.getImageData(0,0,64,64).data).filter((_,i)=>i%4!==3);});
+ await page.waitForTimeout(1200);await page.locator('#record69').tap();await wait(()=>window.replayEditor69.state().recording==='paused');
+ const paused=await page.evaluate(()=>window.replayEditor69.state().frames);
+ await page.locator('#record69').tap();await wait(n=>window.replayEditor69.state().recording==='recording'&&window.replayEditor69.state().frames>=n+4,paused);
+ await page.waitForTimeout(1200);await page.locator('#finish69').tap();await wait(()=>window.replayEditor69.state().bytes>0);
+ const film=await page.evaluate(async()=>{const v=document.querySelector('#preview69'),b=await(await fetch(v.src)).blob();const data=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=no;reader.readAsDataURL(b)});return {data,state:window.replayEditor69.state()};});
+ const path='evidence/editor-film.'+(film.state.mime.includes('mp4')?'mp4':'webm');fs.writeFileSync(path,Buffer.from(film.data.split(',')[1],'base64'));
+ const probe=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',path],{encoding:'utf8'}));
+ assert.equal(probe.streams[0].width,720);assert.equal(probe.streams[0].height,1280);
+ const raw=execFileSync('ffmpeg',['-v','error','-i',path,'-vf','fps=1,scale=64:64,format=rgb24','-frames:v','3','-f','rawvideo','-'],{maxBuffer:1024*1024});
+ const size=64*64*3,mae=[];for(let i=0;i+size<=raw.length;i+=size){const data=raw.subarray(i,i+size);mae.push(data.reduce((n,v,j)=>n+Math.abs(v-ref[j]),0)/size);}
+ assert.ok(mae.length>=2&&mae.every(v=>v<14),'decoded film vs composited paused storm '+JSON.stringify(mae));
+ fs.writeFileSync('evidence/editor.json',JSON.stringify({first,editor,film:film.state,probe,mae,errors},null,2));
+ await page.locator('#closeViewer68').tap();await page.locator('#gameExit').tap();
+ await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
+ assert.deepEqual(errors,[]);console.log('PASS Shibuya live replay editor atmosphere, pause/resume, actual independently decoded export and return',mae);
+}finally{await browser.close();}
