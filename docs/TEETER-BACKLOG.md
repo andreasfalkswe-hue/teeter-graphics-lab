@@ -1,5 +1,8 @@
 # TEETER – Levande utvecklingslista
 
+## 0.73 scope confirmed — Creator 2026-12-04
+Creator accepts the proposed next-version scope: themed Location/Character Libraries, Smart Lens 002, Portrait/Landscape, four-lesson Tutorial, Replay Atmosphere, and The Origins with Yeon/Hana, subject to each lab's technical and visual gates. Target seven environments/eight artists if Origins passes. Work in separate lab conversations continues; main integration is explicitly on hold until Creator returns ready to implement. No main-game build now. Preserve 0.72B, gameplay, existing saves and protected references. Duo, Grand Canyon, commercial packs, opening cinematic and full Rust remain outside 0.73 scope. The Discovery Update is a working subtitle, not a release commitment.
+
 ## Next Three.js main version — Creator decision and proposed integration tree (2026-12-04)
 - Creator explicitly wants latest Expansion Libraries/theme concepts in next main version: thematic location collections (Around the World; fictional collection working name Beyond Reality), scalable Character Library, curated starter menus. Preserve 0.72B free access, six existing artists and career/XP/PB; no unlock threshold or commerce implementation decided. [Expansion Libraries 001](TEETER-EXPANSION-LIBRARIES-001.md). This supersedes future-only timing for catalog structure.
 - Already Creator-approved for next main integration: Smart Lens 002 including themed pickers.
