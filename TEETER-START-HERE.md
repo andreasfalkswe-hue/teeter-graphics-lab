@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — CHARACTER LOCK 005G (2026-12-04)
+Creator explicitly approved Yeon and Hana 005G after technical QA 47335492833 and gameplay QA 47335512840 passed. Freeze 005G module and viewer. [Approved characters](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/origins-character-005g.html). [Origins 004 integrated test](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-004.html) and [family scene](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-004.html?family=1) still need separate acceptance; no main release approval. George/manuscript/music locked. See [workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## ORIGINS — 005G / 004 integrated candidate (2026-12-04)
 Creator reports smooth overall flow but skirt slips below hips during tuck. G/004 built, raised pelvis attachment and fixed top ring/upper yoke blend; [005G](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/origins-character-005g.html), [004](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-004.html), [family](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-004.html?family=1). F/003 browser QA 47331214312 passed. G pose/scene [47335492833](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47335492833) and 004 gameplay [47335512840](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47335512840) running; no visual acceptance or publication verification yet. Prior versions and main game unchanged. Full tree/master narration in [ORIGINS-WORKSPACE-STATUS](docs/ORIGINS-WORKSPACE-STATUS.md); George/music locked, WAV archive and films remain.
 
