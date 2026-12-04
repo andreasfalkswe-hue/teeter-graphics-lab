@@ -1,0 +1,46 @@
+name: Origins single-tree blossom 001
+on:
+  push:
+    branches: [main]
+    paths: ['environment-lab/origins-blossom-001.html','.github/workflows/origins-blossom-001.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/blossom-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {chromium} from 'playwright';
+          assert.equal(execFileSync('git',['hash-object','environment-lab/neolttwigi-004.html'],{encoding:'utf8'}).trim(),'0861f05f201e1ae76e9e2c55b5915d2850105bb2');
+          assert.equal(execFileSync('git',['hash-object','menu-lab/artist-neolttwigi-005g.js'],{encoding:'utf8'}).trim(),'e4d4e0d2865d6a03f56abdb26f76ce95b4730672');
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:800,height:800},deviceScaleFactor:1});
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          await page.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
+          fs.mkdirSync('evidence',{recursive:true});
+          try{
+          await page.goto('http://127.0.0.1:8765/environment-lab/origins-blossom-001.html');
+          await page.waitForFunction(()=>window.blossomLab?.report().ready);
+          await page.waitForTimeout(300);
+          const fresh=await page.evaluate(()=>blossomLab.report());assert.ok(fresh.detail&&fresh.flowers>1000&&fresh.triangles>1000);await page.screenshot({path:'evidence/blossom-tree.png'});
+          await page.click('#old');await page.waitForTimeout(300);const old=await page.evaluate(()=>blossomLab.report());assert.ok(!old.detail&&old.clusters===336);await page.screenshot({path:'evidence/original-tree.png'});
+          await page.click('#new');await page.click('#close');await page.waitForTimeout(300);assert.ok(await page.evaluate(()=>blossomLab.report().close));await page.screenshot({path:'evidence/blossom-close.png'});
+          assert.deepEqual(errors,[]);console.log(JSON.stringify({fresh,old}));}finally{await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blossom-preview
+          path: evidence/
