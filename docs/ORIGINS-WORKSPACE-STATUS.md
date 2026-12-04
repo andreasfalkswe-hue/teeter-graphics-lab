@@ -2,9 +2,9 @@
 Checkpoint: 2026-12-04. Creator requests a recurring compact three-track project tree in this conversation.
 
 ## 01 – Korea Environment Lab 001
-- 🟠 Origins 004 integrated G candidate built; 002 real touch QA and 003/F browser QA passed. Creator reports good overall flow on previous candidate; skirt issue remains. 001–003 protected.
+- 🟢 Origins 004 environment explicitly creator-approved and technical gates passed; protected reference. Optional blossom detail refinement proposed, not built.
 - Current 004 uses G artists, koi and birds; family mode separate. No main-game integration.
-- https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-001.html
+- https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-004.html (001–003 retained)
 
 ## 02 – Yeon & Hana Character Lab
 - 🟢 005G creator approved and technical browser QA passed. Locked character reference; preserve earlier versions.
@@ -68,3 +68,6 @@ Verified Actions job results: 47335492833 both Chromium/WebKit SUCCESS (waist pa
 
 ## CHARACTER LOCK — 005G (2026-12-04)
 Creator explicitly approved the characters after G/004 technical gates passed. Lock Yeon and Hana 005G visual design, garments, hair and motion as the accepted character reference. Protected module menu-lab/artist-neolttwigi-005g.js blob e4d4e0d2865d6a03f56abdb26f76ce95b4730672; viewer menu-lab/origins-character-005g.html blob 535ba6e13dda5e52506f0324ba284021bd3e8e19. Technical QA 47335492833 and gameplay QA 47335512840 passed. Do not modify the approved versions; future changes in separate candidates only. This approval is for characters, not an independent FPS, entire Origins 004, family scene, trailer, or main-game release approval. Next: integrated graphics review and family scene composition, with George narration/music locked.
+
+## ENVIRONMENT LOCK — Origins 004 (2026-12-04)
+Creator explicitly approved the Origins environment and artists, praised the scene with the two Korean artists and camera sweeps. Freeze environment-lab/neolttwigi-004.html blob 0861f05f201e1ae76e9e2c55b5915d2850105bb2 and the previously locked 005G artists. Existing visual direction and scene composition accepted; technical G/004 gates passed. No measured physical iPhone FPS or separate eight-artist family finale/main-game release acceptance inferred. Creator asks whether tree blossoms can be more distinct than existing pink spherical clusters. Source confirms instanced IcosahedronGeometry(1,1) blossom clusters. Proposed separate optional blossom-only lab: recognizable five-petal maehwa forms in close foreground, soft pink/white variation on twigs; retain simple distant clusters and instanced rendering/quality scaling; compare actual visual quality and performance against locked 004. No change or build authorized by this question; preserve approved environment, lighting, camera, artists, wildlife and physics. Next: family composition and trailer, optional blossom refinement after explicit build approval.
