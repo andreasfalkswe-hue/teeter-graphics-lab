@@ -18,10 +18,10 @@ try{
  for(const viewport of [{width:402,height:874},{width:874,height:402}]){
   await p.setViewportSize(viewport);
   await wait(()=>document.querySelector('#settings').dataset.lens074==='on'&&document.querySelector('.lensFocus073'));
-  await p.evaluate(()=>{const d=document.querySelector('#settings'),q=document.querySelector('#quality').closest('.setting');d.scrollTop+=q.getBoundingClientRect().top+q.getBoundingClientRect().height/2-d.getBoundingClientRect().top-d.clientHeight/2;});
+  await p.evaluate(()=>{const d=document.querySelector('#settingsScroll074'),q=document.querySelector('#quality').closest('.setting');d.scrollTop+=q.getBoundingClientRect().top+q.getBoundingClientRect().height/2-d.getBoundingClientRect().top-d.clientHeight/2;});
   await wait(()=>document.querySelector('.lensFocus073')?.contains(document.querySelector('#quality')));
   await p.waitForTimeout(200);
-  const lens=await p.evaluate(()=>{const d=document.querySelector('#settings').getBoundingClientRect(),r=document.querySelector('.lensFocus073').getBoundingClientRect(),rows=[...document.querySelectorAll('#settings .lensRow073')].filter(e=>e.getClientRects().length&&!e.closest('[inert],[hidden]')),a=document.querySelector('.lensFocus073');return {contained:r.left>=d.left-1&&r.right<=d.right+1,overlap:rows.filter(e=>e!==a).some(e=>{const b=e.getBoundingClientRect();return Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>2&&Math.min(r.right,b.right)-Math.max(r.left,b.left)>2;}),count:document.querySelectorAll('.lensFocus073').length}});
+  const lens=await p.evaluate(()=>{const d=document.querySelector('#settingsScroll074').getBoundingClientRect(),r=document.querySelector('.lensFocus073').getBoundingClientRect(),rows=[...document.querySelectorAll('#settings .lensRow073')].filter(e=>e.getClientRects().length&&!e.closest('[inert],[hidden]')),a=document.querySelector('.lensFocus073');return {contained:r.left>=d.left-1&&r.right<=d.right+1,overlap:rows.filter(e=>e!==a).some(e=>{const b=e.getBoundingClientRect();return Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>2&&Math.min(r.right,b.right)-Math.max(r.left,b.left)>2;}),count:document.querySelectorAll('.lensFocus073').length}});
   assert.equal(lens.count,1);assert.ok(lens.contained,'lens stays within panel');assert.ok(!lens.overlap,'lens does not overlap other settings');
   await p.screenshot({path:'074-lens-'+viewport.width+'-'+process.argv[2]+'.png'});
  }
