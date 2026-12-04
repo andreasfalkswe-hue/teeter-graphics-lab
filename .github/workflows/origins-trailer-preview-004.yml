@@ -1,0 +1,59 @@
+name: Origins trailer preview 004 smoke
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/origins-trailer-preview-004.yml','environment-lab/origins-trailer-preview-004.html','environment-lab/origins-trailer-preview-004.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/trailer-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {chromium} from 'playwright';
+          for(const [p,h] of [['environment-lab/neolttwigi-005.html','c513b62aafd144019ee851a0e47c5793803c8ad5'],['menu-lab/artist-neolttwigi-005g.js','e4d4e0d2865d6a03f56abdb26f76ce95b4730672'],['tutorial-hall-play-008.html','33066043fc91332e5af7660b2777c7625a388a94'],['teeter-official-trailer.html','41b3c0760be2a07c7b4af89033a6a1415e1f395d'],['audio-lab/origins-kokoro-003-full.html','78ef48424aee4e9142c1e20be5417b5e8284cfbc']])assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),h);
+          for(const [p,h] of [['environment-lab/origins-trailer-preview-002.html','d0c4aa0bb717195b5c2d4f89bb3f9b3590dfeb1b'],['environment-lab/origins-trailer-preview-002.js','8ca51857a4ef6432d97ed4b6b089f78978b048b4'],['audio-lab/origins-kokoro-004-tribute.html','76ce4399a0a9356341e0cc3e51d375c673a76477']])assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),h);
+          for(const [p,h] of [['environment-lab/origins-trailer-preview-003.html','4a084fa0842549706144a662e2a8fc077823c835'],['environment-lab/origins-trailer-preview-003.js','5c1b330c75304fe33c2b93952baa5b3d3d94b416']])assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),h);
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:854,height:480},deviceScaleFactor:1});
+          const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log(String(e));});
+          await page.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
+          fs.mkdirSync('evidence',{recursive:true});const reports=[];
+          try{
+          await page.goto('http://127.0.0.1:8765/environment-lab/origins-trailer-preview-004.html');
+          await page.waitForFunction(()=>window.cinematicReport?.().ready&&window.previewReport,{},{timeout:90000});
+          await page.click('#pvSilent');await page.click('#pvPause');
+          const plan=await page.evaluate(()=>previewReport());assert.equal(plan.cues.length,17);assert.ok(plan.shots.filter(x=>x.kind==='arena').length>=6);assert.equal(plan.shots.filter(x=>x.kind==='highfive').length,1);assert.equal(plan.shots.filter(x=>x.kind==='family-social').length,1);assert.ok(plan.shots.filter(x=>x.kind==='family-walk').length===1);assert.ok(plan.shots.some(x=>x.kind==='fall'));assert.equal(plan.shots[0].kind,'board');assert.ok(plan.shots.find(x=>x.kind==='arena').start>40);
+          for(const [index,s] of plan.shots.entries()){
+          const t=(s.start+s.end)/2;await page.evaluate(t=>{const e=document.getElementById('pvSeek');e.value=t;e.dispatchEvent(new Event('input'));},t);
+          await page.waitForFunction(k=>window.cinematicReport().shot===k,s.kind);await page.waitForTimeout(100);
+          const d=await page.evaluate(()=>previewReport());assert.equal(d.cinematic.count,8);assert.ok(d.cinematic.actors.every(x=>x.p.every(Number.isFinite)&&x.rot.every(Number.isFinite)));assert.ok(d.cinematic.triangles>1000);if(s.kind==='highfive'){assert.ok(Number.isFinite(d.cinematic.highFiveGap));console.log('High-five hand gap',d.cinematic.highFiveGap);}if(s.kind==='board')assert.ok(d.cinematic.actors.every(x=>!x.visible));if(s.kind==='origins-pair')assert.equal(d.cinematic.actors.filter(x=>x.visible).length,2);
+          assert.ok(d.cinematic.camera.every(Number.isFinite));reports.push(d);if(index===0||index===1||index===2||index===3||s.kind==='highfive'||s.kind==='family-social'||s.kind==='family-walk'||s.kind==='fall'||s.kind==='training'||s.kind==='arena'||s.kind==='family'||s.kind==='gather'||(s.kind==='academy'&&s.ordinal===2))await page.screenshot({path:'evidence/'+index+'-'+s.kind+'.png'});
+          }
+          const launch=plan.shots.find(x=>x.kind==='origins-pair');
+          for(const [name,u] of [['contact',.474],['apex',.72],['land',.96]]){
+          const at=launch.start+u*(launch.end-launch.start);await page.evaluate(t=>{const e=document.getElementById('pvSeek');e.value=t;e.dispatchEvent(new Event('input'));},at);
+          await page.waitForFunction(t=>Math.abs(window.cinematicReport().time-t)<.1,at);const d=await page.evaluate(()=>cinematicReport());assert.ok(d.impact);if(name==='apex')assert.ok(d.impact.flightY>5);if(name==='contact')assert.ok(d.impact.compression>.04);
+          await page.screenshot({path:'evidence/korea-'+name+'.png'});reports.push(d);}
+          await page.evaluate(()=>{const e=document.getElementById('pvSeek');e.value=e.max;e.dispatchEvent(new Event('input'));});
+          await page.waitForTimeout(200);assert.ok(await page.locator('#pvEnd').isVisible());await page.screenshot({path:'evidence/end.png'});
+          assert.deepEqual(errors,[]);
+          }finally{fs.writeFileSync('evidence/report.json',JSON.stringify({errors,reports},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trailer-preview-evidence
+          path: evidence/
