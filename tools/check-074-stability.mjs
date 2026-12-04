@@ -14,6 +14,18 @@ try{
  await p.locator('#soundStart').click();
  await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab?.state().ready&&!window.menuLab?.state().busy);
  await p.locator('#settingsOpen').click();
+ // Verify lens in both orientations before testing OFF and the existing pickers.
+ for(const viewport of [{width:402,height:874},{width:874,height:402}]){
+  await p.setViewportSize(viewport);
+  await wait(()=>document.querySelector('#settings').dataset.lens074==='on'&&document.querySelector('.lensFocus073'));
+  await p.evaluate(()=>{const d=document.querySelector('#settings'),q=document.querySelector('#quality').closest('.setting');d.scrollTop+=q.getBoundingClientRect().top+q.getBoundingClientRect().height/2-d.getBoundingClientRect().top-d.clientHeight/2;});
+  await wait(()=>document.querySelector('.lensFocus073')?.contains(document.querySelector('#quality')));
+  await p.waitForTimeout(200);
+  const lens=await p.evaluate(()=>{const d=document.querySelector('#settings').getBoundingClientRect(),r=document.querySelector('.lensFocus073').getBoundingClientRect(),rows=[...document.querySelectorAll('#settings .lensRow073')].filter(e=>e.getClientRects().length&&!e.closest('[inert],[hidden]')),a=document.querySelector('.lensFocus073');return {contained:r.left>=d.left-1&&r.right<=d.right+1,overlap:rows.filter(e=>e!==a).some(e=>{const b=e.getBoundingClientRect();return Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>2&&Math.min(r.right,b.right)-Math.max(r.left,b.left)>2;}),count:document.querySelectorAll('.lensFocus073').length}});
+  assert.equal(lens.count,1);assert.ok(lens.contained,'lens stays within panel');assert.ok(!lens.overlap,'lens does not overlap other settings');
+  await p.screenshot({path:'074-lens-'+viewport.width+'-'+process.argv[2]+'.png'});
+ }
+ await p.setViewportSize({width:402,height:874});
  await p.locator('#lensToggle073').click();
  assert.equal(await p.locator('#lensToggle073').getAttribute('aria-pressed'),'false');
  await p.locator('#advancedToggle').click();
@@ -34,16 +46,17 @@ try{
  await origins.waitForFunction(()=>window.integratedGame.hudState().playing&&!window.integratedGame.hudState().intro,null,{timeout:90000});
  await p.setViewportSize({width:874,height:402});
  await origins.waitForFunction(()=>window.orientationScene001.state().landscape);
- await p.screenshot({path:'073-origins-landscape-'+process.argv[2]+'.png'});
+ await p.screenshot({path:'074-origins-landscape-'+process.argv[2]+'.png'});
  await p.locator('#gameExit').click();await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
+ await p.waitForTimeout(250);const how=await p.locator('#how68').boundingBox();assert.ok(how&&how.y>=0&&how.y+how.height<=402,'Landscape How to Play fully visible');
  await p.setViewportSize({width:402,height:874});
  await p.locator('#how68').click();assert(await p.locator('#academy073').isVisible());
  await p.frameLocator('#academyFrame073').locator('#watch').waitFor({state:'visible',timeout:120000});
  const academy=p.frames().find(f=>f.url().includes('tutorial-lab/074.html'));assert(academy);
- await academy.waitForFunction(()=>!document.querySelector('#watch').disabled,null,{timeout:120000});
+ await academy.waitForFunction(()=>!document.querySelector('#watch').disabled,null,{timeout:120000});assert.ok(await academy.locator('.top .brandT074').count()>0,'Academy logo uses tilted T');
  await p.locator('#academyExit073').click();assert(!await p.locator('#academy073').isVisible());
  await p.locator('#settingsOpen').click();await p.locator('#profile70 summary').first().click();
  await p.locator('#global073 summary').click();assert.match(await p.locator('#global073').innerText(),/GLOBAL XP/);assert.match(await p.locator('#global073').innerText(),/Not connected/);
- await p.screenshot({path:'073-profile-'+process.argv[2]+'.png'});
- assert.deepEqual(errs,[]);console.log('073 integrated menu/artist/origins/orientation/academy/leaderboard smoke passed');
+ await p.screenshot({path:'074-profile-'+process.argv[2]+'.png'});
+ assert.deepEqual(errs,[]);console.log('074 integrated menu/artist/origins/orientation/academy/leaderboard smoke passed');
 }finally{await browser.close();}
