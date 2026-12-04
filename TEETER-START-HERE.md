@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — TRAILER PRODUCTION 006B (2026-12-04)
+Internal candidate, no Creator link pending visual approval. 006A gate failed three intended fades/title pixel checks and contact-sheet review found cropped high jumps. 006B adaptive posed-skeleton camera framing, five samples per scene, fade-aware luminance and explicit whole-body projection checks. Run 47400721558 in_progress; no final visual approval yet. Same locked narration/timeline, earlier versions protected. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## ORIGINS — TRAILER PRODUCTION 006A (2026-12-04)
 Internal candidate only; Creator explicitly requires visual review before viewing. 005 rejected for near-black Academy, unnatural Korean takeoff and static social motorics; sections 03 and 06 approved. 006A uses existing game landing/air/gaze functions, continuous alternating Korean flights, restored Academy/Arena light values, social gaze/walk, supersampling. Exact 005 timeline/master voice preserved. Hard rendered-pixel and motion gate 47393827957; final manual visual review and MP4 audio mux pending. No main-game changes; 001–005 protected. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
