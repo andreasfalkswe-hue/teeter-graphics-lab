@@ -13,12 +13,22 @@ try{
  try{for(const pass of ['cold','warm']){
  const p=await context.newPage();const row={version,pass,engine:process.argv[2],errors:[]};reports.push(row);p.on('pageerror',e=>row.errors.push(String(e)));
  try{
- const start=Date.now();await p.goto('http://127.0.0.1:8765/'+version);const orientation=p.locator('[data-orientation001=landscape]');if(await orientation.count())await orientation.click();await p.locator('#soundStart').click();await wait(p,()=>window.menuLab?.state().intro==='done'&&window.menuLab.state().ready&&!window.menuLab.state().busy);row.bootMs=Date.now()-start;
+ const start=Date.now();await p.goto('http://127.0.0.1:8765/'+version);const orientation=p.locator('button[data-orientation001=landscape]');if(await orientation.count())await orientation.click();await p.locator('#soundStart').click();await wait(p,()=>window.menuLab?.state().intro==='done'&&window.menuLab.state().ready&&!window.menuLab.state().busy);row.bootMs=Date.now()-start;
  row.menu=await sample(p);let t=Date.now();await p.locator('#settingsOpen').click();row.settingsOpenMs=Date.now()-t;row.settings=await sample(p);
  row.qualityInput=await p.evaluate(()=>{const q=document.querySelector('#quality'),t=performance.now();for(let i=0;i<30;i++){q.value=String(25+i);q.dispatchEvent(new Event('input',{bubbles:true}));}q.value='25';q.dispatchEvent(new Event('input',{bubbles:true}));return performance.now()-t;});
  await p.locator('#closeSettings').click();await wait(p,()=>!window.menuLab.state().settingsOpen);await p.locator('[data-mode=free]').click();t=Date.now();await p.locator('#enter').click();await wait(p,()=>window.menuLab.state().launchPhase==='playing');row.enterMs=Date.now()-t;
  await p.waitForTimeout(1500);row.game25=await sample(p);row.qualityChange=await p.evaluate(()=>{const q=document.querySelector('#qualityLiveRange071'),t=performance.now();q.value='75';q.dispatchEvent(new Event('change',{bubbles:true}));return performance.now()-t;});row.game75=await sample(p);await p.locator('#gameExit').click();await wait(p,()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
  t=Date.now();await p.evaluate(()=>window.menuLab.select(1,1));await wait(p,()=>window.menuLab.state().index===1&&!window.menuLab.state().busy);row.switchMs=Date.now()-t;row.switchMenu=await sample(p);
+ if(version==='arena-074-stability.html'||version==='arena-074b-performance.html'){
+   t=Date.now();await p.locator('#how68').click();const academy=p.frameLocator('#academyFrame073');await academy.locator('#watch').waitFor({state:'visible',timeout:120000});await p.waitForFunction(()=>{const d=document.querySelector('#academyFrame073').contentDocument;return d?.querySelector('#watch')&&!d.querySelector('#watch').disabled},null,{timeout:120000});row.academyLoadMs=Date.now()-t;
+   const hall=p.frames().find(f=>f.url().includes('tutorial-hall-play-074.html'));if(!hall)throw Error('Academy hall frame missing');
+   const sceneInfo=()=>hall.evaluate(()=>{const x=window.integratedGame.artist009();return {drawCalls:x.drawCalls,triangles:x.triangles,canvas:[document.querySelector('canvas').width,document.querySelector('canvas').height],performance:window.integratedGame.state().performance}});
+   row.academyIdle=await sample(p);row.academyIdleScene=await sceneInfo();
+   await academy.locator('#watch').click();await hall.waitForFunction(()=>window.integratedGame.hudState().playing&&!window.integratedGame.hudState().intro,null,{timeout:120000});
+   row.academyCoach=await sample(p,4000);row.academyCoachScene=await sceneInfo();
+   await academy.locator('#stop').click();await academy.locator('#try').click();await hall.waitForFunction(()=>window.integratedGame.hudState().playing&&!window.integratedGame.hudState().intro,null,{timeout:120000});row.academyPractice=await sample(p,4000);row.academyPracticeScene=await sceneInfo();
+   await p.locator('#academyExit073').click();row.postAcademy=await sample(p);
+ }
  }catch(e){row.error=String(e)}finally{await p.close();fs.mkdirSync('evidence',{recursive:true});fs.writeFileSync('evidence/074b-performance-'+process.argv[2]+'.json',JSON.stringify(reports,null,2));console.log(JSON.stringify(row));}
  }}finally{await context.close()}
  }
