@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — ENVIRONMENT & CHARACTER LOCK (2026-12-04)
+Creator approved Origins 004 environment, Korean artists and camera sweeps. Freeze 004 (0861f05f201e1ae76e9e2c55b5915d2850105bb2) and 005G; technical gates passed. [Approved scene](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-004.html). Optional separate blossom lab proposed: clear five-petal maehwa instead of pink round clusters; preserve FPS/scene and approved baseline. Question only, no code build authorized. Family finale, measured mobile FPS, final films and main-game integration remain separate. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## ORIGINS — CHARACTER LOCK 005G (2026-12-04)
 Creator explicitly approved Yeon and Hana 005G after technical QA 47335492833 and gameplay QA 47335512840 passed. Freeze 005G module and viewer. [Approved characters](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/origins-character-005g.html). [Origins 004 integrated test](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-004.html) and [family scene](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/neolttwigi-004.html?family=1) still need separate acceptance; no main release approval. George/manuscript/music locked. See [workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
