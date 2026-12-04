@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## ORIGINS — TRAILER PREVIEW 003 (2026-12-04)
+[Preview 003](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/origins-trailer-preview-003.html) built from positive 002 feedback: alternating Academy/Arena, varied jumps/cameras, high-five, more elegant warm paragraph typography, ~30s Origins return. Same approved George 004 WAV/cache and 17 paragraphs; approximate cue timing. Syntax/read-back verified; smoke pending pending, hand-contact/visual/mobile validation pending. 002 smoke passed and protected. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
+
 ## ORIGINS — TRAILER PREVIEW 002 (2026-12-04)
 [Preview 002](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/environment-lab/origins-trailer-preview-002.html) first rough cut using all 17 approved George 004 paragraphs and uploaded actual WAV (131.165s; verified in chat, not uploaded to GitHub). Choose already saved WAV once; browser cache when supported, no regeneration. Empty board, pair, training fall, ensemble and Arena/family. Approximate waveform-derived cues, not word-perfect. Syntax verified; smoke 47361790098 in_progress, publication/playback/visual verification pending. 001 smoke passed. Protected versions unchanged. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
