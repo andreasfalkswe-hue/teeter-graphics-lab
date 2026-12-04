@@ -1,5 +1,9 @@
 # TEETER – START HÄR
 
+## ORIGINS — 004D motion candidate (2026-12-04)
+Creator approves 003C clothing style. Preserve C; new D for leg-following fabric, hand exclusion and linked braid/loose-strand springs. [Checkpoint](docs/ORIGINS-CHARACTER-004D.md) · [Candidate](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/origins-character-004d.html). Browser and visual QA pending; no integration or mobile FPS approval.
+
+
 ## ORIGINS — 003C costume refinement (2026-12-04)
 Creator physically tested 002B, approved red Hana visual design, requested matching green Yeon top, fixes to arm-side cloth and stronger motion with scarf. 002B browser QA passed but residual standing hand collision was measured. Isolated 003C built; scarf toggle, bone-weight garment separation, stronger flutter. Prior labs and game protected. [Checkpoint](docs/ORIGINS-CHARACTER-003C.md) · [QA 47306944064](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47306944064) · [Candidate](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/origins-character-003c.html). Pending verification and physical visual review; not integration-approved.
 
