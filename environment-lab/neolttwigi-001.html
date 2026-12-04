@@ -1320,7 +1320,7 @@ const originsWorld=(()=>{
  function add(geo,mat,x,y,z,sx=1,sy=1,sz=1,parent=root,shadow=false){const o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.receiveShadow=true;o.castShadow=shadow;parent.add(o);return o;}
  function block(m,x,y,z,w,h,d,p=root,shadow=false){return add(cube,m,x,y,z,w,h,d,p,shadow);}
  function flat(m,x,y,z,w,d){return block(m,x,y-.07,z,w,.14,d);}
- flat(grass,0,-.075,5.2,90,21.0);flat(grass,0,-.075,-19,90,25);
+ flat(grass,0,-.075,5.2,90,19.1);flat(grass,0,-.075,-19,90,22.7);
  // A flat, unobstructed practice court at the existing collision plane.
  const court=add(new T.CircleGeometry(5.4,64),soil,0,-.035,.2,1,1,1);court.rotation.x=-Math.PI/2;court.receiveShadow=true;
  // Stream behind the practice court. Its banks and bridge stay outside jump space.
