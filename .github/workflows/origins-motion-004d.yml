@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/origins-cloth-004d.yml'
+      - '.github/workflows/origins-motion-004d.yml'
       - 'menu-lab/origins-character-004d.html'
       - 'menu-lab/artist-neolttwigi-004d.js'
   workflow_dispatch:
