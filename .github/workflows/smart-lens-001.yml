@@ -1,0 +1,28 @@
+name: Smart Lens 001 menu QA
+on:
+  push:
+    branches: [main]
+    paths: ['menu-lab/smart-lens-001.html','tools/check-smart-lens-001.mjs','.github/workflows/smart-lens-001.yml']
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          python3 -m http.server 8765 >/tmp/smart-lens.log 2>&1 &
+          node tools/check-smart-lens-001.mjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smart-lens-${{ matrix.engine }}
+          path: smart-lens-*.png
