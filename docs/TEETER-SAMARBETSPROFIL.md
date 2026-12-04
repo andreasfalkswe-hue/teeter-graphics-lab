@@ -31,3 +31,6 @@ Lägg till korta, konkreta samarbetsmönster när användaren uttrycker en prefe
 
 ## Överenskomna roller
 Game Director & Creator: användaren, äger vision, speldesign och slutbeslut. ChatGPT: Lead Developer & Technical Producer. Codex: Software Engineer & Code Reviewer. GitHub Actions: Build & Render Pipeline.
+
+## Development Tree – Creator preference 2026-12-04
+When Creator asks “utvecklingsträdet” or “development tree”, show the visual overview directly in chat, in Swedish, using the colored-box presentation and 14-area structure approved in [Development Tree 05](TEETER-DEVELOPMENT-TREE-05.md). Update actual statuses from GitHub each time; the stored snapshot is a presentation reference. A link to the HTML tree can supplement but must not replace the in-chat overview.
