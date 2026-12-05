@@ -13,6 +13,7 @@ try{
  assert.equal(await p.locator('#soundStart').isVisible(),false);await p.locator('[data-orientation001=landscape]').click();
  await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab?.state().ready&&!window.menuLab?.state().busy);
  assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.readyMs>=a.atmosphereMs&&a.frameIntervals.length===2&&a.frameIntervals.every(Number.isFinite)}),'scene frame readiness telemetry');
+ assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.gpu?.method==='webgl2-fence'&&a.gpu.completed===true&&a.gpu.polls>=1&&Number.isFinite(a.gpu.elapsedMs)&&a.gpuReadyMs>=a.atmosphereMs&&a.readyMs>=a.gpuReadyMs;}),'preview GPU completion is verified before readiness');
  const pairNames=await p.locator('#menuArtists075 span').allTextContents();
  assert.deepEqual(pairNames,['Original Man','Original Woman']);
  await p.locator('#menuArtists075').click();
