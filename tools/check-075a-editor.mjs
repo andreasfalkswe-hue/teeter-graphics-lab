@@ -11,7 +11,7 @@ try{
  await page.goto('http://127.0.0.1:8765/arena-075a-experience.html');await page.locator('button[data-orientation001=portrait]').tap({timeout});
  await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab.state().ready&&!window.menuLab.state().busy);
  await page.locator('#mode button[data-mode="free"]').tap();await page.locator('#dots button').nth(1).tap();
- try{await wait(()=>window.menuLab.state().index===1&&!window.menuLab.state().busy&&window.menuLab.state().ready);}catch(e){const diagnostic=await page.evaluate(()=>({state:window.menuLab?.state(),readiness:window.experience075?.report()}));fs.writeFileSync('evidence/editor-transition-failure.json',JSON.stringify(diagnostic,null,2));throw e;}
+ try{await wait(()=>window.menuLab.state().index===1&&!window.menuLab.state().busy&&window.menuLab.state().ready);}catch(e){const diagnostic=await page.evaluate(()=>({state:window.menuLab?.state(),readiness:window.experience075?.report()}));fs.writeFileSync('evidence/editor-transition-failure.json',JSON.stringify(diagnostic,null,2));console.error('EDITOR TRANSITION FAILURE',JSON.stringify(diagnostic));throw e;}
  await page.locator('#settingsOpen').tap();await page.locator('#weather button[data-value="storm"]').tap();await page.locator('#gameplayCamera button[data-camera="orbit"]').tap();
  await page.locator('#done').tap();await wait(()=>!window.menuLab.state().settingsOpen&&!window.menuLab.state().busy);
  assert.equal(await page.evaluate(()=>window.menuLab.state().career066.locked),false,'QA Shibuya gate must be unlocked');await page.locator('#enter').tap();await wait(()=>window.menuLab.state().launchPhase==='playing');

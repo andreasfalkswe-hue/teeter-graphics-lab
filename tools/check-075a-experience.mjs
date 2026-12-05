@@ -87,8 +87,8 @@ try{
  await wait(()=>{const bg=getComputedStyle(document.querySelector('#settings'),'::backdrop').backgroundColor;const alpha=bg.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/);return alpha&&Number(alpha[1])>=.9;});
  await p.locator('#locationOpen072').click();
  assert.equal(await p.locator('#locationList072 [data-location]').count(),4);
- assert.equal(await p.locator('#locationList072 select[id^="locationTime075-"]').count(),1,'only renderer-supported time options are offered');
- assert.equal(await p.locator('#locationTime075-neolttwigi option').count(),3);
+ assert.equal(await p.locator('#locationList072 select[id^="locationTime075-"]').count(),0,'no unsupported bonus lighting controls');
+ assert.equal(await p.locator('#locationList072 select[id^="locationWeather075-"]').count(),4,'all bonus atmospheres remain selectable');
  assert.deepEqual(await p.locator('.theme073').allTextContents(),['AROUND THE WORLD','BEYOND REALITY']);
  const loadsBeforeLibraryPlay=await p.evaluate(()=>window.experience075.report().loads.length);
  await p.locator('#locationArtist075-1 + .choiceTrigger073').click();
@@ -96,10 +96,10 @@ try{
  assert.equal(await p.locator('#locationArtist075-1').inputValue(),'korea-hana');
  await p.locator('#locationSwap075').click();
  assert.equal(await p.locator('#locationArtist075-0').inputValue(),'korea-hana');
- await p.locator('#locationTime075-neolttwigi + .choiceTrigger073').click();
- await p.locator('#choiceItems073 button').filter({hasText:/^Dusk$/}).click();
- assert.equal(await p.locator('#locationTime075-neolttwigi').inputValue(),'dusk');
- assert.equal(await p.evaluate(()=>window.experience075.report().loads.length),loadsBeforeLibraryPlay,'choosing library time and artists must not load other environments');
+ await p.locator('#locationWeather075-neolttwigi + .choiceTrigger073').click();
+ await p.locator('#choiceItems073 button').filter({hasText:/^Cloudy$/}).click();
+ assert.equal(await p.locator('#locationWeather075-neolttwigi').inputValue(),'cloudy');
+ assert.equal(await p.evaluate(()=>window.experience075.report().loads.length),loadsBeforeLibraryPlay,'choosing library atmosphere and artists must not load other environments');
  await p.locator('#locationList072 [data-location=neolttwigi]').click();
  await wait(()=>window.menuLab.state().launchPhase==='playing');
  const origins=p.frames().find(f=>f.url().includes('neolttwigi-play-073-discovery.html'));assert(origins);
@@ -107,7 +107,8 @@ try{
  const launch=await p.evaluate(()=>window.menuLab.state());
  assert.equal(launch.session.mode,'free');assert.equal(launch.lastLaunch.artists[0].artistId,'korea-hana');
  assert.equal(launch.preferences.mode,'career','bonus launch preserves core mode preference');
- assert.equal(await origins.evaluate(()=>window.integratedGame.state().climate.timeMode),'dusk');
+ assert.equal(await origins.evaluate(()=>window.integratedGame.state().climate.timeMode),'day');
+ assert.equal(await origins.evaluate(()=>window.integratedGame.state().climate.weatherMode),'cloudy');
  assert.equal(await p.evaluate(()=>window.experience075.report().loads.length),loadsBeforeLibraryPlay+1,'only selected location loaded');
  await p.setViewportSize({width:874,height:402});
  await origins.waitForFunction(()=>window.orientationScene001.state().landscape);
