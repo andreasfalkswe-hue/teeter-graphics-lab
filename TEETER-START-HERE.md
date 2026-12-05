@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## TRIBUTE CHARACTER 003 — direct surface and reference refinement (2026-12-05)
+Creator tested 002 and requested correction of misaligned makeup, round hair and costume based on two photos; authorized direct build without intermediate approvals. [Tribute 003](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/tribute-character-003.html), commit b55f5fbd7040b9b4db658d2602dc7c98c9695242, syntax/read-back checked. Direct skinned makeup, new connected frizz, per-fragment costume. Browser/Pages/visual verification pending; 002 preserved, game untouched. [Checkpoint](docs/TEETER-TRIBUTE-CHARACTER-003.md).
+
 ## TRIBUTE CHARACTER 002 — isolated reference refinement (2026-12-05)
 Creator liked 001 and supplied two clearer photos; asked for softer connected hair, costume and buttons. New [Tribute 002](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/tribute-character-002.html), commit 1749ffcd3a6f378c003eb11c056711510633d942, syntax and read-back checked, browser/Pages/visual review pending. 001 protected; no main game changes. [Checkpoint](docs/TEETER-TRIBUTE-CHARACTER-002.md).
 
