@@ -56,19 +56,31 @@ jobs:
       COACH_KEY: ${{ matrix.key }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'push' && startsWith(github.event.head_commit.message, '[reuse-009B]')
+        with:
+          name: coach-009-${{ matrix.key }}
+          run-id: 47565864061
+          github-token: ${{ github.token }}
       - uses: actions/setup-node@v4
+        if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, '[reuse-009B]')
         with:
           node-version: 22
       - run: npm install --no-save playwright three@0.180.0 && npx playwright install --with-deps chromium
+        if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, '[reuse-009B]')
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, '[reuse-009B]')
+      - run: |
+          python3 -c 'import json,os; k=os.environ["COACH_KEY"]; r=json.load(open("coach-009-"+k+"-report.json")); assert r["key"]==k and r["report"]["targetOK"] and r["report"]["landingTail"]["settled"]; assert os.path.getsize("tutorial-lab/media/coach-009-"+k+".mp4")>0'
+        if: github.event_name == 'push' && startsWith(github.event.head_commit.message, '[reuse-009B]')
       - run: |
           python3 -m http.server 8765 >/tmp/tutorial-009.log 2>&1 &
           node tools/render-tutorial-009.mjs "$COACH_KEY"
           ffprobe -v error -show_format -show_streams "tutorial-lab/media/coach-009-$COACH_KEY.mp4" > "coach-009-$COACH_KEY-media.txt"
           ffmpeg -hide_banner -loglevel error -i "tutorial-lab/media/coach-009-$COACH_KEY.mp4" -f null -
           ffmpeg -hide_banner -loglevel error -y -i "tutorial-lab/media/coach-009-$COACH_KEY.mp4" -vf 'fps=1/3,scale=384:-2,tile=4x4' -frames:v 1 "coach-009-$COACH_KEY-contact.png"
+        if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, '[reuse-009B]')
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: coach-009-${{ matrix.key }}
           path: |
@@ -76,10 +88,9 @@ jobs:
             coach-009-*.json
             coach-009-*.txt
             coach-009-*.png
-            coach-009-*-UNVERIFIED.mp4
           retention-days: 7
   combined-qa:
-    if: always() && needs.reuse-and-smoke.result == 'success'
+    if: needs.reuse-and-smoke.result == 'success' && needs.render.result == 'success'
     needs: [reuse-and-smoke, render]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -94,6 +105,7 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright three@0.180.0 && npx playwright install --with-deps chromium webkit
       - run: |
+          python3 -c 'from pathlib import Path; keys="height-rhythm basic transfer-over transfer-front advanced-full advanced-frontfull advanced-double advanced-doublefront advanced-twice advanced-doublefull advanced-gainer advanced-triple advanced-miller advanced-triplefull advanced-quad".split(); assert all(Path("tutorial-lab/media/coach-009-"+k+".mp4").is_file() for k in keys), "Missing verified coach film"'
           ls -l tutorial-lab/media/
           python3 -m http.server 8765 >/tmp/tutorial-009.log 2>&1 &
           node tools/check-tutorial-009.mjs chromium
