@@ -294,7 +294,7 @@ body:not([data-intro=done]) #orientationBuild001,body[data-session=playing] #ori
 #settings[data-lens074=off] #lensPadTop074,#settings[data-lens074=off] #lensPadBottom074{height:0!important}
 @media(orientation:landscape){#settings[open]{width:min(520px,calc(100vw - 48px));height:calc(100dvh - 28px);padding:8px 14px;gap:4px}#settings .dialog-head .close{min-height:34px;height:34px}#settings .dialog-head .eyebrow{margin-bottom:2px}#lensSetting073 .note{display:none}#lensSetting073 #lensToggle073{min-height:30px;padding:4px 12px}#settings #done{min-height:36px;padding:6px}}
 /* 075A touch readout: never intercept a slider gesture or change layout. */
- #lensTouch075{position:fixed;inset:auto;margin:0;z-index:90;pointer-events:none;min-width:76px;padding:8px 12px;border:1px solid #e5c99499;border-radius:8px;background:#172331f5;color:#fff4d8;text-align:center;white-space:nowrap;box-shadow:0 3px 14px #0008;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.15;max-width:calc(100vw - 16px)}
+  #lensTouch075{position:fixed;inset:0 auto auto 0;margin:0;width:max-content;height:max-content;max-height:none;overflow:visible;transform:none;z-index:90;pointer-events:none;min-width:76px;padding:8px 12px;border:1px solid #e5c99499;border-radius:8px;background:#172331f5;color:#fff4d8;text-align:center;white-space:nowrap;box-shadow:0 3px 14px #0008;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.15;max-width:calc(100vw - 16px)}
 /* 075A: retain the existing live scene in a dedicated, unobstructed artist-preview region. */
 :root{--artist-safe-top075:env(safe-area-inset-top,0px);--artist-safe-right075:env(safe-area-inset-right,0px);--artist-safe-bottom075:env(safe-area-inset-bottom,0px)}
 #menuArtists075{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%;font-size:11px;color:#f5e6ca;border:1px solid #e5c99455;border-radius:6px;background:#0b0f18b0}
@@ -928,10 +928,14 @@ function updateLensTouch075(){
  b.textContent=out?.textContent?.trim()||input.getAttribute('aria-valuetext')||input.value;
  b.hidden=false;if(!b.matches(':popover-open'))b.showPopover();
  const view=window.visualViewport,w=view?.width??innerWidth,h=view?.height??innerHeight,left=view?.offsetLeft??0,top=view?.offsetTop??0;
- const bw=b.offsetWidth,bh=b.offsetHeight;
- b.style.left=Math.max(left+8,Math.min(x-bw/2,left+w-bw-8))+'px';
+ // Explicitly reset both unused inset edges. The UA popover stylesheet
+ // otherwise permits auto sizing or centering against the top-layer viewport.
+ Object.assign(b.style,{left:'0px',top:'0px',right:'auto',bottom:'auto',margin:'0'});
+ const rect=b.getBoundingClientRect(),bw=rect.width,bh=rect.height;
+ const px=Math.max(left+8,Math.min(x-bw/2,left+w-bw-8));
  // Prefer above the finger; fall below only when the upper edge leaves no room.
- b.style.top=Math.max(top+8,Math.min(y-bh-28>=top+8?y-bh-28:y+28,top+h-bh-8))+'px';
+ const py=Math.max(top+8,Math.min(y-bh-28>=top+8?y-bh-28:y+28,top+h-bh-8));
+ b.style.left=(px-rect.left)+'px';b.style.top=(py-rect.top)+'px';
 }
 dialog.addEventListener('pointerdown',e=>{
  if(!e.target.matches('input[type=range]'))return;
