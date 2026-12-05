@@ -1,0 +1,83 @@
+name: Origins Short 004 internal visual preview
+on:
+  push:
+    branches: ['film/origins-short-004']
+    paths: ['.github/workflows/origins-short-004-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/trailer-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import {chromium} from 'playwright';
+          for(const [p,h] of [['environment-lab/origins-trailer-short-003.html','2b32952bb625f81debaa96abe58a02f8a6033c8d'],['environment-lab/origins-trailer-short-002.js','4d157a9cb94f87fedd79a1773df49f482cccef87'],['environment-lab/origins-trailer-production-006d.html','b5b5b15d54da2bdbabaf886d26dd46413ead7645'],['environment-lab/origins-trailer-production-006d.js','a03f1c9a20f2abc9720d740559588d2ae888b5b2'],['audio-lab/origins-kokoro-004-tribute.html','76ce4399a0a9356341e0cc3e51d375c673a76477'],['audio-lab/origins-kokoro-005i-short-tribute.html','dad023d74f4386f38f4c995078c77bf6376a52be']])assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),h);
+          const browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          fs.mkdirSync('evidence',{recursive:true});const reports=[],errors=[],failures=[];
+          try{
+          for(const [w,h] of [[960,540],[1920,1080]]){
+            const page=await browser.newPage({viewport:{width:w,height:h},deviceScaleFactor:1});
+            page.on('pageerror',e=>errors.push(String(e)));
+            await page.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
+            await page.goto('http://127.0.0.1:8765/environment-lab/origins-trailer-short-004.html');
+            await page.waitForFunction(()=>window.cinematicReport?.().ready&&window.teeterRenderFrame,{},{timeout:120000});
+            await page.evaluate(()=>window.teeterRenderFrame(0));
+            const plan=await page.evaluate(()=>previewReport());
+            assert.equal(plan.cues.length,9);assert.equal(plan.shots.length,10);assert.ok(Math.abs(plan.duration-68.52501133786848)<.001);assert.ok(plan.shots.every(x=>!['fall','highfive','family-walk'].includes(x.kind)));
+            const sampleTimes=[.25,1,2.4,4.5,7.8,9.3,12.8,14.95,17.8,22.0,23.5,25,26.8,28.8,29.3,30.4,31,31.8,32.5,34.4,36.8,39,43.5,46,47.35,48.5,49.2,50,51.05,51.5,53,54,55,56.15,59.5,63.5,67];
+            for(const t of sampleTimes){
+              const d=await page.evaluate(t=>teeterRenderFrame(t),t);
+              const overlay=await page.evaluate(()=>{const e=document.getElementById('pvText'),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {text:e.textContent,opacity:Number(s.opacity),font:parseFloat(s.fontSize)/innerHeight,rect:[r.x/innerWidth,r.y/innerHeight,r.width/innerWidth,r.height/innerHeight],lines:(r.height-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom))/parseFloat(s.lineHeight)};});
+              if(d.count!==8||d.triangles<1000||!d.actors.every(a=>a.p.every(Number.isFinite)&&a.rot.every(Number.isFinite)))failures.push('Invalid scene '+w+' '+t);
+              if(overlay.opacity>.5&&(overlay.lines>2.1||overlay.rect[2]>.87||overlay.font<.050))failures.push('Caption geometry '+w+' '+t+' '+JSON.stringify(overlay));
+              if(t===1||t===2.4||t===67){const title=await page.evaluate(t=>{const el=document.querySelector(t<3?'#pvIntro strong':'#pvEnd strong'),letter=el.querySelector('.tiltedT'),r=el.getBoundingClientRect();return {width:r.width/innerWidth,font:getComputedStyle(el).fontSize,letter:getComputedStyle(letter).fontSize,transform:getComputedStyle(letter).transform,visible:!el.parentElement.hidden};},t);if(!title.visible||title.width<.40||title.width>.90||title.font!==title.letter||title.transform==='none')failures.push('Logo geometry '+w+' '+t+' '+JSON.stringify(title));}
+              if(d.trick?.transfer&&d.trick.stage==='flight'&&Math.abs(d.trick.runnerZ??999)>.025)failures.push('Runner outside board '+w+' '+t);
+              if(d.shot==='tree'&&(d.seats?.length!==2||d.seats.some(x=>x.seatY-x.groundY<.06||x.seatY-x.groundY>.22||x.footY-x.groundY<-.045)))failures.push('Seated joint contact '+w+' '+t+' '+JSON.stringify(d.seats));
+              reports.push({w,h,t,d,overlay});
+              await page.screenshot({path:'evidence/'+w+'-'+String(t).replace('.','_')+'.png'});
+            }
+            await page.close();
+          }
+          for(const low of reports.filter(x=>x.w===960)){const hi=reports.find(x=>x.w===1920&&x.t===low.t);if(low.d.shot!==hi.d.shot||low.overlay.text!==hi.overlay.text||Math.abs(low.overlay.font-hi.overlay.font)>.0005||low.d.camera.some((v,i)=>Math.abs(v-hi.d.camera[i])>.02))failures.push('Resolution parity '+low.t);}
+          for(const w of [960,1920])for(const [f,tw] of [[2,3],[0,3],[3,3]])if(!reports.some(x=>x.w===w&&x.d.trick?.stage==='flight'&&x.d.trick.flips===f&&x.d.trick.twists===tw))failures.push('Missing approved trick '+w+' '+f+'/'+tw);
+          assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
+          }finally{fs.writeFileSync('evidence/report.json',JSON.stringify({reports,errors,failures},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: origins-short-004-internal-evidence
+          path: evidence/
+
+  picture:
+    needs: evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: |
+          python3 -m http.server 8765 >/tmp/trailer-server.log 2>&1 &
+          node tools/render-origins-short-004.mjs 0 1645 origins-short-004-internal-picture.mp4
+          ffmpeg -v error -xerror -i origins-short-004-internal-picture.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration -of json origins-short-004-internal-picture.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: origins-short-004-internal-picture
+          path: origins-short-004-internal-picture.mp4
+          retention-days: 7
