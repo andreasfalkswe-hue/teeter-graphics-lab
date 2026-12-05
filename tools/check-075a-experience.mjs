@@ -49,6 +49,7 @@ try{
    q.value='25';q.dispatchEvent(new Event('input',{bubbles:true}));return result;
   });
   assert.deepEqual(touch,{visible:true,text:'37%',above:true,contained:true,pointerEvents:'none',released:true},'touch readout above slider without interception');
+  assert.equal(await p.locator('#lensTouch075').evaluate(b=>b.matches(':popover-open')),false,'touch popover closes on cancellation');
   await p.screenshot({path:'074-lens-'+viewport.width+'-'+process.argv[2]+'.png'});
  }
  await p.setViewportSize({width:402,height:874});
@@ -120,6 +121,7 @@ try{
  assert.equal(await origins.evaluate(()=>window.integratedGame.state().climate.timeMode),'day');
  assert.equal(await origins.evaluate(()=>window.integratedGame.state().climate.weatherMode),'cloudy');
  assert.equal(await p.evaluate(()=>window.experience075.report().loads.length),loadsBeforeLibraryPlay+1,'only selected location loaded');
+ assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads.at(-1);return a.gpu?.method==='webgl2-fence'&&['measuring','completed','not-confirmed'].includes(a.gpu.status)&&(!a.gpu.completed||Number.isFinite(a.gpuReadyMs));}),'bonus GPU diagnostics distinguish measurement from confirmed completion');
  await p.setViewportSize({width:874,height:402});
  await origins.waitForFunction(()=>window.orientationScene001.state().landscape);
  await p.screenshot({path:'074-origins-landscape-'+process.argv[2]+'.png'});

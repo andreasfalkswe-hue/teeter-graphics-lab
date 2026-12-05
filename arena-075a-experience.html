@@ -294,7 +294,7 @@ body:not([data-intro=done]) #orientationBuild001,body[data-session=playing] #ori
 #settings[data-lens074=off] #lensPadTop074,#settings[data-lens074=off] #lensPadBottom074{height:0!important}
 @media(orientation:landscape){#settings[open]{width:min(520px,calc(100vw - 48px));height:calc(100dvh - 28px);padding:8px 14px;gap:4px}#settings .dialog-head .close{min-height:34px;height:34px}#settings .dialog-head .eyebrow{margin-bottom:2px}#lensSetting073 .note{display:none}#lensSetting073 #lensToggle073{min-height:30px;padding:4px 12px}#settings #done{min-height:36px;padding:6px}}
 /* 075A touch readout: never intercept a slider gesture or change layout. */
-#lensTouch075{position:fixed;z-index:90;pointer-events:none;min-width:76px;padding:8px 12px;border:1px solid #e5c99499;border-radius:8px;background:#172331f5;color:#fff4d8;text-align:center;white-space:nowrap;box-shadow:0 3px 14px #0008;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.15;max-width:calc(100vw - 16px)}
+ #lensTouch075{position:fixed;inset:auto;margin:0;z-index:90;pointer-events:none;min-width:76px;padding:8px 12px;border:1px solid #e5c99499;border-radius:8px;background:#172331f5;color:#fff4d8;text-align:center;white-space:nowrap;box-shadow:0 3px 14px #0008;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.15;max-width:calc(100vw - 16px)}
 /* 075A: retain the existing live scene in a dedicated, unobstructed artist-preview region. */
 :root{--artist-safe-top075:env(safe-area-inset-top,0px);--artist-safe-right075:env(safe-area-inset-right,0px);--artist-safe-bottom075:env(safe-area-inset-bottom,0px)}
 #menuArtists075{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%;font-size:11px;color:#f5e6ca;border:1px solid #e5c99455;border-radius:6px;background:#0b0f18b0}
@@ -336,7 +336,7 @@ body:has(#settings[data-pane=artist][open]) :is(#selector,#settingsOpen,#lab,#br
 <section id="artistPane" hidden><button type="button" id="artistBack">‹ ADVANCED SETTINGS</button><div id="artistHost"></div><button id="artistSwap072" type="button" class="navItem">SWAP SIDES<span>⇄</span></button><button id="artistReset" type="button" class="navItem">RESET TO DEFAULT<span>↺</span></button><p class="note">Choose two different artists, in either order. Swap sides carries each artist’s body and height. Body and height are adjustable for all eight. Shared player XP, no separate artist progression. Changes apply with DONE.</p></section>
 
 <section id="locationPane072" hidden><button type="button" id="locationBack072">‹ ADVANCED SETTINGS</button><p class="note">Bonus locations · unlocked · Free Mode only. No Career XP or personal records. Replays can be watched during the session; bonus clips are not saved to your profile.</p><div id="locationPair075" class="setting"><h3>ARTISTS</h3><div id="locationArtistChoices075"></div><button id="locationSwap075" class="navItem" type="button">SWAP SIDES<span>⇄</span></button></div><div id="locationList072"></div><p class="note">PLAY applies your current settings and opens the selected location.</p><p id="locationStatus072" role="status"></p></section>
-</div><div id="lensPadBottom074" aria-hidden="true"></div></div><button id="done" class="done">DONE</button><div id="lensTouch075" aria-hidden="true" hidden></div></dialog>
+</div><div id="lensPadBottom074" aria-hidden="true"></div></div><button id="done" class="done">DONE</button><div id="lensTouch075" popover="manual" aria-hidden="true" hidden></div></dialog>
 
 <dialog id="academy073" aria-label="TEETER Academy"><iframe id="academyFrame073" title="TEETER Academy"></iframe><button id="academyExit073" type="button" aria-label="Exit Academy">×</button></dialog><dialog id="choice073" aria-label="Select option"><h2 id="choiceTitle073"></h2><div id="choiceItems073"></div><button id="choiceCancel073" type="button">CANCEL</button></dialog><dialog id="viewer68" aria-label="Replay Studio"><div id="replayFrame68"></div><div class="replayHead"><span><strong>TEE<span class="brandT074">T</span>ER · REPLAY</strong><br><small id="replayTitle68"></small></span><button type="button" id="closeViewer68" aria-label="Close replay">✕</button></div><p id="viewerStatus68" role="status"></p><div class="replayControls"><div id="timeline70"><input id="seek68" type="range" min="0" max="60" step=".01" value="0" aria-label="Replay timeline"><div class="replayRow"><button type="button" id="play68">▶ PLAY</button><button type="button" id="restart68" aria-label="Restart replay">↺</button><span id="clock68">0:00</span></div></div><div id="tools70"><button id="fold70" type="button" aria-expanded="true" hidden>HIDE TOOLS ›</button><div id="toolBody70"><div class="replayRow cameraRow70"><label for="cam68">📷</label><select id="cam68" aria-label="Camera"><option value="dynamic">Dynamic</option><option value="orbit">Orbit</option><option value="fixed" hidden disabled>Fixed</option><option value="free" hidden disabled>Free Camera</option></select><select id="speed68" aria-label="Playback speed" hidden><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><small id="freeHint68" hidden>Drag to rotate · pinch to zoom</small><small id="source69">Silent replay · TEETER by FALKFIRE</small><button type="button" id="editor69" disabled>OPEN REPLAY EDITOR</button><div id="editorPanel69" hidden><div class="replayRow"><select id="purpose69" aria-label="Export length"><option value="full">Full film</option><option value="highlight">Highlight · max 20s</option></select><select id="format69" aria-label="Video format"><option value="portrait">9:16 Portrait</option><option value="landscape">16:9 Landscape</option></select><select id="sound70" aria-label="Export audio"><option value="none">No Sound</option><option value="theme">Original Soundtrack</option></select></div><div class="replayRow"><button id="record69" type="button">● RECORD</button><button id="finish69" type="button" disabled>FINISH FILM</button><span id="recordClock69">0:00</span></div><small id="editorStatus69" role="status">Experimental video export · not yet approved. Play/Pause and Record/Pause are independent. Weather, scene and artists locked.</small><video id="preview69" controls playsinline hidden></video><div class="replayRow"><button id="download69" type="button" hidden>SAVE VIDEO</button><button id="share69" type="button" hidden>SHARE VIDEO</button></div></div><button type="button" id="viewerSave68" hidden>SAVE REPLAY</button></div></div></div></dialog>
 <dialog id="replace68" aria-labelledby="replaceTitle68"><h2 id="replaceTitle68">REPLACE SAVED REPLAY?</h2><p id="replaceText68">Choose a saved replay to replace. Your scores are always kept.</p><div id="replaceList68"></div><button type="button" id="keep68">KEEP EXISTING</button></dialog>
@@ -396,13 +396,14 @@ function sceneContext075(w){
  if(!gl||gl.isContextLost())throw Error('Scene WebGL2 context unavailable');
  return gl;
 }
-async function sceneGpuFence075(w){
+async function sceneGpuFence075(w,frame=null){
  const gl=sceneContext075(w),begin=performance.now(),sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
  if(!sync)throw Error('Scene GPU fence unavailable');
  let polls=0;
  try{
   gl.flush();
   for(;;){
+   if(frame&&!frame.isConnected)throw Error('Scene removed during GPU measurement');
    if(gl.isContextLost())throw Error('Scene WebGL context lost during readiness');
    const result=gl.clientWaitSync(sync,0,0);polls++;
    if(result===gl.ALREADY_SIGNALED||result===gl.CONDITION_SATISFIED)return {method:'webgl2-fence',completed:true,elapsedMs:performance.now()-begin,polls};
@@ -422,13 +423,30 @@ async function load(i){const metrics={index:i,begin:performance.now()};experienc
  for(const id of ['cityQuality','cityOptions','cityReset']){const el=d.getElementById(id);if(el){const p=el.closest('aside');if(p)p.style.display='none';}}
  const started=performance.now();while(!w.teeterBooted||!w.arena49?.ready?.()||!w.integratedGame){if(performance.now()-started>30000)throw Error('3D preview not ready');await sleep(100);}
  metrics.modelsMs=performance.now()-metrics.begin;if(i===0&&document.body.dataset.intro!=='done')w.menuScene?.setOpening(true);w.menuScene?.apply(scenePrefs(i));await waitMenuAtmosphere(f,i);metrics.atmosphereMs=performance.now()-metrics.begin;metrics.frameIntervals=await sceneFrames075(w);metrics.drawCalls=w.integratedGame.artist009?.().drawCalls??null;// Stop submitting new preview frames while draining the existing GPU queue.
-freezeOutgoing074b(f,true);try{metrics.gpu=await sceneGpuFence075(w);}finally{freezeOutgoing074b(f,false);}metrics.gpuReadyMs=performance.now()-metrics.begin;metrics.readyMs=performance.now()-metrics.begin;return f;}catch(e){metrics.error=String(e);f.remove();throw e;}
+if(!active){
+ freezeOutgoing074b(f,true);try{metrics.gpu=await sceneGpuFence075(w,f);}finally{freezeOutgoing074b(f,false);}
+ metrics.gpuReadyMs=performance.now()-metrics.begin;
+}else{
+ // A hidden second context can starve the compositor/driver. Keep the menu
+ // transition on model/atmosphere/frame readiness; sample GPU completion only
+ // once this incoming scene is visible, without blocking navigation.
+ metrics.gpu={method:'webgl2-fence',completed:false,status:'awaiting-visible-preview'};
+}
+metrics.readyMs=performance.now()-metrics.begin;return f;}catch(e){metrics.error=String(e);f.remove();throw e;}
+}
+function measureVisibleGpu075(f){
+ const metrics=experience075.loads.findLast(m=>m.index===Number(f.dataset.env)&&m.gpu?.status==='awaiting-visible-preview');
+ if(!metrics)return;
+ metrics.gpu={method:'webgl2-fence',completed:false,status:'measuring'};
+ void sceneGpuFence075(f.contentWindow,f).then(result=>{
+  metrics.gpu={...result,status:'completed'};metrics.gpuReadyMs=performance.now()-metrics.begin;
+ }).catch(error=>{metrics.gpu={method:'webgl2-fence',completed:false,status:'not-confirmed',error:String(error)};});
 }
 async function select(i,dir){i=(i+3)%3;if(busy||dialog.open||i===index)return false;setBusy(true);lastError=null;state.textContent='Loading '+envs[i].name.toLowerCase()+'…';let next=null;
  try{freezeOutgoing074b(active,true);next=await load(i);const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,duration=reduced?150:720;const d=dir||1;
  const incoming=next.animate([{transform:'translateX('+d*17+'%) rotateY('+d*62+'deg) scale(.91)',opacity:0},{transform:'translateX(0) rotateY(0deg) scale(1)',opacity:1}],{duration,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});
  const outgoing=active.animate([{transform:'translateX(0) rotateY(0deg) scale(1)',opacity:1},{transform:'translateX('+(-d*17)+'%) rotateY('+(-d*62)+'deg) scale(.91)',opacity:0}],{duration,easing:'cubic-bezier(.55,.05,.35,1)',fill:'forwards'});
- await Promise.all([incoming.finished,outgoing.finished]);active.remove();next.style.opacity='1';incoming.cancel();active=next;index=i;lastDirection=d;transitions++;labels();apply(true);state.textContent='';return true;
+ await Promise.all([incoming.finished,outgoing.finished]);active.remove();next.style.opacity='1';incoming.cancel();active=next;index=i;measureVisibleGpu075(next);lastDirection=d;transitions++;labels();apply(true);state.textContent='';return true;
  }catch(e){lastError=String(e);next?.remove();freezeOutgoing074b(active,false);state.textContent='Preview unavailable · try again';return false;}finally{setBusy(false);}
 }
 document.getElementById('prev').onclick=()=>select(index-1,-1);document.getElementById('next').onclick=()=>select(index+1,1);dots.forEach((b,i)=>b.onclick=()=>select(i,(i-index+3)%3===1?1:-1));
@@ -509,7 +527,7 @@ function renderLocationArtists075(){
 $('locationSwap075').onclick=()=>{if(draft&&pane==='location'&&!closing){draft.artists.reverse();renderLocationArtists075();}};
 function renderLocations072(){renderLocationArtists075();const host=$('locationList072');host.replaceChildren();for(const [theme,locations] of [['AROUND THE WORLD',bonusLocations072.filter(x=>x.id!=='inferno')],['BEYOND REALITY',bonusLocations072.filter(x=>x.id==='inferno')]]){const heading=document.createElement('h2');heading.className='theme073';heading.textContent=theme;host.append(heading);for(const loc of locations){const card=document.createElement('section');card.className='setting';const h=document.createElement('h3');h.textContent=loc.name;const select=document.createElement('select');select.id='locationWeather075-'+loc.id;select.setAttribute('aria-label',loc.name+' atmosphere');for(const [v,label] of loc.atmospheres){const o=document.createElement('option');o.value=v;o.textContent=label;select.append(o);}const play=document.createElement('button');play.type='button';play.className='navItem';play.dataset.location=loc.id;play.textContent='PLAY · '+loc.name;play.onclick=()=>void launchBonus072(loc,select.value);card.append(h,select,play);host.append(card);}}}
 $('locationOpen072').onclick=()=>showPane('location');$('locationBack072').onclick=()=>showPane('main');
-async function launchBonus072(loc,atmosphere){if(busy||closing||!dialog.open||pane!=='location'||!active)return;const core=active;setBusy(true);lastError=null;closeSettings(true);while(dialog.open||closing)await sleep(30);bonusLocation072={...loc,atmosphere};let next=null;state.textContent='Loading '+loc.name.toLowerCase()+'…';try{freezeOutgoing074b(core,true);next=await load(loc.index);active=next;next.style.opacity='1';startSession62();if(launchPhase!=='playing')throw Error(lastError||'Bonus start failed');core.remove();state.textContent='';}catch(e){next?.remove();active=core;freezeOutgoing074b(core,false);bonusLocation072=null;lastError=String(e);state.textContent='Bonus location unavailable · try again';setBusy(false);}}
+async function launchBonus072(loc,atmosphere){if(busy||closing||!dialog.open||pane!=='location'||!active)return;const core=active;setBusy(true);lastError=null;closeSettings(true);while(dialog.open||closing)await sleep(30);bonusLocation072={...loc,atmosphere};let next=null;state.textContent='Loading '+loc.name.toLowerCase()+'…';try{freezeOutgoing074b(core,true);next=await load(loc.index);active=next;next.style.opacity='1';measureVisibleGpu075(next);startSession62();if(launchPhase!=='playing')throw Error(lastError||'Bonus start failed');core.remove();state.textContent='';}catch(e){next?.remove();active=core;freezeOutgoing074b(core,false);bonusLocation072=null;lastError=String(e);state.textContent='Bonus location unavailable · try again';setBusy(false);}}
 $('tutorialOpen').onclick=()=>openAcademy073();
 $('trailerOpen').onclick=()=>{window.open('../teeter-official-trailer.html','_blank','noopener');};
 function closeSettings(commit=false){if(!dialog.open||closing)return;closing=true;if(commit&&draft){captureArtist();const before=JSON.stringify(scenePrefs(index));draft.playerName=draft.playerName.trim().slice(0,32);Object.assign(prefs,structuredClone(draft));save();apply(!artistPreviewDirty074b&&before===JSON.stringify(scenePrefs(index)));applyCount++;}else{audioPrefs64(prefs);if(artistPreviewDirty074b)active?.contentWindow?.menuScene?.apply(scenePrefs(index));}artistPreviewDirty074b=false;draft=null;dialog.classList.add('closing');setTimeout(()=>{dialog.close();suspendSettings075(false);dialog.classList.remove('closing');artistFrame?.remove();artistFrame=null;setAdvanced(false);showPane('main');refresh();closing=false;},matchMedia('(prefers-reduced-motion: reduce)').matches?0:220);}
@@ -901,14 +919,14 @@ function scanLens073(){lensTick073=0;const on=!!(dialog.open&&draft?.smartLens);
 function scheduleLens073(){if(!lensTick073)lensTick073=requestAnimationFrame(scanLens073)}
 $('lensToggle073').onclick=()=>{if(!draft)return;draft.smartLens=!draft.smartLens;lensDirty074=true;$('lensToggle073').textContent=draft.smartLens?'ON':'OFF';$('lensToggle073').setAttribute('aria-pressed',String(draft.smartLens));scheduleLens073()};
 let lensTouch075=null;
-function hideLensTouch075(){lensTouch075=null;$('lensTouch075').hidden=true;}
+function hideLensTouch075(){lensTouch075=null;const b=$('lensTouch075');if(b.matches(':popover-open'))b.hidePopover();b.hidden=true;}
 function updateLensTouch075(){
  if(!lensTouch075)return;
  const {input,x,y}=lensTouch075,b=$('lensTouch075');
  if(!dialog.open||!draft?.smartLens||!input.isConnected||input.disabled){hideLensTouch075();return;}
  const row=row073(input),out=row?.querySelector('output');
  b.textContent=out?.textContent?.trim()||input.getAttribute('aria-valuetext')||input.value;
- b.hidden=false;
+ b.hidden=false;if(!b.matches(':popover-open'))b.showPopover();
  const view=window.visualViewport,w=view?.width??innerWidth,h=view?.height??innerHeight,left=view?.offsetLeft??0,top=view?.offsetTop??0;
  const bw=b.offsetWidth,bh=b.offsetHeight;
  b.style.left=Math.max(left+8,Math.min(x-bw/2,left+w-bw-8))+'px';

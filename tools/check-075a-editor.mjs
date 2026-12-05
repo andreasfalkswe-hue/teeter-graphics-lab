@@ -14,6 +14,7 @@ try{
  try{await wait(()=>window.menuLab.state().index===1&&!window.menuLab.state().busy&&window.menuLab.state().ready);}catch(e){const diagnostic=await page.evaluate(()=>({state:window.menuLab?.state(),readiness:window.experience075?.report()}));fs.writeFileSync('evidence/editor-transition-failure.json',JSON.stringify(diagnostic,null,2));console.error('EDITOR TRANSITION FAILURE',JSON.stringify(diagnostic));throw e;}
  await page.locator('#settingsOpen').tap();await page.locator('#weather button[data-value="storm"]').tap();await page.locator('#gameplayCamera button[data-camera="orbit"]').tap();
  await page.locator('#done').tap();await wait(()=>!window.menuLab.state().settingsOpen&&!window.menuLab.state().busy);
+ assert.ok(await page.evaluate(()=>{const a=window.experience075.report().loads.at(-1);return a.index===1&&a.gpu?.method==='webgl2-fence'&&['measuring','completed','not-confirmed'].includes(a.gpu.status);}), 'transition records GPU diagnostic without making menu navigation depend on hidden-context completion');
  assert.equal(await page.evaluate(()=>window.menuLab.state().career066.locked),false,'QA Shibuya gate must be unlocked');await page.locator('#enter').tap();await wait(()=>window.menuLab.state().launchPhase==='playing');
  const live=page.frames().find(f=>f.url().includes('shibuya-play-073-discovery'));assert.ok(live);
  await live.waitForFunction(()=>window.replay68?.recording()?.count>=12&&window.replayAtmosphere001.inspect().wetness>.4,null,{timeout});
