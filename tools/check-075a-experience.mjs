@@ -13,6 +13,16 @@ try{
  assert.equal(await p.locator('#soundStart').isVisible(),false);await p.locator('[data-orientation001=landscape]').click();
  await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab?.state().ready&&!window.menuLab?.state().busy);
  assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.readyMs>=a.atmosphereMs&&a.frameIntervals.length===2&&a.frameIntervals.every(Number.isFinite)}),'scene frame readiness telemetry');
+ const pairNames=await p.locator('#menuArtists075 span').allTextContents();
+ assert.deepEqual(pairNames,['Original Man','Original Woman']);
+ await p.locator('#menuArtists075').click();
+ await p.locator('#artistHost .choiceTrigger073').first().waitFor();
+ await p.locator('#artistSwap072').click();
+ await p.locator('#done').click();await wait(()=>!window.menuLab.state().settingsOpen);
+ assert.deepEqual(await p.locator('#menuArtists075 span').allTextContents(),[...pairNames].reverse(),'direct menu artist selection confirms swap');
+ await p.locator('#menuArtists075').click();await p.locator('#artistSwap072').click();
+ await p.locator('#done').click();await wait(()=>!window.menuLab.state().settingsOpen);
+ assert.deepEqual(await p.locator('#menuArtists075 span').allTextContents(),pairNames);
  await p.locator('#settingsOpen').click();assert.equal(await p.evaluate(()=>window.experience075.report().settingsSuspended),true);
  // Slider input must not rebuild unrelated career/profile DOM, and unchanged cancel must not reapply scene.
  await p.evaluate(()=>{window.__074bCounts={career:0,scene:0};const target=document.querySelector('#careerMenu');if(!target)throw Error('Missing career menu');const observer=new MutationObserver(records=>{window.__074bCounts.career+=records.length});observer.observe(target,{subtree:true,attributes:true,childList:true,characterData:true});window.__074bCareerObserver=observer;const api=document.querySelector('#stage iframe').contentWindow.menuScene,apply=api.apply;api.apply=(...args)=>{window.__074bCounts.scene++;return apply.apply(api,args)};const q=document.querySelector('#quality');q.value='50';q.dispatchEvent(new Event('input',{bubbles:true}));q.value='25';q.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -48,13 +58,12 @@ try{
   assert.equal(preview.visible,'visible');assert.ok(preview.opacity>.9);assert.equal(preview.frozen,'false');assert.equal(preview.suspended,false);assert.equal(preview.frames,1);
   assert.ok(await artistFrame.evaluate(f=>f===document.querySelector('#stage iframe')),'same live scene in both orientations');
   if(viewport.width>viewport.height){
-   const safe=await p.locator('#settings').evaluate(d=>{
-    d.style.setProperty('--artist-safe-top075','32px');
-    d.style.setProperty('--artist-safe-right075','38px');
-    d.style.setProperty('--artist-safe-bottom075','24px');
-    try{const c=getComputedStyle(d),h=d.querySelector('.dialog-head').getBoundingClientRect(),r=d.getBoundingClientRect();return {top:parseFloat(c.paddingTop),right:parseFloat(c.paddingRight),bottom:parseFloat(c.paddingBottom),headerClearance:h.top-r.top};}
-    finally{for(const key of ['top','right','bottom'])d.style.removeProperty('--artist-safe-'+key+'075');}
-   });
+   const safeInsets=await p.addStyleTag({content:':root{--artist-safe-top075:32px;--artist-safe-right075:38px;--artist-safe-bottom075:24px}'});
+   let safe;
+   try{
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    safe=await p.locator('#settings').evaluate(d=>{const c=getComputedStyle(d),h=d.querySelector('.dialog-head').getBoundingClientRect(),r=d.getBoundingClientRect();return {top:parseFloat(c.paddingTop),right:parseFloat(c.paddingRight),bottom:parseFloat(c.paddingBottom),headerClearance:h.top-r.top,vars:['top','right','bottom'].map(k=>c.getPropertyValue('--artist-safe-'+k+'075').trim()),landscape:matchMedia('(orientation:landscape)').matches};});
+   }finally{await safeInsets.evaluate(el=>el.remove());}
    assert.ok(safe.top>=32&&safe.right>=38&&safe.bottom>=24&&safe.headerClearance>=32,'landscape header and controls honor nonzero safe insets: '+JSON.stringify(safe));
   }
   await p.screenshot({path:'073-artist-preview-'+viewport.width+'-'+process.argv[2]+'.png'});
