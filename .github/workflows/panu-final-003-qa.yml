@@ -1,0 +1,35 @@
+name: PANU Final 003 QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'panu-arena-003.html'
+      - 'menu-lab/panu-motion-004.html'
+      - 'tools/browser-panu-final-003.mjs'
+      - '.github/workflows/panu-final-003-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          python3 -m http.server 8765 > /tmp/panu-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/panu-arena-003.html -o /dev/null && break; sleep 1; done
+          BROWSER=${{ matrix.browser }} node tools/browser-panu-final-003.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panu-003-${{ matrix.browser }}
+          path: test-output/panu-003-${{ matrix.browser }}
