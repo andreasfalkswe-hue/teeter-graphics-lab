@@ -38,6 +38,8 @@ try{
  assert.equal(await p.locator('#artistChoice072-0 option').count(),8);
  const artistFrame=await p.locator('#stage iframe').elementHandle();
  assert.ok(artistFrame,'reuse existing live scene');
+ // The artist pane must immediately remove inherited backdrop transitions, including normal-motion devices.
+ assert.equal(await p.locator('#settings').evaluate(d=>getComputedStyle(d,'::backdrop').transitionDuration),'0s');
  for(const viewport of [{width:402,height:874},{width:874,height:402}]){
   await p.setViewportSize(viewport);
   await wait(()=>{const d=document.querySelector('#settings').getBoundingClientRect(),s=document.querySelector('#stage').getBoundingClientRect();return s.width>100&&s.height>100&&(s.bottom<=d.top+1||s.right<=d.left+1)});
@@ -45,6 +47,16 @@ try{
   assert.equal(preview.backdrop,'rgba(0, 0, 0, 0)','preview must not be obscured by modal backdrop');
   assert.equal(preview.visible,'visible');assert.ok(preview.opacity>.9);assert.equal(preview.frozen,'false');assert.equal(preview.suspended,false);assert.equal(preview.frames,1);
   assert.ok(await artistFrame.evaluate(f=>f===document.querySelector('#stage iframe')),'same live scene in both orientations');
+  if(viewport.width>viewport.height){
+   const safe=await p.locator('#settings').evaluate(d=>{
+    d.style.setProperty('--artist-safe-top075','32px');
+    d.style.setProperty('--artist-safe-right075','38px');
+    d.style.setProperty('--artist-safe-bottom075','24px');
+    try{const c=getComputedStyle(d),h=d.querySelector('.dialog-head').getBoundingClientRect(),r=d.getBoundingClientRect();return {top:parseFloat(c.paddingTop),right:parseFloat(c.paddingRight),bottom:parseFloat(c.paddingBottom),headerClearance:h.top-r.top};}
+    finally{for(const key of ['top','right','bottom'])d.style.removeProperty('--artist-safe-'+key+'075');}
+   });
+   assert.ok(safe.top>=32&&safe.right>=38&&safe.bottom>=24&&safe.headerClearance>=32,'landscape header and controls honor nonzero safe insets');
+  }
   await p.screenshot({path:'073-artist-preview-'+viewport.width+'-'+process.argv[2]+'.png'});
  }
  await p.setViewportSize({width:402,height:874});
@@ -61,6 +73,7 @@ try{
  await p.locator('#artistBack').click();
  assert.equal(await p.evaluate(()=>window.experience075.report().settingsSuspended),true);
  assert.equal(await p.locator('#stage iframe').getAttribute('data-frozen074b'),'true');
+ await wait(()=>{const bg=getComputedStyle(document.querySelector('#settings'),'::backdrop').backgroundColor;const alpha=bg.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/);return alpha&&Number(alpha[1])>=.9;});
  await p.locator('#locationOpen072').click();
  assert.equal(await p.locator('#locationList072 [data-location]').count(),4);
  assert.deepEqual(await p.locator('.theme073').allTextContents(),['AROUND THE WORLD','BEYOND REALITY']);
