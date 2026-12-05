@@ -93,6 +93,8 @@ try{
  await p.setViewportSize({width:874,height:402});
  await origins.waitForFunction(()=>window.orientationScene001.state().landscape);
  await p.screenshot({path:'074-origins-landscape-'+process.argv[2]+'.png'});
+ assert.equal(await p.locator('#qualityLiveRange071').count(),0,'no live graphics slider during gameplay');
+ assert.equal(await p.locator('#qualityLiveToggle071').count(),0,'no live graphics toggle during gameplay');
  await p.locator('#gameExit').click();await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
  await p.waitForTimeout(250);const how=await p.locator('#how68').boundingBox();assert.ok(how&&how.y>=0&&how.y+how.height<=402,'Landscape How to Play fully visible');
  await p.setViewportSize({width:402,height:874});
