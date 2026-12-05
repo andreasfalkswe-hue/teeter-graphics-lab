@@ -36,11 +36,31 @@ try{
  await p.locator('#artistOpen').click();
  await p.locator('#artistHost .choiceTrigger073').first().waitFor();
  assert.equal(await p.locator('#artistChoice072-0 option').count(),8);
+ const artistFrame=await p.locator('#stage iframe').elementHandle();
+ assert.ok(artistFrame,'reuse existing live scene');
+ for(const viewport of [{width:402,height:874},{width:874,height:402}]){
+  await p.setViewportSize(viewport);
+  await wait(()=>{const d=document.querySelector('#settings').getBoundingClientRect(),s=document.querySelector('#stage').getBoundingClientRect();return s.width>100&&s.height>100&&(s.bottom<=d.top+1||s.right<=d.left+1)});
+  const preview=await p.evaluate(()=>{const d=document.querySelector('#settings'),f=document.querySelector('#stage iframe'),s=f.getBoundingClientRect();return {backdrop:getComputedStyle(d,'::backdrop').backgroundColor,visible:getComputedStyle(f).visibility,opacity:Number(getComputedStyle(f).opacity),width:s.width,height:s.height,frozen:f.dataset.frozen074b,frames:document.querySelectorAll('#stage iframe').length,suspended:window.experience075.report().settingsSuspended}});
+  assert.equal(preview.backdrop,'rgba(0, 0, 0, 0)','preview must not be obscured by modal backdrop');
+  assert.equal(preview.visible,'visible');assert.ok(preview.opacity>.9);assert.equal(preview.frozen,'false');assert.equal(preview.suspended,false);assert.equal(preview.frames,1);
+  assert.ok(await artistFrame.evaluate(f=>f===document.querySelector('#stage iframe')),'same live scene in both orientations');
+  await p.screenshot({path:'073-artist-preview-'+viewport.width+'-'+process.argv[2]+'.png'});
+ }
+ await p.setViewportSize({width:402,height:874});
+ const pairBefore=await p.locator('#artistHost select').evaluateAll(nodes=>nodes.map(n=>n.value));
+ await p.locator('#artistSwap072').click();
+ assert.deepEqual(await p.locator('#artistHost select').evaluateAll(nodes=>nodes.map(n=>n.value)),[...pairBefore].reverse());
+ await p.locator('#artistSwap072').click();
+ assert.deepEqual(await p.locator('#artistHost select').evaluateAll(nodes=>nodes.map(n=>n.value)),pairBefore);
+
  await p.locator('#artistHost .choiceTrigger073').first().click();
  await p.locator('#choiceItems073 button').filter({hasText:'Yeon'}).click();
  assert.equal(await p.locator('#artistChoice072-0').inputValue(),'korea-yeon');
  await wait(()=>document.activeElement===document.querySelector('#artistChoice072-0').nextElementSibling);
  await p.locator('#artistBack').click();
+ assert.equal(await p.evaluate(()=>window.experience075.report().settingsSuspended),true);
+ assert.equal(await p.locator('#stage iframe').getAttribute('data-frozen074b'),'true');
  await p.locator('#locationOpen072').click();
  assert.equal(await p.locator('#locationList072 [data-location]').count(),4);
  assert.deepEqual(await p.locator('.theme073').allTextContents(),['AROUND THE WORLD','BEYOND REALITY']);
