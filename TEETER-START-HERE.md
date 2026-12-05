@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+🟢 **Origins Short Edition 004 – FINAL / CLOSED**: Creator slutgodkänd 2026-12-05 EET, social publicering påbörjad enligt Creator. Full HD med George 005I, verifierad privat master i TEETER Filmarkiv/Slutgodkända. [Filmarkiv](docs/TEETER-FILMARKIV.md), [huvudversionsregister](docs/TEETER-HUVUDVERSIONER.md), [regiloggbok](docs/ORIGINS-SHORT-DIRECTOR-NOTES.md). Ingen ny byggorder. Övriga projekt oförändrade.
+
+
 ## PANU — Tribute Edition 004 / closed (2026-12-05)
 Creator requested closeout and cleanup. [Permanent gift QR](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/panu.html) now redirects to [004](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/panu-arena-004.html); commit ebb73a76cea5a16ece50e81c963f107d8572be66, read-back confirmed. 004 restores 071D live dynamic CoG, removes obsolete fixed tuck offset, clean START HERE, in-game Orbit/Dynamic, PANU + Yeon. [QA 47527834205](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47527834205) both Chromium and WebKit SUCCESS. Fresh Pages/physical scan and manual multi-volt visual confirmation not independently verified. Earlier PANU/Tribute builds retired from active work, retained only for history/rollback. No further PANU build; main game untouched. [Final log](docs/TEETER-PANU-GIFT-004.md).
 
