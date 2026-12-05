@@ -1,0 +1,49 @@
+name: Origins Short 004 approved Full HD master
+on:
+  push:
+    branches: ['film/origins-short-004']
+    paths: ['.github/workflows/origins-short-004-master.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify approved source bytes
+        run: |
+          test "$(git hash-object environment-lab/origins-trailer-short-004.html)" = ee3e40b2280c0cc6c2d74332d38a535b65b17580
+          test "$(git hash-object environment-lab/origins-trailer-short-002.js)" = 4d157a9cb94f87fedd79a1773df49f482cccef87
+          test "$(git hash-object environment-lab/origins-trailer-short-003.html)" = 2b32952bb625f81debaa96abe58a02f8a6033c8d
+          test "$(git hash-object tools/render-origins-short-004-master.mjs)" = 14e22a9aa0b89cc6aa4e1b8dd3645b082194e68c
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render native Full HD
+        run: |
+          python3 -m http.server 8765 >/tmp/trailer-server.log 2>&1 &
+          node tools/render-origins-short-004-master.mjs 0 1645 origins-short-004-master-picture.mp4
+          ffmpeg -v error -xerror -i origins-short-004-master-picture.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration -of json origins-short-004-master-picture.mp4 > master-probe.json
+          python3 - <<'PY'
+          import json
+          s=json.load(open('master-probe.json'))['streams']
+          assert len(s)==1
+          v=s[0]
+          assert (v['codec_name'],v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==('h264',1920,1080,'24/1',1645),v
+          assert abs(float(v['duration'])-1645/24)<.001
+          PY
+          sha256sum origins-short-004-master-picture.mp4 > master-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: origins-short-004-full-hd-master-picture
+          path: |
+            origins-short-004-master-picture.mp4
+            master-probe.json
+            master-sha256.txt
+          retention-days: 7
