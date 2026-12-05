@@ -720,7 +720,7 @@ async function r68Watch(item){
 }
 function r68Close(){
  if(r69Rec&&r69Rec.state!=='inactive'){r69Finish();$('editorStatus69').textContent='Finishing film — save before closing.';return;}if(r69Finishing)return;r69Reset();
- ++r68ViewToken;clearInterval(r68ViewerTicker);r68ViewerTicker=null;r68ViewerAPI=null;r68ViewerClip=null;r68ViewerFrame?.remove();r68ViewerFrame=null;active?.contentWindow?.replay68?.suspend(false);if(session)session.last=performance.now();if($('viewer68').open)$('viewer68').close();
+ ++r68ViewToken;clearInterval(r68ViewerTicker);r68ViewerTicker=null;r68ViewerAPI=null;r68ViewerClip=null;r68ViewerFrame?.remove();r68ViewerFrame=null;active?.contentWindow?.replay68?.suspend(dialog.open&&pane!=='artist');experience075.settingsSuspended=dialog.open&&pane!=='artist';if(session)session.last=performance.now();if($('viewer68').open)$('viewer68').close();
 }
 $('viewer68').addEventListener('cancel',e=>{e.preventDefault();r68Close();});
 $('closeViewer68').onclick=r68Close;
