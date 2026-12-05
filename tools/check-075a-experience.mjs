@@ -55,7 +55,7 @@ try{
     try{const c=getComputedStyle(d),h=d.querySelector('.dialog-head').getBoundingClientRect(),r=d.getBoundingClientRect();return {top:parseFloat(c.paddingTop),right:parseFloat(c.paddingRight),bottom:parseFloat(c.paddingBottom),headerClearance:h.top-r.top};}
     finally{for(const key of ['top','right','bottom'])d.style.removeProperty('--artist-safe-'+key+'075');}
    });
-   assert.ok(safe.top>=32&&safe.right>=38&&safe.bottom>=24&&safe.headerClearance>=32,'landscape header and controls honor nonzero safe insets');
+   assert.ok(safe.top>=32&&safe.right>=38&&safe.bottom>=24&&safe.headerClearance>=32,'landscape header and controls honor nonzero safe insets: '+JSON.stringify(safe));
   }
   await p.screenshot({path:'073-artist-preview-'+viewport.width+'-'+process.argv[2]+'.png'});
  }
