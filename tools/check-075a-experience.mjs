@@ -14,6 +14,7 @@ try{
  await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab?.state().ready&&!window.menuLab?.state().busy);
  assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.readyMs>=a.atmosphereMs&&a.frameIntervals.length===2&&a.frameIntervals.every(Number.isFinite)}),'scene frame readiness telemetry');
  assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.gpu?.method==='webgl2-fence'&&a.gpu.completed===true&&a.gpu.polls>=1&&Number.isFinite(a.gpu.elapsedMs)&&a.gpuReadyMs>=a.atmosphereMs&&a.readyMs>=a.gpuReadyMs;}),'preview GPU completion is verified before readiness');
+ assert.equal(await p.locator('#stage iframe').getAttribute('data-frozen074b'),'false','preview resumes after draining GPU queue');
  const pairNames=await p.locator('#menuArtists075 span').allTextContents();
  assert.deepEqual(pairNames,['Original Man','Original Woman']);
  await p.locator('#menuArtists075').click();
@@ -86,6 +87,8 @@ try{
  await wait(()=>{const bg=getComputedStyle(document.querySelector('#settings'),'::backdrop').backgroundColor;const alpha=bg.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/);return alpha&&Number(alpha[1])>=.9;});
  await p.locator('#locationOpen072').click();
  assert.equal(await p.locator('#locationList072 [data-location]').count(),4);
+ assert.equal(await p.locator('#locationList072 select[id^="locationTime075-"]').count(),1,'only renderer-supported time options are offered');
+ assert.equal(await p.locator('#locationTime075-neolttwigi option').count(),3);
  assert.deepEqual(await p.locator('.theme073').allTextContents(),['AROUND THE WORLD','BEYOND REALITY']);
  const loadsBeforeLibraryPlay=await p.evaluate(()=>window.experience075.report().loads.length);
  await p.locator('#locationArtist075-1 + .choiceTrigger073').click();
