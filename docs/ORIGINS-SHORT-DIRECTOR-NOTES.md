@@ -53,3 +53,13 @@ Creator has seen delivered 003 and is partially satisfied. 003 picture and exact
 
 ## Short 004 — Director Feedback 02 (planning only)
 Creator confirms option B (enter ongoing series) suits the relevant transitions. Academy first series: straight jumps only are approved; retain series, enter with ongoing jumps and preferably cut away before any obvious stop; avoid wait–single jump–stop. First Arena series: Dreads Miller Transfer approved, but must follow an ongoing series or prior straight jump, not appear from nowhere. All existing tricks and airborne motion style in these series approved. Overjump runner currently appears to run alongside board; Creator specifies established intended route across/over the board, not beside it. Verify actual current approved gameplay implementation versus trailer choreography/older mechanics before any future correction; cause not verified. Preserve tricks, improve continuity and runner path. Creator prefers brief replies during feedback. No build/render/automation authorized; 003 and George 005I remain protected.
+
+
+## Short 004 — Director Feedback 03 (planning only)
+- Tree/grass scene: seated Korean women visibly float above grass; correct seated ground contact. Creator tentatively observes improved hands; retain improvements, not a definitive full hand approval.
+- Second Arena series: jumps/tricks approved and retained; overjump runner again incorrectly runs beside board, must cross over board as specified in feedback 02.
+- Third Arena series: jumps approved; show ongoing continuous series, avoid unnatural quick start/stop.
+- Origins two-woman embrace/arm meeting approved; preserve choreography. Left hand disappears into skirt; correct hand/cloth intersection without changing approved embrace. Exact character not specified.
+- Last Arena series: tricks approved; same unnatural start/stop issue, require fluid ongoing sequence.
+- Closing zoom-out into logo and ending approved; preserve.
+- ASSISTANT PROPOSAL (not separately approved): retain existing edit/cameras where working; focus corrections on continuous game-like jump motion, actual board-crossing runner path, seated ground contact and localized cloth collision. No build, render or automation authorized. Preserve 003 and George 005I.
