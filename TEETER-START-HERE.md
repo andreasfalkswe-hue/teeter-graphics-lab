@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## TRIBUTE CHARACTER 001 — isolated artist candidate (2026-12-05)
+Creator authorized a single new tribute artist using existing 003D viewer and male rig. New [Tribute 001](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/tribute-character-001.html), commit fe956028a409b8f880b28399d31431eb8b13c87d, read-back verified. Sad-clown makeup, wide asymmetric hair, grey costume, optional student cap; face anatomy provisional; browser/Pages/visual verification pending. No main-game or protected character changes. [Checkpoint](docs/TEETER-TRIBUTE-CHARACTER-001.md).
+
 ## ORIGINS — TRAILER PRODUCTION 006D (2026-12-04)
 Final candidate delivered to Creator: base 47412526109 and finishing 47418737212 SUCCESS; original logo and both bridge fixes visually inspected; exact George004 WAV muxed; 1080p24 H264/AAC, 3148 frames, 131.167s, 122122797 bytes, SHA256 af19bcb86dfe8406b2d1b20b23c70b3fcadf1b840300f5219df1ca9bd701a474, full decode passed. Pending Creator playback/visual approval, no more builds without feedback. Prior versions and main game unchanged. [Workspace](docs/ORIGINS-WORKSPACE-STATUS.md).
 
