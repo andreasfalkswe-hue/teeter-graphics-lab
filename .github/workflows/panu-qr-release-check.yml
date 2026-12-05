@@ -1,0 +1,35 @@
+name: PANU QR live release check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'panu.html'
+      - 'panu-arena-003.html'
+      - '.github/workflows/panu-qr-release-check.yml'
+permissions:
+  contents: read
+jobs:
+  public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify published QR entry, legacy redirect and 004
+        shell: bash
+        run: |
+          set -eu
+          base=https://andreasfalkswe-hue.github.io/teeter-graphics-lab
+          for i in {1..18}; do
+            stamp=$(date +%s)
+            if curl -fsSL --max-time 15 "$base/panu.html?check=$stamp" -o /tmp/panu-qr.html &&
+               curl -fsSL --max-time 15 "$base/panu-arena-003.html?check=$stamp" -o /tmp/panu-old.html &&
+               curl -fsSL --max-time 15 "$base/panu-arena-004.html?release=004" -o /tmp/panu-game.html &&
+               grep -Fq 'panu-arena-004.html?release=004' /tmp/panu-qr.html &&
+               grep -Fq 'panu-arena-004.html?release=004' /tmp/panu-old.html &&
+               grep -Fq "version:'004'" /tmp/panu-game.html; then
+              echo 'Published entry, fallback and game confirmed'
+              exit 0
+            fi
+            sleep 15
+          done
+          echo 'Published release could not be verified' >&2
+          exit 1
