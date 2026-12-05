@@ -62,6 +62,19 @@ function installOutfit(source,profile){
  function make(k,name){const a=groups[k];if(!a.faces)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,3));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(a.j,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(a.w,4));g.computeBoundingSphere();
  const o=new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:k==='skin'?.83:.96,side:k==='skin'?T.FrontSide:T.DoubleSide}));o.name=name;o.userData.garment=k!=='skin';o.userData.visibleSkin=k==='skin';o.userData.outfitStats={faces:a.faces,hems:a.hems,vertices:a.p.length/3};o.position.copy(source.position);o.quaternion.copy(source.quaternion);o.scale.copy(source.scale);o.bind(source.skeleton,source.bindMatrix);o.bindMode=source.bindMode;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;source.parent.add(o);return o;}
  const top=make('shirt','TEETER_Tshirt'),bottom=make('jeans','TEETER_Jeans'),exposed=make('skin','TEETER_visibleSkin');
+ // Small raised stage buttons: project each disk onto the tailored shirt and interpolate its skin weights.
+ if(top){
+ const gp=top.geometry.attributes.position,gj=top.geometry.attributes.skinIndex,gw=top.geometry.attributes.skinWeight;
+ const ray=new T.Ray(),hit=new T.Vector3(),tri=new T.Triangle(),bary=new T.Vector3(),verts=[],weights=[],indices=[];
+ const vp=[new T.Vector3(),new T.Vector3(),new T.Vector3()];
+ function sample(nx,ny,lift){
+  ray.origin.set(X+nx*H,Y+ny*H,b.max.z+H);ray.direction.set(0,0,-1);let best=-Infinity,found=-1,bw=null;
+  for(let k=0;k<gp.count;k+=3){for(let j=0;j<3;j++)vp[j].fromBufferAttribute(gp,k+j);if(!ray.intersectTriangle(vp[0],vp[1],vp[2],false,hit)||hit.z<=best)continue;tri.set(...vp);tri.getBarycoord(hit,bary);best=hit.z;found=k;bw=bary.clone();}
+  if(found<0)return null;const wm=new Map();for(let j=0;j<3;j++)for(let q=0;q<4;q++){const id=gj.getComponent(found+j,q),w=gw.getComponent(found+j,q)*bw.getComponent(j);wm.set(id,(wm.get(id)||0)+w);}const ww=[...wm].sort((a,b)=>b[1]-a[1]).slice(0,4);while(ww.length<4)ww.push([0,0]);const sum=ww.reduce((n,v)=>n+v[1],0)||1;return {p:[X+nx*H,Y+ny*H,best+lift*H],w:ww.map(v=>[v[0],v[1]/sum])};
+ }
+ for(const sign of [-1,1])for(const y of [.612,.636,.660]){const x=sign*.066,ring=16,pts=[sample(x,y,.004)];for(let j=0;j<ring;j++){const ph=j/ring*Math.PI*2;pts.push(sample(x+.0058*Math.cos(ph),y+.0058*Math.sin(ph),.0014));}if(pts.some(v=>!v))continue;const base=verts.length/3;for(const p of pts){verts.push(...p.p);weights.push(...p.w);}for(let j=0;j<ring;j++)indices.push(base,base+1+j,base+1+(j+1)%ring);}
+ if(indices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(weights.map(v=>v[0]),4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights.map(v=>v[1]),4));g.setIndex(indices);g.computeVertexNormals();const m=new T.SkinnedMesh(g,new T.MeshStandardMaterial({color:0xd9c8a9,roughness:.48,metalness:.22,side:T.DoubleSide}));m.name='TributeRaisedButtons';m.position.copy(top.position);m.quaternion.copy(top.quaternion);m.scale.copy(top.scale);m.bind(top.skeleton,top.bindMatrix);m.bindMode=top.bindMode;m.frustumCulled=false;top.parent.add(m);}
+ }
  if(top&&bottom&&exposed){source.material.visible=false;source.castShadow=false;source.userData.collisionReference=true;}
 }
 function makeBody(model,pivot){
