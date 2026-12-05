@@ -5,6 +5,7 @@ on:
     paths:
       - 'panu.html'
       - 'panu-arena-003.html'
+      - 'panu-arena-001.html'
       - '.github/workflows/panu-qr-release-check.yml'
 permissions:
   contents: read
@@ -19,14 +20,15 @@ jobs:
           set -eu
           base=https://andreasfalkswe-hue.github.io/teeter-graphics-lab
           for i in {1..18}; do
-            stamp=$(date +%s)
-            if curl -fsSL --max-time 15 "$base/panu.html?check=$stamp" -o /tmp/panu-qr.html &&
-               curl -fsSL --max-time 15 "$base/panu-arena-003.html?check=$stamp" -o /tmp/panu-old.html &&
+            if curl -fsSL --max-time 15 "$base/panu.html" -o /tmp/panu-qr.html &&
+               curl -fsSL --max-time 15 "$base/panu-arena-003.html" -o /tmp/panu-old.html &&
+               curl -fsSL --max-time 15 "$base/panu-arena-001.html" -o /tmp/panu-old001.html &&
                curl -fsSL --max-time 15 "$base/panu-arena-004.html?release=004" -o /tmp/panu-game.html &&
                grep -Fq 'panu-arena-004.html?release=004' /tmp/panu-qr.html &&
                grep -Fq 'panu-arena-004.html?release=004' /tmp/panu-old.html &&
+               grep -Fq 'panu-arena-004.html?release=004' /tmp/panu-old001.html &&
                grep -Fq "version:'004'" /tmp/panu-game.html; then
-              echo 'Published entry, fallback and game confirmed'
+              echo 'Exact printed URL, both legacy entries and 004 confirmed without cache-busting entry URLs'
               exit 0
             fi
             sleep 15
