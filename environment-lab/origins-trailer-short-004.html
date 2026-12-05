@@ -1516,7 +1516,7 @@ function walkTo(actor,t,from,to,u,dur,start=.05,stop=.90){
 function seatedActor(x,t,place,yaw){
  const {body,group}=x;quietActor(x,t,place,yaw,0,0);body.pivot.position.y=x.half*.46;
  for(const [i,l] of body.limbs.entries()){const sign=i?1:-1;aim(body,l.thigh,l.shin,vec(sign*.12,-.12,.99));aim(body,l.shin,l.foot,vec(sign*.05,-.38,.92));aim(body,l.arm,l.fore,vec(sign*.12,-.92,.25));aim(body,l.fore,l.hand,vec(sign*.02,-.58,.81));}
- body.model.updateWorldMatrix(true,true);const pelvis=body.rest.find(([b])=>/^(hips|pelvis)$/i.test(b.name))?.[0]; const seat=pelvis?.getWorldPosition(new T.Vector3()).y; if(Number.isFinite(seat))group.position.y+=place[1]+.105-seat; body.model.updateWorldMatrix(true,true); const floor=Math.min(...body.limbs.map(l=>l.foot.getWorldPosition(new T.Vector3()).y)); if(floor<place[1]-.035)group.position.y+=place[1]-.035-floor;body.model.updateWorldMatrix(true,true);
+ body.model.updateWorldMatrix(true,true);const pelvis=body.rest.find(([b])=>/^(?:mixamorig[0-9]*)?(hips|pelvis)$/i.test(b.name.replace(/[^a-z0-9]/gi,'')))?.[0]; const seat=pelvis?.getWorldPosition(new T.Vector3()).y; if(Number.isFinite(seat))group.position.y+=place[1]+.105-seat;else {const hips=body.limbs.map(l=>l.thigh.getWorldPosition(new T.Vector3()).y);group.position.y+=place[1]+.105-(hips[0]+hips[1])/2;} body.model.updateWorldMatrix(true,true); const floor=Math.min(...body.limbs.map(l=>l.foot.getWorldPosition(new T.Vector3()).y)); if(floor<place[1]-.035)group.position.y+=place[1]-.035-floor;body.model.updateWorldMatrix(true,true);
 }
 // Choreographed preview jumps using the locked pose solver and board contact
 // coordinates. These are film animations, not recorded successful game scores.
@@ -1617,12 +1617,13 @@ function cinemaSeries(pair,t,dur,flips,twists,height,transfer=false){
  active.group.visible=partner.group.visible=true;
  const dest=row.transfer?-sign:sign,groundX=air?sign:dest,otherX=air?-sign:-dest;
  active.group.rotation.y=groundX<0?Math.PI/2:-Math.PI/2;
+ if(row.transfer&&!air)active.group.rotation.y+=(sign<0?Math.PI:-Math.PI)*(1-smooth(q));
  partner.group.rotation.y=otherX<0?Math.PI/2:-Math.PI/2;
  active.group.position.copy(foot(groundX*L,angle,deflect(groundX*L)));
  partner.group.position.copy(foot(otherX*L,angle,deflect(otherX*L)));
  if(air){
   active.group.position.copy(foot(sign*L,high)).lerp(foot(dest*L,endAngle),f);active.group.position.y+=.5*G*d*d*f*(1-f);
-  const name=row.flips===3&&row.twists===3?'Full full full':row.flips===2&&row.twists===3?'Miller':row.flips===1&&row.twists===2?'Sträckt dubbelskruv':row.flips===0&&row.twists===3?'Triple Pirouette Transfer':'Sträckt bakåtvolt';
+  const name=!row.flips&&!row.twists?'Ljushopp':row.flips===3&&row.twists===3?'Full full full':row.flips===2&&row.twists===3?'Miller':row.flips===1&&row.twists===2?'Sträckt dubbelskruv':row.flips===0&&row.twists===3?'Triple Pirouette Transfer':'Sträckt bakåtvolt';
   const flip=-2*Math.PI*row.flips*flipCurves[0](f),twist=2*Math.PI*twistProgress(f,name,row.twists,row.flips);
   let arm=row.flips?mix(Math.PI-.17,.18,smooth((f-.04)/.20))+.70*smooth((f-.82)/.18):mix(Math.PI-.17,.95,smooth((f-.52)/.48)),spread=.075,elbow=.12;
   if(row.twists){const hold=smooth((f-.06)/.18)*(1-smooth((f-.72)/.12));arm=mix(arm,.14,hold);spread=mix(.075,.015,hold);elbow=mix(.12,.55,hold);}
