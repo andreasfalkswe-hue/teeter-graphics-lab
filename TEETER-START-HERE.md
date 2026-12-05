@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## PANU — personal tribute gift candidate (2026-12-05)
+Creator authorized isolated motion and playable Arena gift. [Motion 004](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/panu-motion-004.html) actual 003 rig, coarse hair/warm expression and automatic Orbit jumps. [Arena 001](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/panu-arena-001.html) copies 071B board/touch physics, PANU + approved Korean Yeon, close-up before Play, cap, free mode, Orbit; no backend/replay/profile. Stable [QR destination](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/panu.html) points to candidate. Source syntax/readback confirmed; dedicated [QA 47519117275](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47519117275) in progress, Pages and physical phone scan/play not verified. Do not gift before validation. Prior versions and main game protected. [Checkpoint](docs/TEETER-PANU-GIFT-001.md).
+
 ## TRIBUTE CHARACTER 003 — direct surface and reference refinement (2026-12-05)
 Creator tested 002 and requested correction of misaligned makeup, round hair and costume based on two photos; authorized direct build without intermediate approvals. [Tribute 003](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/menu-lab/tribute-character-003.html), commit b55f5fbd7040b9b4db658d2602dc7c98c9695242, syntax/read-back checked. Direct skinned makeup, new connected frizz, per-fragment costume. Browser/Pages/visual verification pending; 002 preserved, game untouched. [Checkpoint](docs/TEETER-TRIBUTE-CHARACTER-003.md).
 
