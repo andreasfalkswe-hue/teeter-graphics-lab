@@ -1,6 +1,6 @@
 # The Origins Short Edition — director feedback, 2026-12-05
 
-Director approved George 005I short audio. Keep long 006D and George 004 intact. No changes to main game. Feedback phase complete; no film build authorized in this step.
+Director approved George 005I short audio. Keep long 006D and George 004 intact. No changes to main game. Feedback phase complete. Creator subsequently authorized the entire short-film production work package, including autonomous corrections, tests and repeated iterations.
 
 ## Branding and format
 Use canonical approved TEETER logo with characteristic tilted T everywhere the word is used as a logo, including Academy wall (flag separately for Academy team), opening, closing and signs. No small inset logo or mixed orientation. Consistent 16:9 master; check exported MP4 on phone portrait and landscape and large display. Larger legible high contrast subtitles, at most two lines, timed to George.
@@ -16,3 +16,6 @@ Fix arms/hands disappearing in bulky dresses; verify proportions separately from
 
 ## Gates
 First short low-resolution format/logo/subtitle test, targeted motion/cloth/hair tests, full low-res director preview, selected high-quality short shots, then full 720p preview before high-resolution short master. Inspect actual exported file, not just successful workflow. No main game modifications. All technical causes and fixes remain unverified. Long master remains untouched.
+
+## Creator mandate — continuous production (2026-12-05)
+Work through all authorized stages without requesting approval between routine steps. Use isolated candidates, independently diagnose and correct failures, retest and proceed. Next primary Creator review should be a complete low-resolution short film with exact approved George 005I audio, locked edit, animation, camera, timing, typography and canonical tilted-T branding. Final high-resolution render must use the same timeline, camera framing, motion and normalized layout; fix physics timestep and random seeds, compare corresponding frames and motion across output resolutions. Only pixel resolution/render fidelity may change without renewed visual approval. Escalate only concrete creative choices, actual access blockers or acrobatic questions requiring Creator expertise; show actual visual samples when available. Preserve 006D, George 004, all earlier versions and main game. Do not treat successful CI as visual approval. No claim of unattended execution merely from this mandate; verify any actual automation or running workflow independently. Current technical investigation began; no new picture candidate or render yet verified.
