@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {chromium,webkit} from 'playwright';
+const engine=process.argv[2]==='webkit'?webkit:chromium;
+const browser=await engine.launch({headless:true,args:engine===chromium?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]});
+const p=await browser.newPage({viewport:{width:402,height:874},deviceScaleFactor:1,hasTouch:true,reducedMotion:'reduce'});
+const errs=[];p.on('pageerror',e=>{errs.push(String(e));console.log('PAGE ERROR',String(e))});
+await p.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
+const wait=(fn,arg)=>p.waitForFunction(fn,arg,{timeout:120000});
+try{
+ await p.goto('http://127.0.0.1:8765/arena-074b-performance.html');
+ assert.match(await p.locator('#build67').innerText(),/074.*THREE/);
+ await p.locator('[data-orientation001=landscape]').click();assert(await p.locator('#soundStart').isEnabled());
+ await p.locator('#soundStart').click();
+ await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab?.state().ready&&!window.menuLab?.state().busy);
+ await p.locator('#settingsOpen').click();
+ // Slider input must not rebuild unrelated career/profile DOM, and unchanged cancel must not reapply scene.
+ await p.evaluate(()=>{window.__074bCounts={career:0,scene:0};const target=document.querySelector('#careerMenu');if(!target)throw Error('Missing career menu');const observer=new MutationObserver(records=>{window.__074bCounts.career+=records.length});observer.observe(target,{subtree:true,attributes:true,childList:true,characterData:true});window.__074bCareerObserver=observer;const api=document.querySelector('#stage iframe').contentWindow.menuScene,apply=api.apply;api.apply=(...args)=>{window.__074bCounts.scene++;return apply.apply(api,args)};const q=document.querySelector('#quality');q.value='50';q.dispatchEvent(new Event('input',{bubbles:true}));q.value='25';q.dispatchEvent(new Event('input',{bubbles:true}));});
+ assert.equal(await p.evaluate(()=>(window.__074bCounts.career+window.__074bCareerObserver.takeRecords().length)),0,'quality input must not refresh career');
+ await p.locator('#closeSettings').click();await wait(()=>!window.menuLab.state().settingsOpen);assert.equal(await p.evaluate(()=>window.__074bCounts.scene),0,'unchanged cancel must not reapply scene');await p.locator('#settingsOpen').click();
+ // Verify lens in both orientations before testing OFF and the existing pickers.
+ for(const viewport of [{width:402,height:874},{width:874,height:402}]){
+  await p.setViewportSize(viewport);
+  await wait(()=>document.querySelector('#settings').dataset.lens074==='on'&&document.querySelector('.lensFocus073'));
+  await p.evaluate(()=>{const d=document.querySelector('#settingsScroll074'),q=document.querySelector('#quality').closest('.setting');d.scrollTop+=q.getBoundingClientRect().top+q.getBoundingClientRect().height/2-d.getBoundingClientRect().top-d.clientHeight/2;});
+  await wait(()=>document.querySelector('.lensFocus073')?.contains(document.querySelector('#quality')));
+  await p.waitForTimeout(200);
+  const lens=await p.evaluate(()=>{const d=document.querySelector('#settingsScroll074').getBoundingClientRect(),r=document.querySelector('.lensFocus073').getBoundingClientRect(),rows=[...document.querySelectorAll('#settings .lensRow073')].filter(e=>e.getClientRects().length&&!e.closest('[inert],[hidden]')),a=document.querySelector('.lensFocus073');return {contained:r.left>=d.left-1&&r.right<=d.right+1,overlap:rows.filter(e=>e!==a).some(e=>{const b=e.getBoundingClientRect();return Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>2&&Math.min(r.right,b.right)-Math.max(r.left,b.left)>2;}),count:document.querySelectorAll('.lensFocus073').length}});
+  assert.equal(lens.count,1);assert.ok(lens.contained,'lens stays within panel');assert.ok(!lens.overlap,'lens does not overlap other settings');
+  await p.screenshot({path:'074-lens-'+viewport.width+'-'+process.argv[2]+'.png'});
+ }
+ await p.setViewportSize({width:402,height:874});
+ await p.locator('#lensToggle073').click();
+ assert.equal(await p.locator('#lensToggle073').getAttribute('aria-pressed'),'false');
+ await p.locator('#advancedToggle').click();
+ await p.locator('#artistOpen').click();
+ await p.locator('#artistHost .choiceTrigger073').first().waitFor();
+ assert.equal(await p.locator('#artistChoice072-0 option').count(),8);
+ await p.locator('#artistHost .choiceTrigger073').first().click();
+ await p.locator('#choiceItems073 button').filter({hasText:'Yeon'}).click();
+ assert.equal(await p.locator('#artistChoice072-0').inputValue(),'korea-yeon');
+ await wait(()=>document.activeElement===document.querySelector('#artistChoice072-0').nextElementSibling);
+ await p.locator('#artistBack').click();
+ await p.locator('#locationOpen072').click();
+ assert.equal(await p.locator('#locationList072 [data-location]').count(),4);
+ assert.deepEqual(await p.locator('.theme073').allTextContents(),['AROUND THE WORLD','BEYOND REALITY']);
+ await p.locator('#locationList072 [data-location=neolttwigi]').click();
+ await wait(()=>window.menuLab.state().launchPhase==='playing');
+ const origins=p.frames().find(f=>f.url().includes('neolttwigi-play-073-discovery.html'));assert(origins);
+ await origins.waitForFunction(()=>window.integratedGame.hudState().playing&&!window.integratedGame.hudState().intro,null,{timeout:90000});
+ await p.setViewportSize({width:874,height:402});
+ await origins.waitForFunction(()=>window.orientationScene001.state().landscape);
+ await p.screenshot({path:'074-origins-landscape-'+process.argv[2]+'.png'});
+ await p.locator('#gameExit').click();await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
+ await p.waitForTimeout(250);const how=await p.locator('#how68').boundingBox();assert.ok(how&&how.y>=0&&how.y+how.height<=402,'Landscape How to Play fully visible');
+ await p.setViewportSize({width:402,height:874});
+ await p.locator('#how68').click();assert(await p.locator('#academy073').isVisible());
+ await p.frameLocator('#academyFrame073').locator('#watch').waitFor({state:'visible',timeout:120000});
+ const academy=p.frames().find(f=>f.url().includes('tutorial-lab/074.html'));assert(academy);
+ await academy.waitForFunction(()=>!document.querySelector('#watch').disabled,null,{timeout:120000});assert.ok(await academy.locator('.top .brandT074').count()>0,'Academy logo uses tilted T');
+ await p.locator('#academyExit073').click();assert(!await p.locator('#academy073').isVisible());
+ await p.locator('#settingsOpen').click();await p.locator('#profile70 summary').first().click();
+ await p.locator('#global073 summary').click();assert.match(await p.locator('#global073').innerText(),/GLOBAL XP/);assert.match(await p.locator('#global073').innerText(),/Not connected/);
+ await p.screenshot({path:'074-profile-'+process.argv[2]+'.png'});
+ assert.deepEqual(errs,[]);console.log('074 integrated menu/artist/origins/orientation/academy/leaderboard smoke passed');
+}finally{await browser.close();}
