@@ -1,5 +1,8 @@
 # TEETER – START HÄR
 
+## PANU — Tribute 004 corrective candidate
+Creator authorized build after actual 003 double/triple hammer feedback and overlapping welcome controls. [004](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/panu-arena-004.html) blob 993ace18a8ffdbb9f0b649be71771d80d837fd97, restores 071D live dynamic CoG and removes legacy fixed tuck translation, stable START HERE welcome, camera choice only in-game. 003 appearance/input preserved, no main-game edits. Syntax/readback checked, [QA 47527834205](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47527834205) queued. Physical visual confirmation remains; same printed QR still routes to 003 until verification. [Checkpoint](docs/TEETER-PANU-GIFT-004.md).
+
 ## PANU — Final Tribute 003 candidate
 Creator verified printed QR and Arena 001 playable on phone; 001 Chromium/WebKit QA passed. Agreed final package with both Dynamic and Orbit. [Arena 003](https://andreasfalkswe-hue.github.io/teeter-graphics-lab/panu-arena-003.html), commit c2d7852e723141c804afaa5349ff909041396149, both cameras switchable in game, Retry, refined hair and head motion, existing physics preserved. Syntax/readback checked, [QA 47525710026](https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47525710026) Chromium and WebKit SUCCESS; direct 003 physical phone/Pages verification pending. 001 and permanent QR redirect untouched until new version verified and accepted. No intermediate 002. [Checkpoint](docs/TEETER-PANU-GIFT-003.md).
 
