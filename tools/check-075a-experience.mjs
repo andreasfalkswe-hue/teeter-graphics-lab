@@ -39,6 +39,16 @@ try{
   await p.waitForTimeout(200);
   const lens=await p.evaluate(()=>{const d=document.querySelector('#settingsScroll074').getBoundingClientRect(),r=document.querySelector('.lensFocus073').getBoundingClientRect(),rows=[...document.querySelectorAll('#settings .lensRow073')].filter(e=>e.getClientRects().length&&!e.closest('[inert],[hidden]')),a=document.querySelector('.lensFocus073');return {contained:r.left>=d.left-1&&r.right<=d.right+1,overlap:rows.filter(e=>e!==a).some(e=>{const b=e.getBoundingClientRect();return Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>2&&Math.min(r.right,b.right)-Math.max(r.left,b.left)>2;}),count:document.querySelectorAll('.lensFocus073').length}});
   assert.equal(lens.count,1);assert.ok(lens.contained,'lens stays within panel');assert.ok(!lens.overlap,'lens does not overlap other settings');
+  const touch=await p.evaluate(()=>{
+   const q=document.querySelector('#quality'),r=q.getBoundingClientRect(),b=document.querySelector('#lensTouch075'),x=r.left+r.width/2,y=r.top+r.height/2,id=807;
+   q.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',pointerId:id,clientX:x,clientY:y}));
+   q.value='37';q.dispatchEvent(new Event('input',{bubbles:true}));
+   const s=b.getBoundingClientRect(),result={visible:!b.hidden,text:b.textContent,above:s.bottom<=y-20,contained:s.left>=0&&s.right<=innerWidth&&s.top>=0&&s.bottom<=innerHeight,pointerEvents:getComputedStyle(b).pointerEvents};
+   window.dispatchEvent(new PointerEvent('pointercancel',{pointerType:'touch',pointerId:id}));
+   result.released=b.hidden;
+   q.value='25';q.dispatchEvent(new Event('input',{bubbles:true}));return result;
+  });
+  assert.deepEqual(touch,{visible:true,text:'37%',above:true,contained:true,pointerEvents:'none',released:true},'touch readout above slider without interception');
   await p.screenshot({path:'074-lens-'+viewport.width+'-'+process.argv[2]+'.png'});
  }
  await p.setViewportSize({width:402,height:874});
