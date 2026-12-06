@@ -138,8 +138,17 @@ try{
  assert.ok(await p.locator('#gameExit').isVisible());
  assert.equal(await p.evaluate(()=>window.menuLab.state().launchPhase),'playing','action panel must not interrupt session');
  await p.locator('#gameActions075').click();assert.ok(await p.locator('#gameActionPanel075').isHidden());
- await p.locator('#gameActions075').click();await p.locator('#gameExit').click();await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
+ const recordsBeforeSettings=await p.evaluate(()=>window.menuLab.state().career066.record);
+ await p.locator('#gameActions075').click();
+ assert.match(await p.locator('#gameSettings075').innerText(),/END SESSION & SETTINGS/);
+ assert.equal(await p.locator('#gameSettings075 svg').count(),1);
+ await p.locator('#gameSettings075').click();await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy&&window.menuLab.state().settingsOpen);
  assert.ok(await p.locator('#gameActionPanel075').isHidden(),'actions close on exit');
+ assert.equal(await p.evaluate(()=>window.menuLab.state().lastSession.reason),'settings');
+ assert.equal(await p.evaluate(()=>window.menuLab.state().session),null,'settings are opened only after ending session');
+ assert.deepEqual(await p.evaluate(()=>window.menuLab.state().career066.record),recordsBeforeSettings,'leaving bonus practice for settings must not change career records');
+ assert.ok(await p.locator('#quality').isVisible());
+ await p.locator('#closeSettings').click();await wait(()=>!window.menuLab.state().settingsOpen);
  await p.waitForTimeout(250);const how=await p.locator('#how68').boundingBox();assert.ok(how&&how.y>=0&&how.y+how.height<=402,'Landscape Academy fully visible');
  await p.setViewportSize({width:402,height:874});
  await p.locator('#how68').click();assert(await p.locator('#academy073').isVisible());
