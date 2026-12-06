@@ -19,7 +19,8 @@ try{
  const live=page.frames().find(f=>f.url().includes('shibuya-play-073-discovery'));assert.ok(live);
  await live.waitForFunction(()=>window.replay68?.recording()?.count>=12&&window.replayAtmosphere001.inspect().wetness>.4,null,{timeout});
  await page.screenshot({path:'evidence/editor-live.png'});
- await page.locator('#freeReplay68').tap();await wait(()=>window.replayStudio68?.state().viewer?.t>0);
+ await page.locator('#freeReplay68').tap();await wait(()=>window.replayStudio68?.state().viewer?.t>0&&window.experience075.report().replayFirstFrame?.confirmed===true);
+ const firstFrame=await page.evaluate(()=>window.experience075.report().replayFirstFrame);assert.equal(firstFrame.method,'rendered-revision');assert.ok(Number.isFinite(firstFrame.revision)&&firstFrame.elapsedMs>=0,'actual first-frame revision confirmed before revealing replay');
  const viewer=page.frames().filter(f=>f.url().includes('shibuya-play-073-discovery')).at(-1);assert.ok(viewer&&viewer!==live);
  await viewer.evaluate(()=>{window.replay68.pause(true);window.replay68.seek(0);});
  await viewer.waitForFunction(()=>window.replay68.state().renderedRevision===window.replay68.state().seekRevision,null,{timeout});

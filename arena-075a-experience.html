@@ -827,23 +827,38 @@ function r68Clock(t){const n=Math.floor(Math.max(0,t));return Math.floor(n/60)+'
 function r68Sync(){
  const st=r68ViewerAPI?.state();if(!st)return;$('seek68').value=String(st.t);$('clock68').textContent=r68Clock(st.t)+' / '+r68Clock(st.duration);$('play68').textContent=st.paused?'▶ PLAY':'Ⅱ PAUSE';
 }
+async function r68FirstFrame075(api,token){
+ const initial=api.state();
+ if(!Number.isFinite(initial.seekRevision)||!Number.isFinite(initial.renderedRevision)){
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  return token===r68ViewToken?{method:'legacy-raf',confirmed:false}:null;
+ }
+ const begin=performance.now(),revision=initial.seekRevision;
+ while(token===r68ViewToken){
+  const s=api.state();
+  if(s.seekRevision===revision&&s.renderedRevision===revision)return {method:'rendered-revision',confirmed:true,revision,elapsedMs:performance.now()-begin};
+  if(performance.now()-begin>15000)throw Error('Replay first frame not confirmed');
+  await sleep(50);
+ }
+ return null;
+}
 async function r68Watch(item){
  if(!item?.clip||$('viewer68').open)return;const token=++r68ViewToken;const i=item.environment;if(!allLocations072[i])return;
- r69Reset();r68ViewerClip=item;r68ViewerAPI=null;$('replayTitle68').textContent=allLocations072[i].name+' · '+r68Score(item);$('viewerStatus68').textContent='Loading 3D replay…';$('seek68').max=String(item.duration);$('seek68').value='0';$('clock68').textContent=r68Clock(0)+' / '+r68Clock(item.duration);$('play68').textContent='▶ PLAY';$('cam68').value=item.clip.config?.gameplayCamera==='orbit'?'orbit':'dynamic';$('speed68').value='1';$('freeHint68').hidden=true;$('viewerSave68').hidden=i>=3||!!item.saved||Number.isInteger(item.slot);
+ r69Reset();experience075.replayFirstFrame=null;r68ViewerClip=item;r68ViewerAPI=null;$('replayTitle68').textContent=allLocations072[i].name+' · '+r68Score(item);$('viewerStatus68').textContent='Loading 3D replay…';$('seek68').max=String(item.duration);$('seek68').value='0';$('clock68').textContent=r68Clock(0)+' / '+r68Clock(item.duration);$('play68').textContent='▶ PLAY';$('cam68').value=item.clip.config?.gameplayCamera==='orbit'?'orbit':'dynamic';$('speed68').value='1';$('freeHint68').hidden=true;$('viewerSave68').hidden=i>=3||!!item.saved||Number.isInteger(item.slot);
  for(const id of ['play68','restart68','seek68','cam68','speed68'])$(id).disabled=true;
  active?.contentWindow?.replay68?.suspend(true);$('viewer68').showModal();
  const f=document.createElement('iframe');f.title='Recorded 3D performance';f.style.visibility='hidden';r68ViewerFrame=f;
  try{
   const loaded=new Promise((ok,no)=>{f.onload=ok;f.onerror=()=>no(Error('Replay scene failed to load'));});
   f.src=String(item.clip.schema).startsWith('artists013:')?allLocations072[i].url:allLocations072[i].legacy;$('replayFrame68').append(f);await Promise.race([loaded,sleep(30000).then(()=>{throw Error('Replay load timed out');})]);
-  const w=f.contentWindow,start=performance.now();while(!w.teeterBooted||!w.arena49?.ready?.()){if(token!==r68ViewToken)return;if(performance.now()-start>30000)throw Error('Replay scene not ready');await sleep(100);}
+  if(token!==r68ViewToken)return;const w=f.contentWindow,start=performance.now();while(!w.teeterBooted||!w.arena49?.ready?.()){if(token!==r68ViewToken)return;if(performance.now()-start>30000)throw Error('Replay scene not ready');await sleep(100);}
   if(token!==r68ViewToken)return;
   if(!w.integratedGame.start({...item.clip.config,mode:'free',sfx:false,replayPlayback:true}))throw Error('Replay setup failed');
   if(!w.replay68.open(item.clip))throw Error('Recording incompatible with this scene');
-  r68ViewerAPI=w.replay68;$('source69').textContent=item.clip.atmos?'Original scene · recorded atmosphere · silent':'Legacy replay · atmosphere reconstructed from saved settings';$('editor69').disabled=false;r68ViewerAPI.camera($('cam68').value);r68ViewerAPI.pause(true);r68ViewerAPI.seek(0);await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));if(token!==r68ViewToken)return;f.style.visibility='visible';r68ViewerAPI.pause(false);$('viewerStatus68').textContent='';
+  r68ViewerAPI=w.replay68;$('source69').textContent=item.clip.atmos?'Original scene · recorded atmosphere · silent':'Legacy replay · atmosphere reconstructed from saved settings';r68ViewerAPI.camera($('cam68').value);r68ViewerAPI.pause(true);r68ViewerAPI.seek(0);const first=await r68FirstFrame075(r68ViewerAPI,token);if(!first||token!==r68ViewToken)return;experience075.replayFirstFrame=first;f.style.visibility='visible';r68ViewerAPI.pause(false);$('editor69').disabled=false;$('viewerStatus68').textContent='';
   for(const id of ['play68','restart68','seek68','cam68','speed68'])$(id).disabled=false;
   r68ViewerTicker=setInterval(r68Sync,80);r68Sync();
- }catch(e){if(token===r68ViewToken){$('viewerStatus68').textContent='Replay unavailable: '+e.message;f.remove();}}
+ }catch(e){if(token===r68ViewToken){experience075.replayFirstFrame={method:'failed',confirmed:false,error:String(e)};r68ViewerAPI=null;r68ViewerFrame=null;$('editor69').disabled=true;$('viewerStatus68').textContent='Replay unavailable: '+e.message;f.remove();}}
 }
 function r68Close(){
  if(r69Rec&&r69Rec.state!=='inactive'){r69Finish();$('editorStatus69').textContent='Finishing film — save before closing.';return;}if(r69Finishing)return;r69Reset();
