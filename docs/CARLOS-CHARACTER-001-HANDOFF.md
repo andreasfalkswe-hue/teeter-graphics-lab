@@ -16,3 +16,7 @@ Suggested first game prototype: three-box squeeze/hold, middle flip, timing-base
 
 ## Creator clarification — character first (2026-12-06)
 No game development or juggling mechanics yet. Focus on likeness, costume, full-body and facial inspection, manual/automatic 360-degree rotation, zoom and subtle natural motion. Candidate `menu-lab/carlos-character-002.html`, commit 259b3db62079cd3ba4f0820e9162ce18390312ff, blob 5ec100d0467b18496fdf47c2f7d0b62e7a9a8c9a. 001 preserved. Boxes hidden; demonstration replaced with gentle idle movement and static presentation poses. Face/body rotation and zoom retained. Syntax parsed and source read back; browser appearance, Pages deployment, likeness and physical phone testing outstanding. No new repository required until character approval; future gameplay planning is deferred.
+
+## Reminder gate
+Creator requests a reminder to create the separate private `carlos-cigar-box` repository when the character is accepted and we move to independent game development. Do not start game mechanics before that gate. Continue character-only iteration in the existing lab.
+Pages deployment succeeded at https://github.com/andreasfalkswe-hue/teeter-graphics-lab/actions/runs/47633539520 (head 25ce469d6c52004876fd64f6e0b4da5f183aa86d, includes 002). General TEETER character QA run 47633511301 failed at preflight HTTP-server step; integrity job skipped. This is not a Carlos browser/visual validation. Creator feedback on 002 remains next.
