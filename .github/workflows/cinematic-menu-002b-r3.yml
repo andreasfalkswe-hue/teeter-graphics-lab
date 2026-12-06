@@ -1,0 +1,92 @@
+name: Cinematic Menu 002B R3 portrait-only QA
+on:
+  push:
+    branches: ['lab/cinematic-menu-002']
+    paths: ['cinematic-menu-002b-r3/**','tools/render-cinematic-002b-r3.mjs','tools/check-cinematic-002b-r3.mjs','.github/workflows/cinematic-menu-002b-r3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [arena,city,island]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright three@0.180.0 && npx playwright install --with-deps chromium
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          node --check tools/render-cinematic-002b-r3.mjs
+          python3 -m http.server 8765 >/tmp/cinematic-r3.log 2>&1 &
+          node tools/render-cinematic-002b-r3.mjs "${{ matrix.env }}" portrait
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-r3-${{ matrix.env }}-portrait
+          path: |
+            cinematic-menu-002b-r3/media/*-portrait.mp4
+            evidence/*-portrait.json
+            evidence/*-portrait-contact.png
+          retention-days: 7
+  compare:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        browser: [chromium,webkit]
+        orientation: [landscape,portrait]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cinematic-r3-*-portrait
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47626904830
+          pattern: cinematic-002-[ai]*
+          merge-multiple: true
+          path: .r2media
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47597695086
+          pattern: cinematic-001-city-*
+          merge-multiple: true
+          path: .r2city
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright three@0.180.0 && npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          set -euo pipefail
+          cp .r2media/cinematic-menu-002/media/*-landscape.mp4 cinematic-menu-002b-r3/media/
+          cp .r2city/cinematic-menu-lab/media/city-landscape.mp4 cinematic-menu-002b-r3/media/
+          cd cinematic-menu-002b-r3/media
+          test "$(git hash-object arena-landscape.mp4)" = 9b782262c2cc94521acbde8f56cce017247059ad
+          test "$(git hash-object city-landscape.mp4)" = 89a7014ded91bc1764a1a742156409e5a87de06c
+          test "$(git hash-object island-landscape.mp4)" = f5bef88b9c8561b2cb64951885de4fcd33dff34f
+          test "$(find . -name '*.mp4' | wc -l)" -eq 6
+          cd ../..
+          cmp cinematic-menu-002/002.js cinematic-menu-002b-r3/002.js
+          cmp cinematic-menu-002/audio-002.js cinematic-menu-002b-r3/audio-002.js
+          python3 tools/prepare-cinematic-002-scenes.py
+          node --check tools/check-cinematic-002b-r3.mjs
+          python3 -m http.server 8765 >/tmp/cinematic002-r3.log 2>&1 &
+          node tools/check-cinematic-002b-r3.mjs "${{ matrix.browser }}" "${{ matrix.orientation }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cinematic-r3-qa-${{ matrix.browser }}-${{ matrix.orientation }}
+          path: evidence/
+          retention-days: 7
