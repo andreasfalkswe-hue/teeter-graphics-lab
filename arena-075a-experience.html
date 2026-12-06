@@ -706,7 +706,7 @@ $('gameExit').onclick=()=>exitGame();$('resultMenu').onclick=()=>exitGame('compl
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelVisibleGpu075(active,'backgrounded');if(session&&document.hidden){active?.contentWindow?.integratedGame?.release?.();if(timed(session.mode)&&!session.completed)void exitGame('interrupted');}});
 enter.addEventListener('click',()=>{if(!busy&&!dialog.open&&active&&!locked66())startSession62();});
 setInterval(()=>{if(prefs.showFPS&&launchPhase==='menu')$('menuFPS').textContent=active?.contentWindow?.integratedGame?.hudState?.()?.fps??'';},1000);
-function audioPrefs64(p){window.teeterMenuAudio.prefs({...p,music:!masterMuted64&&!interrupted65&&p.music,sfx:!masterMuted64&&!interrupted65&&p.sfx});}
+function audioPrefs64(p){const academyOpen=$('academy073').open;window.teeterMenuAudio.prefs({...p,music:!academyOpen&&!masterMuted64&&!interrupted65&&p.music,sfx:!academyOpen&&!masterMuted64&&!interrupted65&&p.sfx});}
 function syncSoundControls(){const p=draft||prefs,off=masterMuted64||interrupted65;for(const k of ['music','sfx']){$(k).disabled=soundToggleBusy64;$(k).setAttribute('aria-checked',String(!off&&p[k]));}$('musicVolume').disabled=off||!p.music;$('sfxVolume').disabled=off||!p.sfx;$('settingsSoundEnable').hidden=true;}
 function updateSoundButton(){const a=window.teeterMenuAudio.state(),b=$('audioUnlock'),off=masterMuted64||interrupted65;b.hidden=false;b.dataset.healthy=String(!off&&a.context==='running');b.dataset.muted=String(off);b.textContent='♪';b.setAttribute('aria-label',interrupted65&&!masterMuted64?'Restore sound':off?'Turn sound on':'Mute all sound');b.setAttribute('aria-pressed',String(!off));b.setAttribute('aria-busy',String(soundToggleBusy64));syncSoundControls();}
 function childAudio65(){return launchPhase==='playing'?active?.contentWindow?.integratedGame:null;}
@@ -969,10 +969,11 @@ window.orientationLab001={state:()=>({selected,actual:actual(),started,accessSel
 /* 073 integrations: real controls, no new score/XP storage. */
 function openAcademy073(){
  if($('academy073').open||document.body.dataset.intro!=='done'||launchPhase!=='menu'||busy||closing||dialog.open||!active)return;
- freezeOutgoing074b(active,true);$('academyFrame073').src='../tutorial-lab/074.html?embedded=1';
- $('academy073').showModal();
+ freezeOutgoing074b(active,true);$('academy073').showModal();
+ // The Academy owns its practice audio; silence only the parent menu buses.
+ audioPrefs64(prefs);$('academyFrame073').src='../tutorial-lab/074.html?embedded=1';
 }
-function closeAcademy073(){if(!$('academy073').open)return;$('academyFrame073').src='about:blank';$('academy073').close();freezeOutgoing074b(active,false);$('how68').focus({preventScroll:true});}
+function closeAcademy073(){if(!$('academy073').open)return;$('academyFrame073').src='about:blank';$('academy073').close();audioPrefs64(prefs);freezeOutgoing074b(active,false);$('how68').focus({preventScroll:true});}
 $('academyExit073').onclick=closeAcademy073;
 $('academy073').addEventListener('cancel',e=>{e.preventDefault();closeAcademy073()});
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('academyFrame073').contentWindow&&e.data?.type==='teeter-academy-exit-073')closeAcademy073()});
