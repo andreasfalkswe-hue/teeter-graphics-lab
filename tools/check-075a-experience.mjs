@@ -15,6 +15,25 @@ try{
  assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.readyMs>=a.atmosphereMs&&a.frameIntervals.length===2&&a.frameIntervals.every(Number.isFinite)}),'scene frame readiness telemetry');
  assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.gpu?.method==='webgl2-fence'&&a.gpu.completed===true&&a.gpu.polls>=1&&Number.isFinite(a.gpu.elapsedMs)&&a.gpuReadyMs>=a.atmosphereMs&&a.readyMs>=a.gpuReadyMs;}),'preview GPU completion is verified before readiness');
  assert.equal(await p.locator('#stage iframe').getAttribute('data-frozen074b'),'false','preview resumes after draining GPU queue');
+ // Inject an actual failed preview transition; the current scene must remain playable.
+ const failedPreview=await p.evaluate(async()=>{
+  const f=document.querySelector('#stage iframe'),original=f.animate;
+  f.animate=()=>{throw Error('QA prior preview failure');};
+  try{return await window.menuLab.select(1,1);}finally{f.animate=original;}
+ });
+ assert.equal(failedPreview,false);
+ assert.match(await p.evaluate(()=>window.menuLab.state().lastError),/QA prior preview failure/);
+ assert.equal(await p.evaluate(()=>window.menuLab.state().index),0);
+ await p.locator('#enter').click();
+ await wait(()=>window.menuLab.state().launchPhase==='playing');
+ assert.match(await p.evaluate(()=>window.menuLab.state().lastError),/QA prior preview failure/,'old preview failure must be present before successful return');
+ await p.locator('#gameActions075').click();
+ await p.locator('#gameSettings075').click();
+ await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy&&window.menuLab.state().settingsOpen);
+ assert.equal(await p.evaluate(()=>window.menuLab.state().lastError),null,'successful current exit clears stale failure');
+ assert.equal(await p.evaluate(()=>window.menuLab.state().lastSession.reason),'settings');
+ await p.locator('#closeSettings').click();
+ await wait(()=>!window.menuLab.state().settingsOpen);
  const pairNames=await p.locator('#menuArtists075 span').allTextContents();
  assert.deepEqual(pairNames,['Original Man','Original Woman']);
  await p.locator('#menuArtists075').click();

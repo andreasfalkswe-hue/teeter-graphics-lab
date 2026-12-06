@@ -645,12 +645,14 @@ function complete62(p){
  resultTimers.push(setTimeout(()=>{$('resultXPBar66').style.width=xpAfter.pct+'%';$('resultXPText66').textContent=xpAfter.level.toUpperCase()+' · '+award.next.xp+' XP'+(xpAfter.target>award.next.xp?' / '+xpAfter.target:'')+(stored?'':' · NOT SAVED');},1100));
 }
 async function exitGame(reason='exit'){
- if(launchPhase!=='playing'||!session)return;closeGameActions075();
+ if(launchPhase!=='playing'||!session)return false;closeGameActions075();
+ lastError=null;let returned=false;
  const f=active,i=index;lastSession={...sessionState(),reason};clearInterval(sessionTimer);sessionTimer=null;session=null;r68Pending=null;clearResultTimers();$('result62').hidden=true;$('freeReplay68').hidden=true;$('performanceHUD').hidden=true;$('gameRetry').hidden=true;document.body.dataset.timed='false';
  launchPhase='return';document.body.dataset.session='return';const t=$('launchToast');t.textContent=reason==='interrupted'?'PERFORMANCE INTERRUPTED':'RETURNING TO MENU';t.classList.add('show');
- try{f.contentWindow.integratedGame.stop();if(bonusLocation072){bonusLocation072=null;f.remove();active=null;const core=await load(i);active=core;core.style.opacity='1';apply(true);labels();}else{f.contentWindow.menuScene.apply(scenePrefs(i));await waitMenuAtmosphere(f,i);}await sleep(150);}
+ try{f.contentWindow.integratedGame.stop();if(bonusLocation072){bonusLocation072=null;f.remove();active=null;const core=await load(i);active=core;core.style.opacity='1';apply(true);labels();}else{f.contentWindow.menuScene.apply(scenePrefs(i));await waitMenuAtmosphere(f,i);}await sleep(150);returned=true;}
  catch(e){lastError=String(e);state.textContent='Menu return failed · reload';}
  finally{setAdvanced(false);showPane('main');launchPhase='menu';document.body.dataset.session='menu';t.classList.remove('show');$('settingsOpen').inert=false;setBusy(false);}
+ return returned;
 }
 function startSession62(){
  if((!bonusLocation072&&locked66())||!active||dialog.open)return;closeGameActions075();
@@ -665,7 +667,7 @@ function closeGameActions075(){const panel=$('gameActionPanel075');panel.hidden=
 $('gameActions075').onclick=()=>{if(launchPhase!=='playing'||!session||session.completed)return;const panel=$('gameActionPanel075');if(!panel.hidden){closeGameActions075();return;}$('gameSettingsLabel075').textContent=timed(session.mode)?'END RUN & SETTINGS':'END SESSION & SETTINGS';panel.hidden=false;$('gameActions075').setAttribute('aria-expanded','true');};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gameActionPanel075').hidden){closeGameActions075();$('gameActions075').focus({preventScroll:true});}});
 $('freeReplay68').addEventListener('click',closeGameActions075);
-$('gameSettings075').onclick=async()=>{if(launchPhase!=='playing'||!session||session.completed)return;await exitGame('settings');if(launchPhase==='menu'&&!busy&&active&&!lastError)openSettings075(false);};
+$('gameSettings075').onclick=async()=>{if(launchPhase!=='playing'||!session||session.completed)return;const returned=await exitGame('settings');if(returned&&launchPhase==='menu'&&!busy&&active)openSettings075(false);};
 $('gameExit').onclick=()=>exitGame();$('resultMenu').onclick=()=>exitGame('complete');$('gameRetry').onclick=$('resultRetry').onclick=retry62;
 document.addEventListener('visibilitychange',()=>{if(session&&document.hidden){active?.contentWindow?.integratedGame?.release?.();if(timed(session.mode)&&!session.completed)void exitGame('interrupted');}});
 enter.addEventListener('click',()=>{if(!busy&&!dialog.open&&active&&!locked66())startSession62();});
