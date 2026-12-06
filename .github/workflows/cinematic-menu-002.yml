@@ -1,0 +1,51 @@
+name: Cinematic Menu 002 single mode QA
+on:
+  push:
+    branches: ['lab/cinematic-menu-002']
+    paths: ['cinematic-menu-002/**','tools/render-cinematic-002.mjs','tools/check-cinematic-002.mjs','tools/prepare-cinematic-002-scenes.py','.github/workflows/cinematic-menu-002.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        browser: [chromium,webkit]
+        orientation: [landscape,portrait]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47626904830
+          pattern: cinematic-002-[ai]*
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47597695086
+          pattern: cinematic-001-city-*
+          path: .city001
+          merge-multiple: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright three@0.180.0 && npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          cp .city001/cinematic-menu-lab/media/city-*.mp4 cinematic-menu-002/media/
+          test "$(find cinematic-menu-002/media -name '*.mp4' | wc -l)" -eq 6
+          python3 tools/prepare-cinematic-002-scenes.py
+          node --check tools/check-cinematic-002.mjs
+          python3 -m http.server 8765 >/tmp/cinematic002.log 2>&1 &
+          node tools/check-cinematic-002.mjs "${{ matrix.browser }}" "${{ matrix.orientation }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cinematic-002-qa-${{ matrix.browser }}-${{ matrix.orientation }}
+          path: evidence/
+          retention-days: 7
