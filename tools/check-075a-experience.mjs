@@ -69,9 +69,17 @@ try{
  // Verify lens in both orientations before testing OFF and the existing pickers.
  for(const viewport of [{width:402,height:874},{width:874,height:402}]){
   await p.setViewportSize(viewport);
-  await wait(()=>document.querySelector('#settings').dataset.lens074==='on'&&document.querySelector('.lensFocus073'));
-  await p.evaluate(()=>{const d=document.querySelector('#settingsScroll074'),q=document.querySelector('#quality').closest('.setting');d.scrollTop+=q.getBoundingClientRect().top+q.getBoundingClientRect().height/2-d.getBoundingClientRect().top-d.clientHeight/2;});
-  await wait(()=>document.querySelector('.lensFocus073')?.contains(document.querySelector('#quality')));
+  await wait(v=>innerWidth===v.width&&innerHeight===v.height&&document.documentElement.dataset.orientation001===(v.width>v.height?'landscape':'portrait')&&document.querySelector('#settings').dataset.lens074==='on'&&document.querySelector('.lensFocus073'),viewport);
+  // Allow the resize observer and lens spacer layout to settle before centering.
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  let centered=false;
+  for(let attempt=0;attempt<5&&!centered;attempt++){
+   await p.evaluate(()=>{const d=document.querySelector('#settingsScroll074'),q=document.querySelector('#quality').closest('.setting');d.scrollTop+=q.getBoundingClientRect().top+q.getBoundingClientRect().height/2-d.getBoundingClientRect().top-d.clientHeight/2;});
+   await p.waitForTimeout(200);
+   centered=await p.evaluate(()=>!!document.querySelector('.lensFocus073')?.contains(document.querySelector('#quality')));
+  }
+  const lensCenterDiagnostic=await p.evaluate(()=>{const d=document.querySelector('#settingsScroll074'),q=document.querySelector('#quality').closest('.setting'),f=document.querySelector('.lensFocus073');return {viewport:[innerWidth,innerHeight],scroll:[d.scrollTop,d.scrollHeight,d.clientHeight],quality:q.getBoundingClientRect().toJSON(),focus:f?.getBoundingClientRect().toJSON(),focusText:f?.textContent.slice(0,120),pad:document.querySelector('#lensPadTop074').offsetHeight};});
+  assert.ok(centered,'quality lens must focus after scrolling: '+JSON.stringify(lensCenterDiagnostic));
   await p.waitForTimeout(200);
   const lens=await p.evaluate(()=>{const d=document.querySelector('#settingsScroll074').getBoundingClientRect(),r=document.querySelector('.lensFocus073').getBoundingClientRect(),rows=[...document.querySelectorAll('#settings .lensRow073')].filter(e=>e.getClientRects().length&&!e.closest('[inert],[hidden]')),a=document.querySelector('.lensFocus073');return {contained:r.left>=d.left-1&&r.right<=d.right+1,overlap:rows.filter(e=>e!==a).some(e=>{const b=e.getBoundingClientRect();return Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>2&&Math.min(r.right,b.right)-Math.max(r.left,b.left)>2;}),count:document.querySelectorAll('.lensFocus073').length}});
   assert.equal(lens.count,1);assert.ok(lens.contained,'lens stays within panel');assert.ok(!lens.overlap,'lens does not overlap other settings');

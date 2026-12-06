@@ -983,7 +983,10 @@ function measureLens074(){
  const raw=next.map(row=>({row,y:offset(row)-base+row.offsetHeight/2,h:row.offsetHeight})).sort((a,b)=>a.y-b.y);
  const topPad=raw.length?Math.max(0,Math.ceil(half-raw[0].y)):0,bottomPad=raw.length?Math.max(0,Math.ceil(half-(content.offsetHeight-raw.at(-1).y))):0;
  $('lensPadTop074').style.height=topPad+'px';$('lensPadBottom074').style.height=bottomPad+'px';
- lensGeometry074=raw.map(g=>({...g,y:g.y+topPad}));
+ // Measure final scroll coordinates after both spacers have been applied.
+ // Do not assume the previous content origin survives a viewport resize.
+ const scrollBase=offset(sc)+sc.clientTop;
+ lensGeometry074=raw.map(g=>({...g,y:offset(g.row)-scrollBase+g.row.offsetHeight/2,h:g.row.offsetHeight}));
  lensDirty074=false;
 }
 function scanLens073(){lensTick073=0;const on=!!(dialog.open&&draft?.smartLens);dialog.dataset.lens074=on?'on':'off';if(!on){hideLensTouch075();clearLens073();lensDirty074=true;$('lensPadTop074').style.height='0px';$('lensPadBottom074').style.height='0px';return;}
@@ -1037,7 +1040,7 @@ window.addEventListener('resize',hideLensTouch075);
 dialog.addEventListener('close',hideLensTouch075);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hideLensTouch075();});
 function releaseLens073(){if($('choice073').open)return;lensLocked073=null;scheduleLens073()}
-window.addEventListener('pointerup',releaseLens073);window.addEventListener('pointercancel',releaseLens073);window.addEventListener('blur',releaseLens073);$('settingsScroll074').addEventListener('scroll',scheduleLens073,{passive:true});window.addEventListener('resize',()=>{lensDirty074=true;scheduleLens073()});new ResizeObserver(()=>{lensDirty074=true;scheduleLens073()}).observe($('settingsScroll074'));
+window.addEventListener('pointerup',releaseLens073);window.addEventListener('pointercancel',releaseLens073);window.addEventListener('blur',releaseLens073);$('settingsScroll074').addEventListener('scroll',scheduleLens073,{passive:true});window.addEventListener('resize',()=>{if(!$('choice073').open)lensLocked073=null;lensDirty074=true;scheduleLens073()});new ResizeObserver(()=>{lensDirty074=true;scheduleLens073()}).observe($('settingsScroll074'));
 function syncPicker073(select){if(!select?.isConnected)return;let b=select.nextElementSibling;if(!b?.classList.contains('choiceTrigger073')){b=document.createElement('button');b.type='button';b.className='choiceTrigger073';b.setAttribute('aria-haspopup','dialog');b.onclick=()=>openPicker073(select,b);select.after(b);select.hidden=true;select.tabIndex=-1;}const label=select.selectedOptions[0]?.textContent??'SELECT';if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-label',(select.getAttribute('aria-label')||'Select')+': '+b.textContent);}
 function openPicker073(select,b){choiceSource073=select;choiceTrigger073=b;lensLocked073=row073(b);scheduleLens073();$('choiceTitle073').textContent=select.getAttribute('aria-label')||'SELECT OPTION';const host=$('choiceItems073');host.replaceChildren();let group=null;for(const o of select.options){const g=o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:null;if(g&&g!==group){group=g;const h=document.createElement('div');h.className='choiceGroup073';h.textContent=g;host.append(h);}const x=document.createElement('button');x.type='button';x.className='choiceButton073';x.textContent=o.textContent;x.disabled=o.disabled;x.setAttribute('aria-pressed',String(o.selected));x.onclick=()=>{select.value=o.value;$('choice073').close();select.dispatchEvent(new Event('change',{bubbles:true}));syncPicker073(select);};host.append(x);}$('choice073').showModal();b.setAttribute('aria-expanded','true');}
 $('choiceCancel073').onclick=()=>$('choice073').close();$('choice073').addEventListener('close',()=>{if(choiceTrigger073?.isConnected){choiceTrigger073.setAttribute('aria-expanded','false');choiceTrigger073.focus({preventScroll:true})}else if(choiceSource073?.id){focusAfterChoice073=choiceSource073.id;queueSync073()}choiceSource073=choiceTrigger073=null;lensLocked073=null;scheduleLens073()});
