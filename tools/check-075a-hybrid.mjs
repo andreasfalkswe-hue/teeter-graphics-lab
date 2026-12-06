@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {chromium,webkit} from 'playwright';
+const engine=process.argv[2]==='webkit'?webkit:chromium;
+const browser=await engine.launch({headless:true,args:engine===chromium?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]});
+try {
+ const p=await browser.newPage({viewport:{width:874,height:402},hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});
+ const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+ await p.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
+ await p.addInitScript(()=>{if(window===top){localStorage.setItem('teeter.academy.v1',JSON.stringify({'["PLAYER"]':{'lesson:1':true}}));}});
+ await p.goto('http://127.0.0.1:8765/arena-075a-experience.html');
+ await p.locator('#betaAccess075').click();
+ await p.locator('button[data-orientation001=landscape]').click();
+ await p.waitForFunction(()=>window.menuLab?.state().intro==='done'&&window.menuLab?.state().ready&&!window.menuLab?.state().busy,null,{timeout:120000});
+ const before=await p.evaluate(()=>({prefs:window.menuLab.state().preferences,stars:localStorage.getItem('teeter.academy.v1')}));
+ const open=async()=>{await p.locator('#how68').click();const f=p.frameLocator('#academyFrame073');await f.locator('#watch').waitFor({state:'visible',timeout:120000});const child=p.frames().find(f=>f.url().includes('tutorial-lab/075a-009c.html'));assert(child);await child.waitForFunction(()=>!document.querySelector('#watch').disabled,null,{timeout:30000});assert.equal(await p.locator('#stage iframe').getAttribute('data-frozen074b'),'true');assert.equal(await p.evaluate(()=>window.teeterMenuAudio.state().musicGain),0);assert.equal(await p.evaluate(()=>window.teeterMenuAudio.state().sfxGain),0);return child;};
+ const noHall=()=>assert.equal(p.frames().filter(f=>f.url().includes('tutorial-hall-play')).length,0);
+ const closed=async()=>{await p.locator('#academy073').waitFor({state:'hidden',timeout:10000});assert.equal(await p.locator('#academyFrame073').getAttribute('src'),'about:blank');assert.equal(await p.locator('#stage iframe').getAttribute('data-frozen074b'),'false');noHall();const after=await p.evaluate(()=>({prefs:window.menuLab.state().preferences,stars:localStorage.getItem('teeter.academy.v1')}));assert.deepEqual(after,before);};
+ let child=await open();assert.equal(await child.locator('#select option').count(),4);assert.equal(await child.locator('#trick option').count(),11);assert.match(await child.locator('#stars').innerText(),/Lesson completed/);noHall();
+ await child.locator('#watch').click();await child.waitForFunction(()=>{const v=document.querySelector('#coachFilm009');return !v.hidden&&!v.paused&&v.currentTime>0&&v.currentSrc.endsWith('/coach-009-height-rhythm.mp4');},null,{timeout:30000});noHall();
+ await p.setViewportSize({width:402,height:874});await child.waitForFunction(()=>matchMedia('(orientation: portrait)').matches,null,{timeout:10000});noHall();
+ await p.setViewportSize({width:874,height:402});await child.waitForFunction(()=>matchMedia('(orientation: landscape)').matches,null,{timeout:10000});noHall();
+ await child.locator('#try').click();await child.waitForFunction(()=>document.querySelector('#heading').textContent==='YOUR TURN',null,{timeout:120000});
+ assert.ok(await child.locator('#coachFilm009').evaluate(v=>v.paused&&v.hidden&&!v.hasAttribute('src')));
+ const hall=p.frames().find(f=>f.url().includes('tutorial-hall-play-074.html'));assert(hall);
+ assert.equal(await hall.evaluate(()=>window.tutorial003.coachSpeed()),1);
+ await child.locator('#back').click();await closed();
+ child=await open();await child.locator('#watch').click();await child.waitForFunction(()=>document.querySelector('#coachFilm009').currentTime>0,null,{timeout:30000});noHall();
+ await p.locator('#academyExit073').click();await closed();assert.deepEqual(errors,[]);
+ console.log('075 embedded 009C: approved film, practice, rotations, retained stars, audio isolation and both exit paths passed');
+}finally{await browser.close();}

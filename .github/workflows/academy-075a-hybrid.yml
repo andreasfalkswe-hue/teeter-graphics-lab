@@ -1,0 +1,37 @@
+name: 075A approved hybrid Academy integration
+on:
+  push:
+    branches: ['lab/075-experience']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd tutorial-lab/media-075a-009c
+          test "$(find . -maxdepth 1 -name '*.mp4' -type f | wc -l)" -eq 15
+          test "$(wc -l < ../075a-009c-media.sha256)" -eq 15
+          sha256sum -c ../075a-009c-media.sha256
+  embedded:
+    needs: media
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd tutorial-lab/media-075a-009c && sha256sum -c ../075a-009c-media.sha256
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright three@0.180.0
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          node --check tools/check-075a-hybrid.mjs
+          python3 -m http.server 8765 >/tmp/hybrid075a.log 2>&1 &
+          node tools/check-075a-hybrid.mjs ${{ matrix.engine }}
