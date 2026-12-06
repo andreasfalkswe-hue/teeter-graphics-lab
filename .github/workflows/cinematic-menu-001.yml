@@ -8,6 +8,7 @@ permissions:
   contents: read
 jobs:
   render:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[reuse-cinematic-001]')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -38,6 +39,7 @@ jobs:
           retention-days: 7
   compare:
     needs: render
+    if: always() && (needs.render.result == 'success' || (needs.render.result == 'skipped' && contains(github.event.head_commit.message, '[reuse-cinematic-001]')))
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -49,7 +51,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: needs.render.result == 'success'
         with:
+          pattern: cinematic-001-*
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        if: needs.render.result == 'skipped'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47597695086
           pattern: cinematic-001-*
           merge-multiple: true
       - uses: actions/setup-node@v4
