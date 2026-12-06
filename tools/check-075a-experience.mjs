@@ -10,7 +10,16 @@ const wait=(fn,arg)=>p.waitForFunction(fn,arg,{timeout:120000});
 try{
  await p.goto('http://127.0.0.1:8765/arena-075a-experience.html');
  assert.match(await p.locator('#build67').innerText(),/075A.*THREE/);
- assert.equal(await p.locator('#soundStart').isVisible(),false);await p.locator('[data-orientation001=landscape]').click();
+ assert.equal(await p.locator('#soundStart').isVisible(),false);
+ await p.locator('#betaAccess075').waitFor({state:'visible'});
+ assert.ok(await p.locator('#creatorAccess075').isDisabled(),'public candidate must not enable Creator access');
+ assert.ok(await p.locator('#orientationChoice001').isHidden(),'test mode selected before orientation');
+ assert.equal(await p.locator('#stage iframe').count(),0,'no scene loaded before access choice');
+ await p.evaluate(()=>document.querySelector('[data-orientation001=landscape]').click());
+ assert.equal(await p.locator('#stage iframe').count(),0,'hidden orientation cannot bypass access gate');
+ await p.locator('#betaAccess075').click();
+ assert.equal(await p.locator('#betaAccess075').getAttribute('aria-pressed'),'true');
+ await p.locator('[data-orientation001=landscape]').click();
  await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab?.state().ready&&!window.menuLab?.state().busy);
  assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.readyMs>=a.atmosphereMs&&a.frameIntervals.length===2&&a.frameIntervals.every(Number.isFinite)}),'scene frame readiness telemetry');
  assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.gpu?.method==='webgl2-fence'&&a.gpu.completed===true&&a.gpu.polls>=1&&Number.isFinite(a.gpu.elapsedMs)&&a.gpuReadyMs>=a.atmosphereMs&&a.readyMs>=a.gpuReadyMs;}),'preview GPU completion is verified before readiness');

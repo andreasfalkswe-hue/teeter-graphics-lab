@@ -8,7 +8,7 @@ await page.route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',route=>{const r
 try{
  // Synthetic unlocked QA profile, in this isolated localhost browser only; never modify real player data.
  await page.addInitScript(()=>{if(window!==top||localStorage.getItem('ra001.editor.seed'))return;localStorage.setItem('ra001.editor.seed','1');localStorage.setItem('teeter.careerTest071.profile',JSON.stringify({playerName:'tester'}));localStorage.setItem('teeter.careerTest071.players',JSON.stringify({tester:{xp:3500,completed:8,pb:{arena:2},top:{}}}));});
- await page.goto('http://127.0.0.1:8765/arena-075a-experience.html');await page.locator('button[data-orientation001=portrait]').tap({timeout});
+ await page.goto('http://127.0.0.1:8765/arena-075a-experience.html');await page.locator('#betaAccess075').tap({timeout});await page.locator('button[data-orientation001=portrait]').tap({timeout});
  await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab.state().ready&&!window.menuLab.state().busy);
  await page.locator('#mode button[data-mode="free"]').tap();await page.locator('#dots button').nth(1).tap();
  try{await wait(()=>window.menuLab.state().index===1&&!window.menuLab.state().busy&&window.menuLab.state().ready);}catch(e){const diagnostic=await page.evaluate(()=>({state:window.menuLab?.state(),readiness:window.experience075?.report()}));fs.writeFileSync('evidence/editor-transition-failure.json',JSON.stringify(diagnostic,null,2));console.error('EDITOR TRANSITION FAILURE',JSON.stringify(diagnostic));throw e;}
