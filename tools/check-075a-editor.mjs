@@ -22,6 +22,19 @@ try{
  await page.locator('#freeReplay68').tap();await wait(()=>window.replayStudio68?.state().viewer?.t>0&&window.experience075.report().replayFirstFrame?.confirmed===true);
  const firstFrame=await page.evaluate(()=>window.experience075.report().replayFirstFrame);assert.equal(firstFrame.method,'rendered-revision');assert.ok(Number.isFinite(firstFrame.revision)&&firstFrame.elapsedMs>=0,'actual first-frame revision confirmed before revealing replay');
  const viewer=page.frames().filter(f=>f.url().includes('shibuya-play-073-discovery')).at(-1);assert.ok(viewer&&viewer!==live);
+ // End-of-clip Play must restart rather than pause an already-ended replay.
+ await viewer.evaluate(()=>{const api=window.replay68;api.pause(true);api.seek(api.state().duration);});
+ await wait(()=>document.querySelector('#play68').getAttribute('aria-label')==='Replay from beginning');
+ await page.locator('#play68').tap();
+ await wait(()=>{const s=window.replayStudio68.state().viewer;return s&&!s.paused&&s.t<s.duration;});
+ await wait(()=>document.querySelector('#play68').getAttribute('aria-label')==='Pause replay');
+ await page.locator('#play68').tap();
+ await wait(()=>window.replayStudio68.state().viewer?.paused);
+ assert.equal(await page.locator('#play68').getAttribute('aria-label'),'Play replay');
+ // Repeated paused updates should not replace clock or play-button text nodes.
+ await page.evaluate(()=>{const nodes=['clock68','play68'].map(id=>document.getElementById(id));window.__replayIdleMutations075=0;window.__replayIdleObserver075=new MutationObserver(records=>window.__replayIdleMutations075+=records.length);for(const n of nodes)window.__replayIdleObserver075.observe(n,{childList:true,characterData:true,subtree:true});});
+ await page.waitForTimeout(360);
+ assert.equal(await page.evaluate(()=>{const n=window.__replayIdleMutations075+window.__replayIdleObserver075.takeRecords().length;window.__replayIdleObserver075.disconnect();return n;}),0,'paused replay avoids redundant text updates');
  await viewer.evaluate(()=>{window.replay68.pause(true);window.replay68.seek(0);});
  await viewer.waitForFunction(()=>window.replay68.state().renderedRevision===window.replay68.state().seekRevision,null,{timeout});
  const first=await viewer.evaluate(()=>window.replayAtmosphere001.inspect());assert.ok(first.wetness>.015,'recorded storm must be present in replay');

@@ -825,7 +825,13 @@ async function r68Finish(r,award){
 }
 function r68Clock(t){const n=Math.floor(Math.max(0,t));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 function r68Sync(){
- const st=r68ViewerAPI?.state();if(!st)return;$('seek68').value=String(st.t);$('clock68').textContent=r68Clock(st.t)+' / '+r68Clock(st.duration);$('play68').textContent=st.paused?'▶ PLAY':'Ⅱ PAUSE';
+ const st=r68ViewerAPI?.state();if(!st)return;
+ const seek=$('seek68'),clock=$('clock68'),play=$('play68'),ended=st.t>=st.duration,canPlay=st.paused||ended;
+ const position=String(st.t),time=r68Clock(st.t)+' / '+r68Clock(st.duration),label=ended?'↺ REPLAY':canPlay?'▶ PLAY':'Ⅱ PAUSE',accessible=ended?'Replay from beginning':canPlay?'Play replay':'Pause replay';
+ if(Number(seek.value)!==Number(position))seek.value=position;
+ if(clock.textContent!==time)clock.textContent=time;
+ if(play.textContent!==label)play.textContent=label;
+ if(play.getAttribute('aria-label')!==accessible)play.setAttribute('aria-label',accessible);
 }
 async function r68FirstFrame075(api,token){
  const initial=api.state();
@@ -844,7 +850,7 @@ async function r68FirstFrame075(api,token){
 }
 async function r68Watch(item){
  if(!item?.clip||$('viewer68').open)return;const token=++r68ViewToken;const i=item.environment;if(!allLocations072[i])return;
- r69Reset();experience075.replayFirstFrame=null;r68ViewerClip=item;r68ViewerAPI=null;$('replayTitle68').textContent=allLocations072[i].name+' · '+r68Score(item);$('viewerStatus68').textContent='Loading 3D replay…';$('seek68').max=String(item.duration);$('seek68').value='0';$('clock68').textContent=r68Clock(0)+' / '+r68Clock(item.duration);$('play68').textContent='▶ PLAY';$('cam68').value=item.clip.config?.gameplayCamera==='orbit'?'orbit':'dynamic';$('speed68').value='1';$('freeHint68').hidden=true;$('viewerSave68').hidden=i>=3||!!item.saved||Number.isInteger(item.slot);
+ r69Reset();experience075.replayFirstFrame=null;r68ViewerClip=item;r68ViewerAPI=null;$('replayTitle68').textContent=allLocations072[i].name+' · '+r68Score(item);$('viewerStatus68').textContent='Loading 3D replay…';$('seek68').max=String(item.duration);$('seek68').value='0';$('clock68').textContent=r68Clock(0)+' / '+r68Clock(item.duration);$('play68').textContent='▶ PLAY';$('play68').setAttribute('aria-label','Play replay');$('cam68').value=item.clip.config?.gameplayCamera==='orbit'?'orbit':'dynamic';$('speed68').value='1';$('freeHint68').hidden=true;$('viewerSave68').hidden=i>=3||!!item.saved||Number.isInteger(item.slot);
  for(const id of ['play68','restart68','seek68','cam68','speed68'])$(id).disabled=true;
  active?.contentWindow?.replay68?.suspend(true);$('viewer68').showModal();
  const f=document.createElement('iframe');f.title='Recorded 3D performance';f.style.visibility='hidden';r68ViewerFrame=f;
@@ -866,7 +872,7 @@ function r68Close(){
 }
 $('viewer68').addEventListener('cancel',e=>{e.preventDefault();r68Close();});
 $('closeViewer68').onclick=r68Close;
-$('play68').onclick=()=>{const p=r68ViewerAPI?.state();if(p){if(p.t>=p.duration)r68ViewerAPI.seek(0);r68ViewerAPI.pause(!p.paused);r68Sync();}};
+$('play68').onclick=()=>{const p=r68ViewerAPI?.state();if(p){if(p.t>=p.duration){r68ViewerAPI.seek(0);r68ViewerAPI.pause(false);}else r68ViewerAPI.pause(!p.paused);r68Sync();}};
 $('restart68').onclick=()=>{r68ViewerAPI?.seek(0);r68Sync();};
 $('seek68').oninput=e=>{r68ViewerAPI?.seek(Number(e.target.value));r68Sync();};
 $('cam68').onchange=e=>{r68ViewerAPI?.camera(e.target.value);$('freeHint68').hidden=e.target.value!=='free';};
