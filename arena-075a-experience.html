@@ -399,7 +399,7 @@ let index=0,active=null,busy=true,transitions=0,lastDirection=0,lastError=null,g
 function labels(){document.getElementById('name').textContent=envs[index].name;enter.textContent=envs[index].enter;dots.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));document.querySelector('#name').style.color=envs[index].accent;updateCareer66();}
 function setBusy(v){busy=v;selector.dataset.busy=String(v);for(const b of selector.querySelectorAll('.arrow,#dots button,#enter'))b.disabled=v;enter.setAttribute('aria-disabled',String(v));updateCareer66();}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
-const experience075={loads:[],settingsSuspended:false};
+const experience075={loads:[],launches:[],settingsSuspended:false};
 window.experience075={report:()=>structuredClone(experience075)};
 function sceneFrames075(w){return new Promise((ok,no)=>{const stamps=[];const timer=setTimeout(()=>no(Error('Scene frame readiness timeout')),15000);const tick=t=>{stamps.push(t);if(stamps.length<3)w.requestAnimationFrame(tick);else{clearTimeout(timer);ok(stamps.slice(1).map((t,i)=>t-stamps[i]));}};w.requestAnimationFrame(tick);});}
 // All inherited 073 scenes create a single Three.js WebGL2 renderer and prepend its canvas.
@@ -600,10 +600,19 @@ function clearResultTimers(){resultTimers.forEach(clearTimeout);resultTimers=[];
 function sessionState(){return session?{mode:session.mode,bonus:session.bonus??null,playerName:session.playerName,elapsed:session.elapsed,scoreCalls63:session.scoreCalls63??0,remaining:timed(session.mode)?Math.max(0,60-session.elapsed):null,game:active?.contentWindow?.integratedGame?.state?.()??null,result:session.result??null}:null;}
 const hudCache63=new Map();
 function hud63(id,prop,value){const k=id+'|'+prop;if(hudCache63.get(k)===value)return;hudCache63.set(k,value);const el=$(id);if(prop.startsWith('style.'))el.style[prop.slice(6)]=value;else el[prop]=value;}
+function finishLaunchSample075(reason){const m=session?.launchMetric075;if(m&&['awaiting-countdown','sampling'].includes(m.status)){m.status='interrupted';m.reason=reason;}}
 function refreshSession(){
  if(!session||launchPhase!=='playing'||session.completed||$('viewer68').open)return;
  const game=active?.contentWindow?.integratedGame?.hudState?.(session.events63?.length??-1);if(!game?.playing)return;
  const now=performance.now(),dt=Math.max(0,(now-session.last)/1000);session.last=now;
+ const metric=session.launchMetric075;
+ if(metric&&metric.status==='awaiting-countdown'&&!game.intro){
+  metric.postCountdownObservedMs=now-metric.begin;metric.status='sampling';
+  // HUD state and RAF observations are measurements, not shader or input-readiness proof.
+  const frame=active;void sceneFrames075(frame.contentWindow).then(intervals=>{
+   if(metric.status!=='sampling')return;metric.postCountdownFrameIntervals=intervals;metric.sampleCompletedMs=performance.now()-metric.begin;metric.status='observed';
+  }).catch(error=>{if(metric.status==='sampling'){metric.status='sample-failed';metric.error=String(error);}});
+ }
  const p=game.performance62,tm=timed(session.mode);session.elapsed=tm?(p?.elapsed??0):session.elapsed+(!game.intro?dt:0);
  hud63('gameMode','hidden',!prefs.showSession||tm);hud63('gameTime','hidden',true);hud63('gameJumps','hidden',!prefs.showSession||tm);hud63('gameMode','textContent','FREE MODE');hud63('gameJumps','textContent',game.count+' JUMPS');
  if(prefs.showFPS)hud63('gameFPS','textContent',game.fps??'');
@@ -645,7 +654,7 @@ function complete62(p){
  resultTimers.push(setTimeout(()=>{$('resultXPBar66').style.width=xpAfter.pct+'%';$('resultXPText66').textContent=xpAfter.level.toUpperCase()+' · '+award.next.xp+' XP'+(xpAfter.target>award.next.xp?' / '+xpAfter.target:'')+(stored?'':' · NOT SAVED');},1100));
 }
 async function exitGame(reason='exit'){
- if(launchPhase!=='playing'||!session)return false;closeGameActions075();
+ if(launchPhase!=='playing'||!session)return false;closeGameActions075();finishLaunchSample075(reason);
  lastError=null;let returned=false;
  const f=active,i=index;lastSession={...sessionState(),reason};clearInterval(sessionTimer);sessionTimer=null;session=null;r68Pending=null;clearResultTimers();$('result62').hidden=true;$('freeReplay68').hidden=true;$('performanceHUD').hidden=true;$('gameRetry').hidden=true;document.body.dataset.timed='false';
  launchPhase='return';document.body.dataset.session='return';const t=$('launchToast');t.textContent=reason==='interrupted'?'PERFORMANCE INTERRUPTED':'RETURNING TO MENU';t.classList.add('show');
@@ -657,12 +666,14 @@ async function exitGame(reason='exit'){
 function startSession62(){
  if((!bonusLocation072&&locked66())||!active||dialog.open)return;closeGameActions075();
  const i=bonusLocation072?.index??index,config=scenePrefs(i,true);lastLaunch={...structuredClone(prefs),mode:config.mode,artists:config.artists,environment:allLocations072[i].name};launchCount++;
+ const launchMetric075={launchCount,index:i,mode:config.mode,quality:prefs.quality,begin:performance.now(),status:'starting'};experience075.launches.push(launchMetric075);if(experience075.launches.length>24)experience075.launches.shift();
  try{sceneContext075(active.contentWindow);if(!active.contentWindow.integratedGame.start({...config,sfx:!masterMuted64&&!interrupted65&&prefs.sfx&&window.teeterMenuAudio.state().wantsSound,sfxVolume:prefs.sfxVolume}))throw Error('Game not ready');
+ launchMetric075.startAcceptedMs=performance.now()-launchMetric075.begin;launchMetric075.status='awaiting-countdown';
  setBusy(true);$('settingsOpen').inert=true;launchPhase='playing';document.body.dataset.session='playing';const tm=timed(config.mode);document.body.dataset.timed=String(tm);
- hudCache63.clear();session={mode:config.mode,bonus:bonusLocation072?.id??null,playerName:prefs.playerName,elapsed:0,last:performance.now(),completed:false,runId67:globalThis.crypto?.randomUUID?.()??(Date.now()+'-'+Math.random().toString(36).slice(2)),startXP66:record66().xp,target66:Math.max(3,record66().pb[envKeys[index]]||0)};$('result62').hidden=true;$('performanceHUD').hidden=!tm;$('gameRetry').hidden=false;$('freeReplay68').hidden=tm;r68Pending=null;$('perfBar').style.width='0%';$('perfBar').className='';$('perfMultiplier').textContent='';$('perfClock').textContent='01:00';refreshSession();sessionTimer=setInterval(refreshSession,80);
- }catch(e){lastError=String(e);state.textContent='Game unavailable · try again';active?.contentWindow?.integratedGame?.stop?.();active?.contentWindow?.menuScene?.apply(scenePrefs(i));session=null;launchPhase='menu';document.body.dataset.session='menu';document.body.dataset.timed='false';$('settingsOpen').inert=false;setBusy(false);}
+ hudCache63.clear();session={launchMetric075,mode:config.mode,bonus:bonusLocation072?.id??null,playerName:prefs.playerName,elapsed:0,last:performance.now(),completed:false,runId67:globalThis.crypto?.randomUUID?.()??(Date.now()+'-'+Math.random().toString(36).slice(2)),startXP66:record66().xp,target66:Math.max(3,record66().pb[envKeys[index]]||0)};$('result62').hidden=true;$('performanceHUD').hidden=!tm;$('gameRetry').hidden=false;$('freeReplay68').hidden=tm;r68Pending=null;$('perfBar').style.width='0%';$('perfBar').className='';$('perfMultiplier').textContent='';$('perfClock').textContent='01:00';refreshSession();sessionTimer=setInterval(refreshSession,80);
+ }catch(e){launchMetric075.status='start-failed';launchMetric075.error=String(e);lastError=String(e);state.textContent='Game unavailable · try again';active?.contentWindow?.integratedGame?.stop?.();active?.contentWindow?.menuScene?.apply(scenePrefs(i));session=null;launchPhase='menu';document.body.dataset.session='menu';document.body.dataset.timed='false';$('settingsOpen').inert=false;setBusy(false);}
 }
-function retry62(){if(launchPhase!=='playing'||!session||$('viewer68').open)return;closeGameActions075();clearInterval(sessionTimer);sessionTimer=null;clearResultTimers();active.contentWindow.integratedGame.stop();session=null;startSession62();}
+function retry62(){if(launchPhase!=='playing'||!session||$('viewer68').open)return;closeGameActions075();finishLaunchSample075('retry');clearInterval(sessionTimer);sessionTimer=null;clearResultTimers();active.contentWindow.integratedGame.stop();session=null;startSession62();}
 function closeGameActions075(){const panel=$('gameActionPanel075');panel.hidden=true;$('gameActions075').setAttribute('aria-expanded','false');}
 $('gameActions075').onclick=()=>{if(launchPhase!=='playing'||!session||session.completed)return;const panel=$('gameActionPanel075');if(!panel.hidden){closeGameActions075();return;}$('gameSettingsLabel075').textContent=timed(session.mode)?'END RUN & SETTINGS':'END SESSION & SETTINGS';panel.hidden=false;$('gameActions075').setAttribute('aria-expanded','true');};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gameActionPanel075').hidden){closeGameActions075();$('gameActions075').focus({preventScroll:true});}});

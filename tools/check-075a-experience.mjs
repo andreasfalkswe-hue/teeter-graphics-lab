@@ -165,7 +165,11 @@ try{
  await p.locator('#gameRetry').click();
  await wait(expectedLaunchCount=>{const state=window.menuLab.state();return state.launchPhase==='playing'&&state.launchCount===expectedLaunchCount;},beforeRetry.launchCount+1);
  await origins.waitForFunction(()=>window.integratedGame.hudState().playing&&!window.integratedGame.hudState().intro,null,{timeout:90000});
+ await wait(()=>window.experience075.report().launches.at(-1)?.status==='observed');
  const afterRetry=await p.evaluate(()=>window.menuLab.state());
+ const startupRetry=await p.evaluate(()=>window.experience075.report().launches.at(-1));
+ assert.equal(startupRetry.launchCount,afterRetry.launchCount);assert.equal(startupRetry.mode,'free');assert.ok(startupRetry.startAcceptedMs>=0&&startupRetry.postCountdownObservedMs>=startupRetry.startAcceptedMs&&startupRetry.sampleCompletedMs>=startupRetry.postCountdownObservedMs,'ordered startup observations');
+ assert.equal(startupRetry.postCountdownFrameIntervals.length,2);assert.ok(startupRetry.postCountdownFrameIntervals.every(x=>Number.isFinite(x)&&x>0),'actual post-countdown frame intervals');
  assert.equal(afterRetry.session.mode,'free');
  assert.equal(afterRetry.bonusLocation,beforeRetry.bonusLocation);
  assert.deepEqual(afterRetry.lastLaunch.artists,beforeRetry.lastLaunch.artists);
