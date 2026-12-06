@@ -244,5 +244,23 @@ try{
  await p.locator('#menuProfile075').click();assert.equal(await p.locator('#settingsTitle').innerText(),'PLAYER / RECORDS');assert.ok(await p.locator('#playerName').isVisible());assert.ok(await p.locator('#quality').isHidden(),'player view excludes technical settings');
  await p.locator('#global073 summary').click();assert.match(await p.locator('#global073').innerText(),/GLOBAL XP/);assert.match(await p.locator('#global073').innerText(),/Not connected/);
  await p.screenshot({path:'074-profile-'+process.argv[2]+'.png'});
- assert.deepEqual(errs,[]);console.log('074 integrated menu/artist/origins/orientation/academy/leaderboard smoke passed');
+ assert.deepEqual(errs,[]);
+ // Isolated page with a deterministic first iframe attachment failure.
+ await p.close();const recovery=await browser.newPage({viewport:{width:402,height:874},deviceScaleFactor:1,hasTouch:true,reducedMotion:'reduce'});
+ try{
+  const recoveryErrors=[];recovery.on('pageerror',e=>recoveryErrors.push(String(e)));
+  await recovery.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
+  await recovery.addInitScript(()=>{if(window!==top)return;const original=Element.prototype.append;let failed=false;Element.prototype.append=function(...nodes){if(!failed&&this.id==='stage'&&nodes.some(n=>n instanceof HTMLIFrameElement)){failed=true;throw Error('QA startup attachment failure');}return original.apply(this,nodes);};});
+  await recovery.goto('http://127.0.0.1:8765/arena-075a-experience.html');
+  await recovery.locator('#betaAccess075').click();await recovery.locator('[data-orientation001=portrait]').click();
+  await recovery.locator('#startupRetry075').waitFor({state:'visible',timeout:120000});
+  const failed=await recovery.evaluate(()=>({state:window.menuLab.state(),loads:window.experience075.report().loads,frames:document.querySelectorAll('#stage iframe').length}));
+  assert.equal(failed.frames,0);assert.equal(failed.state.busy,true);assert.match(failed.state.lastError,/QA startup attachment failure/);assert.match(failed.loads[0].error,/QA startup attachment failure/);
+  const oldURL=recovery.url();await recovery.locator('#startupRetry075').click();
+  await recovery.waitForFunction(()=>window.menuLab.state().intro==='done'&&window.menuLab.state().ready&&!window.menuLab.state().busy,null,{timeout:120000});
+  const recovered=await recovery.evaluate(()=>({state:window.menuLab.state(),loads:window.experience075.report().loads,frames:document.querySelectorAll('#stage iframe').length}));
+  assert.equal(recovery.url(),oldURL);assert.equal(recovered.frames,1);assert.equal(recovered.state.lastError,null);assert.equal(recovered.loads.length,2);assert.equal(recovered.loads[1].gpu.completed,true);
+  assert.ok(await recovery.locator('#loading075').isHidden());assert.deepEqual(recoveryErrors,[]);
+ }finally{await recovery.close();}
+ console.log('075 integrated menu/artist/origins/orientation/academy/leaderboard and startup recovery smoke passed');
 }finally{await browser.close();}
