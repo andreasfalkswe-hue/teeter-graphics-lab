@@ -25,10 +25,10 @@ try{
   row.qualityChange=null;row.liveQualityRemoved=await p.locator('#qualityLiveRange071').count()===0;
   if(!row.liveQualityRemoved)throw Error('Live graphics control must not exist in 075');
  }
- await p.locator('#gameExit').click();await wait(p,()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
+ if(version==='arena-075a-experience.html')await p.locator('#gameActions075').click();await p.locator('#gameExit').click();await wait(p,()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
  t=Date.now();await p.locator('#settingsOpen').click();await p.evaluate(()=>{const q=document.querySelector('#quality');q.value='75';q.dispatchEvent(new Event('input',{bubbles:true}));});await p.locator('#done').click();await wait(p,()=>!window.menuLab.state().settingsOpen);row.qualitySettingsMs=Date.now()-t;
  t=Date.now();await p.locator('#enter').click();await wait(p,()=>window.menuLab.state().launchPhase==='playing'&&window.menuLab.state().session?.game?.quality===75);row.enter75Ms=Date.now()-t;
- await p.waitForTimeout(1500);row.game75=await sample(p);await p.locator('#gameExit').click();await wait(p,()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
+ await p.waitForTimeout(1500);row.game75=await sample(p);if(version==='arena-075a-experience.html')await p.locator('#gameActions075').click();await p.locator('#gameExit').click();await wait(p,()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
  await p.locator('#settingsOpen').click();await p.evaluate(()=>{const q=document.querySelector('#quality');q.value='25';q.dispatchEvent(new Event('input',{bubbles:true}));});await p.locator('#done').click();await wait(p,()=>!window.menuLab.state().settingsOpen);
  t=Date.now();await p.evaluate(()=>window.menuLab.select(1,1));await wait(p,()=>window.menuLab.state().index===1&&!window.menuLab.state().busy);row.switchMs=Date.now()-t;row.switchMenu=await sample(p);
  if(version==='arena-074-stability.html'||version==='arena-074b-performance.html'||version==='arena-075a-experience.html'){

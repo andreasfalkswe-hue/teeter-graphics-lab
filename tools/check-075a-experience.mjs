@@ -132,7 +132,14 @@ try{
  await p.screenshot({path:'074-origins-landscape-'+process.argv[2]+'.png'});
  assert.equal(await p.locator('#qualityLiveRange071').count(),0,'no live graphics slider during gameplay');
  assert.equal(await p.locator('#qualityLiveToggle071').count(),0,'no live graphics toggle during gameplay');
- await p.locator('#gameExit').click();await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
+ assert.ok(await p.locator('#gameActionPanel075').isHidden(),'actions closed at launch');
+ await p.locator('#gameActions075').click();
+ assert.equal(await p.locator('#gameActions075').getAttribute('aria-expanded'),'true');
+ assert.ok(await p.locator('#gameExit').isVisible());
+ assert.equal(await p.evaluate(()=>window.menuLab.state().launchPhase),'playing','action panel must not interrupt session');
+ await p.locator('#gameActions075').click();assert.ok(await p.locator('#gameActionPanel075').isHidden());
+ await p.locator('#gameActions075').click();await p.locator('#gameExit').click();await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
+ assert.ok(await p.locator('#gameActionPanel075').isHidden(),'actions close on exit');
  await p.waitForTimeout(250);const how=await p.locator('#how68').boundingBox();assert.ok(how&&how.y>=0&&how.y+how.height<=402,'Landscape How to Play fully visible');
  await p.setViewportSize({width:402,height:874});
  await p.locator('#how68').click();assert(await p.locator('#academy073').isVisible());

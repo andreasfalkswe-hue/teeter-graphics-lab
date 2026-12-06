@@ -44,7 +44,7 @@ try{
  const size=64*64*3,mae=[];for(let i=0;i+size<=raw.length;i+=size){const data=raw.subarray(i,i+size);mae.push(data.reduce((n,v,j)=>n+Math.abs(v-ref[j]),0)/size);}
  assert.ok(mae.length>=2&&mae.every(v=>v<14),'decoded film vs composited paused storm '+JSON.stringify(mae));
  fs.writeFileSync('evidence/editor.json',JSON.stringify({first,editor,film:film.state,probe,mae,errors},null,2));
- await page.locator('#closeViewer68').tap();await page.locator('#gameExit').tap();
+ await page.locator('#closeViewer68').tap();await page.locator('#gameActions075').tap();await page.locator('#gameExit').tap();
  await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy);
  assert.deepEqual(errors,[]);console.log('PASS Shibuya live replay editor atmosphere, pause/resume, actual independently decoded export and return',mae);
 }finally{await browser.close();}
