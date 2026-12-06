@@ -22,30 +22,40 @@ function portraitR3Camera(){
  const target=new T.Vector3(0,island?1.7:1.55,0);
  const dir=new T.Vector3(...(key==='arena'?[7,2.8,9]:key==='city'?[10.1,1.45,7.3]:[12,14,22])).normalize();
  const c=camera.clone();c.aspect=innerWidth/innerHeight;c.fov=island?52:42;c.updateProjectionMatrix();
- let distance=key==='arena'?14:key==='city'?15:32, bounds;
+ let distance=key==='arena'?14:key==='city'?Math.hypot(10.1,3.3-1.55,7.3):32, bounds;
+ const cityPosition=new T.Vector3(10.1,3.3,7.3);
+ const position=()=>{if(key==='city')c.position.copy(cityPosition);else c.position.copy(target).addScaledVector(dir,distance);};
  const measure=()=>{c.updateMatrixWorld(true);const pp=pts.map(v=>v.clone().project(c));return {minX:Math.min(...pp.map(v=>v.x)),maxX:Math.max(...pp.map(v=>v.x)),minY:Math.min(...pp.map(v=>v.y)),maxY:Math.max(...pp.map(v=>v.y)),minZ:Math.min(...pp.map(v=>v.z)),maxZ:Math.max(...pp.map(v=>v.z))}};
  for(let i=0;i<40;i++){
-  c.position.copy(target).addScaledVector(dir,distance);c.lookAt(target);bounds=measure();
+  position();c.lookAt(target);bounds=measure();
   const mx=(bounds.minX+bounds.maxX)/2,my=(bounds.minY+bounds.maxY)/2;
-  const half=Math.tan(c.fov*Math.PI/360)*distance;
+  const half=Math.tan(c.fov*Math.PI/360)*(key==='city'?cityPosition.distanceTo(target):distance);
   const right=new T.Vector3(1,0,0).applyQuaternion(c.quaternion),up=new T.Vector3(0,1,0).applyQuaternion(c.quaternion);
   target.addScaledVector(right,mx*half*c.aspect).addScaledVector(up,my*half);
-  if(bounds.maxX-bounds.minX>1.55||bounds.maxY-bounds.minY>1.4)distance*=1.045;
+  if(bounds.maxX-bounds.minX>1.55||bounds.maxY-bounds.minY>1.4){
+   // The closest Shibuya towers begin around both |x|,|z|=9.5.
+   // Keep the approved R2 viewpoint in the open street; widen the lens instead.
+   if(key==='city'){c.fov=Math.min(88,c.fov+2);c.updateProjectionMatrix();}else distance*=1.045;
+  }
   else if(Math.abs(mx)<.008&&Math.abs(my)<.008)break;
  }
- c.position.copy(target).addScaledVector(dir,distance);c.lookAt(target);bounds=measure();
+ position();c.lookAt(target);bounds=measure();
+ if(key==='city'&&Math.min(Math.abs(c.position.x),Math.abs(c.position.z))>=8.8)throw Error('Shibuya capture camera outside safe street');
  window.__portraitR3={key,position:c.position.toArray(),target:target.toArray(),fov:c.fov,distance,bounds,points:pts.length};
  captureR3Camera=c;return c;
 }
 `;
 const marker='r68Capture(now);r.render(scene,camera);';
 let instrumented=source.toString('utf8');assert.equal(instrumented.split(marker).length,2);
-instrumented=instrumented.replace(marker,'r68Capture(now);r.render(scene,portraitR3Camera());');
+instrumented=instrumented.replace(marker,'r68Capture(now);r.render(scene,portraitR3Camera());if(window.__r3CaptureSeq!=null){window.__r3CaptureData={id:window.__r3CaptureSeq,png:r.domElement.toDataURL("image/png").split(",")[1],width:r.domElement.width,height:r.domElement.height};window.__r3CaptureSeq=null;}');
 assert.equal(instrumented.split('</script></html>').length,2);
 instrumented=instrumented.replace('</script></html>',cameraHook+'\n</script></html>');
 await p.route('http://127.0.0.1:8765/'+scenePath,route=>route.fulfill({contentType:'text/html',body:instrumented}));
-try{await p.clock.install();await p.goto('http://127.0.0.1:8765/cinematic-menu-lab/001.html?capture=1&env='+env);await p.waitForFunction(()=>window.cinematic001?.state().phase==='menu',null,{timeout:180000});const scene=await p.evaluate(()=>cinematic001.state().scene);assert(scene.drawCalls>0&&scene.scene.quality===75);await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now())+1000)); const child=p.frames().find(f=>/play-073-discovery/.test(f.url()));const now=await child.evaluate(()=>performance.now());if(env==='arena'){const period=2*Math.PI/.000693,turn=Math.PI/2/.000693,delta=((turn-250-now)%period+period)%period;await p.clock.runFor(Math.round(delta));}const loopFrames=env==='arena'?218:env==='city'?120:480,blendFrames=env==='arena'?6:24,captureFrames=loopFrames+blendFrames;const cdp=await p.context().newCDPSession(p);
-const enc=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','24','-vcodec','png','-i','pipe:0','-an','-c:v','libx264','-preset','fast','-crf','15','-pix_fmt','yuv420p',raw],{stdio:['pipe','inherit','inherit']});const done=once(enc,'exit');const hashes=new Set();try{for(let i=0;i<captureFrames;i++){await p.clock.runFor(Math.round((i+1)*1000/24)-Math.round(i*1000/24));const png=Buffer.from((await cdp.send('Page.captureScreenshot',{format:'png',fromSurface:true})).data,'base64');hashes.add(createHash('sha256').update(png).digest('hex'));if(!enc.stdin.write(png))await once(enc.stdin,'drain');if(errors.length)throw Error(errors.join('\n'));}}finally{enc.stdin.end()}assert.equal((await done)[0],0);assert(hashes.size>captureFrames*.6,'capture not moving');assert.deepEqual(errors,[]);
+try{await p.clock.install();await p.goto('http://127.0.0.1:8765/cinematic-menu-lab/001.html?capture=1&env='+env);await p.waitForFunction(()=>window.cinematic001?.state().phase==='menu',null,{timeout:180000});const scene=await p.evaluate(()=>cinematic001.state().scene);assert(scene.drawCalls>0&&scene.scene.quality===75);await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now())+1000)); const child=p.frames().find(f=>/play-073-discovery/.test(f.url()));const now=await child.evaluate(()=>performance.now());if(env==='arena'){const period=2*Math.PI/.000693,turn=Math.PI/2/.000693,delta=((turn-250-now)%period+period)%period;await p.clock.runFor(Math.round(delta));}const loopFrames=env==='arena'?218:env==='city'?120:480,blendFrames=env==='arena'?6:24,captureFrames=loopFrames+blendFrames;console.log('R3 framing before capture',JSON.stringify(await child.evaluate(()=>window.__portraitR3)));
+const enc=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','24','-vcodec','png','-i','pipe:0','-an','-c:v','libx264','-preset','fast','-crf','15','-pix_fmt','yuv420p',raw],{stdio:['pipe','inherit','inherit']});const done=once(enc,'exit');const hashes=new Set();try{for(let i=0;i<captureFrames;i++){await child.evaluate(i=>{window.__r3CaptureSeq=i;window.__r3CaptureData=null;},i);
+await p.clock.runFor(Math.round((i+1)*1000/24)-Math.round(i*1000/24));
+const shot=await child.evaluate(()=>window.__r3CaptureData);assert(shot&&shot.id===i,'missing actual render sample '+i);assert.equal(shot.width,size.width);assert.equal(shot.height,size.height);const png=Buffer.from(shot.png,'base64');
+if(i===0||i===Math.floor(captureFrames/2))fs.writeFileSync('evidence/'+key+'-'+i+'-diagnostic.png',png);hashes.add(createHash('sha256').update(png).digest('hex'));if(!enc.stdin.write(png))await once(enc.stdin,'drain');if(errors.length)throw Error(errors.join('\n'));}}finally{enc.stdin.end()}assert.equal((await done)[0],0);console.log('R3 distinct rendered frames',hashes.size,'of',captureFrames);assert(hashes.size>captureFrames*.6,'capture not moving');assert.deepEqual(errors,[]);
 const framing=await child.evaluate(()=>window.__portraitR3);
 assert.equal(framing.key,env);assert(framing.points>=8);
 const box=framing.bounds;
