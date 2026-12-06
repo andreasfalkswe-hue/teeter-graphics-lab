@@ -248,14 +248,19 @@ body:not([data-intro=done]) #orientationBuild001,body[data-session=playing] #ori
  body[data-session=playing] #falkLogo{display:none}
  body[data-session=playing] #performanceHUD{left:max(12px,env(safe-area-inset-left));right:auto;top:max(8px,env(safe-area-inset-top));transform:none;width:min(22vw,150px);display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;text-align:left;align-items:center}
  body[data-session=playing] #performanceHUD[hidden]{display:none!important}
- #performanceHUD #perfName,#performanceHUD #liveTarget66,#performanceHUD #xpHUD66{display:none}
+ #performanceHUD #perfName,#performanceHUD #liveTarget66{display:none}
+ #performanceHUD #xpHUD66{grid-column:1/-1;min-width:0;display:block;padding:3px 4px;opacity:1;background:#101822c9;border-color:#d2e8d42b}
+ #performanceHUD #xpHUD66 .xpTrack{height:5px;margin:3px 0}
+ #performanceHUD #xpHUD66 :is(#xpLabel66,#xpDetail66){font-size:10px;line-height:1.2;letter-spacing:0;overflow-wrap:anywhere}
+ #performanceHUD #xpHUD66 #xpDetail66{color:#d7f0e2}
+ body[data-session=playing][data-timed=true] #gameHUD .gameInfo{top:calc(max(8px,env(safe-area-inset-top)) + 132px);max-width:min(22vw,150px)}
  #performanceHUD #liveScore66{font-size:clamp(13px,2.1vw,18px);line-height:1.15;grid-column:1;grid-row:1}
  #performanceHUD #perfClock{font-size:clamp(12px,1.8vw,16px);text-align:right;grid-column:2;grid-row:1}
  #performanceHUD .perfTrack{grid-column:1/-1;grid-row:2;height:3px;margin:0}
  #performanceHUD #perfMultiplier{grid-column:1/-1;grid-row:3;min-height:0;margin:0;font-size:10px!important;letter-spacing:.03em}
  #performanceHUD #perfMultiplier:empty{display:none}
  #performanceHUD #perfDebug{grid-column:1/-1}
- body[data-session=playing] #gameHUD .gameInfo,body[data-session=playing][data-timed=true] #gameHUD .gameInfo{left:max(12px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 48px)}
+ body[data-session=playing] #gameHUD .gameInfo{left:max(12px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 48px)}
  body[data-session=playing] #gameHUD #gameRetry,body[data-session=playing] #freeReplay68{left:auto;right:calc(max(12px,env(safe-area-inset-right)) + 84px);top:max(8px,env(safe-area-inset-top));transform:none}
  body[data-session=playing] #gameHUD #gameExit{top:max(8px,env(safe-area-inset-top))}
  body[data-session=playing] #audioUnlock,body[data-session=playing][data-timed=true] #audioUnlock{left:auto;right:max(12px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 50px)}

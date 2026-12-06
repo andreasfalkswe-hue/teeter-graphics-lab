@@ -27,6 +27,13 @@ try{
  await p.locator('#enter').click();
  await wait(()=>window.menuLab.state().launchPhase==='playing');
  assert.match(await p.evaluate(()=>window.menuLab.state().lastError),/QA prior preview failure/,'old preview failure must be present before successful return');
+ // Career HUD: saved and pending XP remain readable after rotating to a compact landscape viewport.
+ await p.setViewportSize({width:667,height:320});
+ await wait(()=>document.querySelector('#xpLabel66').textContent.includes('XP')&&document.querySelector('#xpDetail66').textContent.includes('XP PENDING'));
+ const careerHUD=await p.evaluate(()=>{const rect=id=>document.getElementById(id).getBoundingClientRect(),xp=rect('xpHUD66'),score=rect('liveScore66'),clock=rect('perfClock'),panel=rect('performanceHUD'),info=document.querySelector('#gameHUD .gameInfo').getBoundingClientRect();return {visible:xp.width>0&&xp.height>0,contained:panel.left>=0&&panel.top>=0&&panel.right<=innerWidth&&panel.bottom<=innerHeight,below:xp.top>=Math.max(score.bottom,clock.bottom)-1,infoClear:!info.height||info.top>=panel.bottom-1,font:Number.parseFloat(getComputedStyle(document.getElementById('xpLabel66')).fontSize),track:document.querySelector('#xpHUD66 .xpTrack').getBoundingClientRect().height};});
+ assert.ok(careerHUD.visible&&careerHUD.contained&&careerHUD.below&&careerHUD.infoClear&&careerHUD.font>=10&&careerHUD.track>=5,'career XP HUD geometry '+JSON.stringify(careerHUD));
+ await p.screenshot({path:'074-career-hud-landscape-'+process.argv[2]+'.png'});
+ await p.setViewportSize({width:402,height:874});
  await p.locator('#gameActions075').click();
  await p.locator('#gameSettings075').click();
  await wait(()=>window.menuLab.state().launchPhase==='menu'&&!window.menuLab.state().busy&&window.menuLab.state().settingsOpen);
