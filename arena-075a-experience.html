@@ -400,6 +400,7 @@ function labels(){document.getElementById('name').textContent=envs[index].name;e
 function setBusy(v){busy=v;selector.dataset.busy=String(v);for(const b of selector.querySelectorAll('.arrow,#dots button,#enter'))b.disabled=v;enter.setAttribute('aria-disabled',String(v));updateCareer66();}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 const experience075={loads:[],launches:[],settingsSuspended:false};
+const sceneLoadMetrics075=new WeakMap(),visibleGpu075=new WeakMap();
 window.experience075={report:()=>structuredClone(experience075)};
 function sceneFrames075(w){return new Promise((ok,no)=>{const stamps=[];const timer=setTimeout(()=>no(Error('Scene frame readiness timeout')),15000);const tick=t=>{stamps.push(t);if(stamps.length<3)w.requestAnimationFrame(tick);else{clearTimeout(timer);ok(stamps.slice(1).map((t,i)=>t-stamps[i]));}};w.requestAnimationFrame(tick);});}
 // All inherited 073 scenes create a single Three.js WebGL2 renderer and prepend its canvas.
@@ -412,13 +413,14 @@ function sceneContext075(w){
  if(!gl||gl.isContextLost())throw Error('Scene WebGL2 context unavailable');
  return gl;
 }
-async function sceneGpuFence075(w,frame=null){
+async function sceneGpuFence075(w,frame=null,signal=null){
  const gl=sceneContext075(w),begin=performance.now(),sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
  if(!sync)throw Error('Scene GPU fence unavailable');
  let polls=0;
  try{
   gl.flush();
   for(;;){
+   if(signal?.aborted)throw Error('Preview GPU measurement cancelled');
    if(frame&&!frame.isConnected)throw Error('Scene removed during GPU measurement');
    if(gl.isContextLost())throw Error('Scene WebGL context lost during readiness');
    const result=gl.clientWaitSync(sync,0,0);polls++;
@@ -430,9 +432,10 @@ async function sceneGpuFence075(w,frame=null){
  }finally{gl.deleteSync(sync);}
 }
 // Freeze only the outgoing menu scene, not gameplay or incoming scene.
-function freezeOutgoing074b(f,value){try{f?.contentWindow?.replay68?.suspend(value);if(f)f.dataset.frozen074b=String(value);}catch{}}
+function cancelVisibleGpu075(f,reason){const pending=f&&visibleGpu075.get(f);if(!pending)return;visibleGpu075.delete(f);pending.metrics.gpu={method:'webgl2-fence',completed:false,status:'not-confirmed',reason};pending.controller.abort();}
+function freezeOutgoing074b(f,value){if(value)cancelVisibleGpu075(f,'preview-suspended');try{f?.contentWindow?.replay68?.suspend(value);if(f)f.dataset.frozen074b=String(value);}catch{}}
 
-async function load(i){const metrics={index:i,begin:performance.now()};experience075.loads.push(metrics);if(experience075.loads.length>24)experience075.loads.shift();const f=document.createElement('iframe');f.title=allLocations072[i].name+' live 3D preview';f.dataset.env=String(i);f.dataset.locked=String(i<3&&(locked66(i)||newlyUnlocked66.has(C66.id(prefs.playerName)+'|'+i)));f.style.opacity='0';f.src=allLocations072[i].url;stage.append(f);
+async function load(i){const metrics={index:i,begin:performance.now()};experience075.loads.push(metrics);if(experience075.loads.length>24)experience075.loads.shift();const f=document.createElement('iframe');sceneLoadMetrics075.set(f,metrics);f.title=allLocations072[i].name+' live 3D preview';f.dataset.env=String(i);f.dataset.locked=String(i<3&&(locked66(i)||newlyUnlocked66.has(C66.id(prefs.playerName)+'|'+i)));f.style.opacity='0';f.src=allLocations072[i].url;stage.append(f);
  try{await new Promise((ok,no)=>{const timeout=setTimeout(()=>no(Error('Scene load timed out')),30000);f.addEventListener('load',()=>{clearTimeout(timeout);ok();},{once:true});});
  metrics.documentMs=performance.now()-metrics.begin;const d=f.contentDocument,w=f.contentWindow,style=d.createElement('style');style.textContent='footer,#cityHud,#cityPanel,#islandHud,#cityOptions,#cityQuality,#lab,body:not(.playing) #touchLayer{display:none!important} #arenaWordmark{padding-bottom:100px!important} @media(orientation:portrait){#arenaWordmark{padding-bottom:150px!important}}';if(i===1)style.textContent+='body:not(.playing) #arenaWordmark .word{color:white;opacity:1;text-shadow:0 2px 6px #000b,0 0 24px #000b}body:not(.playing) #arenaWordmark .credit{color:#fff2d6;text-shadow:0 2px 6px #000,0 0 12px #000;opacity:1}body:not(.playing):before{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 37%,#06091188 0%,#06091144 32%,transparent 65%)}';style.textContent+=' #status{display:none!important} #arenaWordmark .word{opacity:.80!important} @media(orientation:portrait){#arenaWordmark{padding-bottom:185px!important}}';style.textContent+=' #arenaWordmark,header{display:none!important}';d.head.append(style);f.dataset.prepared='true';const credit=d.querySelector('#arenaWordmark .credit');if(credit)credit.textContent='FALKFIRE PRESENTS';const version=d.querySelector('header small');if(version)version.style.display='none';
  // Hide the Shibuya performance panel regardless of its wrapper id.
@@ -451,12 +454,14 @@ if(!active){
 metrics.readyMs=performance.now()-metrics.begin;return f;}catch(e){metrics.error=String(e);f.remove();throw e;}
 }
 function measureVisibleGpu075(f){
- const metrics=experience075.loads.findLast(m=>m.index===Number(f.dataset.env)&&m.gpu?.status==='awaiting-visible-preview');
- if(!metrics)return;
+ const metrics=sceneLoadMetrics075.get(f);
+ if(metrics?.gpu?.status!=='awaiting-visible-preview')return;
+ const controller=new AbortController(),pending={controller,metrics};visibleGpu075.set(f,pending);
  metrics.gpu={method:'webgl2-fence',completed:false,status:'measuring'};
- void sceneGpuFence075(f.contentWindow,f).then(result=>{
+ void sceneGpuFence075(f.contentWindow,f,controller.signal).then(result=>{
+  if(visibleGpu075.get(f)!==pending)return;
   metrics.gpu={...result,status:'completed'};metrics.gpuReadyMs=performance.now()-metrics.begin;
- }).catch(error=>{metrics.gpu={method:'webgl2-fence',completed:false,status:'not-confirmed',error:String(error)};});
+ }).catch(error=>{if(visibleGpu075.get(f)===pending)metrics.gpu={method:'webgl2-fence',completed:false,status:'not-confirmed',error:String(error)};}).finally(()=>{if(visibleGpu075.get(f)===pending)visibleGpu075.delete(f);});
 }
 async function select(i,dir){i=(i+3)%3;if(busy||dialog.open||i===index)return false;setBusy(true);lastError=null;state.textContent='Loading '+envs[i].name.toLowerCase()+'…';let next=null;
  try{freezeOutgoing074b(active,true);next=await load(i);const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,duration=reduced?150:720;const d=dir||1;
@@ -664,7 +669,7 @@ async function exitGame(reason='exit'){
  return returned;
 }
 function startSession62(){
- if((!bonusLocation072&&locked66())||!active||dialog.open)return;closeGameActions075();
+ if((!bonusLocation072&&locked66())||!active||dialog.open)return;closeGameActions075();cancelVisibleGpu075(active,'gameplay-start');
  const i=bonusLocation072?.index??index,config=scenePrefs(i,true);lastLaunch={...structuredClone(prefs),mode:config.mode,artists:config.artists,environment:allLocations072[i].name};launchCount++;
  const launchMetric075={launchCount,index:i,mode:config.mode,quality:prefs.quality,begin:performance.now(),status:'starting'};experience075.launches.push(launchMetric075);if(experience075.launches.length>24)experience075.launches.shift();
  try{sceneContext075(active.contentWindow);if(!active.contentWindow.integratedGame.start({...config,sfx:!masterMuted64&&!interrupted65&&prefs.sfx&&window.teeterMenuAudio.state().wantsSound,sfxVolume:prefs.sfxVolume}))throw Error('Game not ready');
@@ -680,7 +685,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gameActionPanel
 $('freeReplay68').addEventListener('click',closeGameActions075);
 $('gameSettings075').onclick=async()=>{if(launchPhase!=='playing'||!session||session.completed)return;const returned=await exitGame('settings');if(returned&&launchPhase==='menu'&&!busy&&active)openSettings075(false);};
 $('gameExit').onclick=()=>exitGame();$('resultMenu').onclick=()=>exitGame('complete');$('gameRetry').onclick=$('resultRetry').onclick=retry62;
-document.addEventListener('visibilitychange',()=>{if(session&&document.hidden){active?.contentWindow?.integratedGame?.release?.();if(timed(session.mode)&&!session.completed)void exitGame('interrupted');}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelVisibleGpu075(active,'backgrounded');if(session&&document.hidden){active?.contentWindow?.integratedGame?.release?.();if(timed(session.mode)&&!session.completed)void exitGame('interrupted');}});
 enter.addEventListener('click',()=>{if(!busy&&!dialog.open&&active&&!locked66())startSession62();});
 setInterval(()=>{if(prefs.showFPS&&launchPhase==='menu')$('menuFPS').textContent=active?.contentWindow?.integratedGame?.hudState?.()?.fps??'';},1000);
 function audioPrefs64(p){window.teeterMenuAudio.prefs({...p,music:!masterMuted64&&!interrupted65&&p.music,sfx:!masterMuted64&&!interrupted65&&p.sfx});}

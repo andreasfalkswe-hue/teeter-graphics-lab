@@ -145,7 +145,7 @@ try{
  assert.equal(await origins.evaluate(()=>window.integratedGame.state().climate.timeMode),'day');
  assert.equal(await origins.evaluate(()=>window.integratedGame.state().climate.weatherMode),'cloudy');
  assert.equal(await p.evaluate(()=>window.experience075.report().loads.length),loadsBeforeLibraryPlay+1,'only selected location loaded');
- assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads.at(-1);return a.gpu?.method==='webgl2-fence'&&['measuring','completed','not-confirmed'].includes(a.gpu.status)&&(!a.gpu.completed||Number.isFinite(a.gpuReadyMs));}),'bonus GPU diagnostics distinguish measurement from confirmed completion');
+ assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads.at(-1);return a.gpu?.method==='webgl2-fence'&&['completed','not-confirmed'].includes(a.gpu.status)&&(!a.gpu.completed||Number.isFinite(a.gpuReadyMs))&&(!a.gpu.reason||a.gpu.reason==='gameplay-start');}),'bonus launch must finish or cancel preview GPU measurement before gameplay; cancellation is not completion');
  await p.setViewportSize({width:874,height:402});
  await origins.waitForFunction(()=>window.orientationScene001.state().landscape);
  await p.screenshot({path:'074-origins-landscape-'+process.argv[2]+'.png'});
