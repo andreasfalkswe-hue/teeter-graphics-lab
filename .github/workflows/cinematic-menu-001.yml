@@ -1,0 +1,82 @@
+name: Cinematic Menu 001 isolated A/B
+on:
+  push:
+    branches: ['lab/cinematic-menu-001']
+    paths: ['cinematic-menu-lab/**','tools/render-cinematic-001.mjs','tools/check-cinematic-001.mjs','.github/workflows/cinematic-menu-001.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[reuse-cinematic-001]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        env: [arena, city, island]
+        orientation: [landscape, portrait]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright three@0.180.0 && npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: |
+          node --check cinematic-menu-lab/001.js
+          node --check tools/render-cinematic-001.mjs
+          python3 -m http.server 8765 >/tmp/cinematic001.log 2>&1 &
+          node tools/render-cinematic-001.mjs "${{ matrix.env }}" "${{ matrix.orientation }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-001-${{ matrix.env }}-${{ matrix.orientation }}
+          path: |
+            cinematic-menu-lab/media/*.mp4
+            evidence/*-contact.png
+            evidence/*.json
+          retention-days: 7
+  compare:
+    needs: render
+    if: always() && (needs.render.result == 'success' || (needs.render.result == 'skipped' && contains(github.event.head_commit.message, '[reuse-cinematic-001]')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        browser: [chromium, webkit]
+        orientation: [landscape, portrait]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: needs.render.result == 'success'
+        with:
+          pattern: cinematic-001-*
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        if: needs.render.result == 'skipped'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47597695086
+          pattern: cinematic-001-*
+          merge-multiple: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright three@0.180.0 && npx playwright install --with-deps chromium webkit
+      - run: |
+          test "$(find cinematic-menu-lab/media -name '*.mp4' | wc -l)" -eq 6
+          node --check tools/check-cinematic-001.mjs
+          python3 -m http.server 8765 >/tmp/cinematic001.log 2>&1 &
+          node tools/check-cinematic-001.mjs "${{ matrix.browser }}" "${{ matrix.orientation }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cinematic-ab-${{ matrix.browser }}-${{ matrix.orientation }}
+          path: |
+            evidence/ab-*.json
+            evidence/*-live-*.png
+            evidence/*-video-*.png
+          retention-days: 7
