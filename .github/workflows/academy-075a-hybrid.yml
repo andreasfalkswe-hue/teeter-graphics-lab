@@ -2,7 +2,7 @@ name: 075A approved hybrid Academy integration
 on:
   push:
     branches: ['lab/075-experience']
-    paths: ['arena-075a-experience.html','tutorial-lab/075a-009c.html','tools/check-075a-hybrid.mjs','.github/workflows/academy-075a-hybrid.yml']
+    paths: ['arena-075a-experience.html','tutorial-lab/075a-009c.html','tools/check-075a-hybrid.mjs','tutorial-lab/075a-009c-media.sha256','tutorial-lab/media-075a-009c/**','.github/workflows/academy-075a-hybrid.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +36,7 @@ jobs:
               hashes.append(hashlib.sha256(f.read_bytes()).hexdigest() + '  ' + name)
           (dest / 'SHA256SUMS').write_text('\n'.join(hashes) + '\n')
           PY
+      - run: diff -u tutorial-lab/075a-009c-media.sha256 tutorial-lab/media-075a-009c/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: approved-009c-media-075a
@@ -56,7 +57,9 @@ jobs:
         with:
           name: approved-009c-media-075a
           path: tutorial-lab/media-075a-009c
-      - run: cd tutorial-lab/media-075a-009c && sha256sum -c SHA256SUMS
+      - run: |
+          diff -u tutorial-lab/075a-009c-media.sha256 tutorial-lab/media-075a-009c/SHA256SUMS
+          cd tutorial-lab/media-075a-009c && sha256sum -c SHA256SUMS
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -66,3 +69,50 @@ jobs:
           node --check tools/check-075a-hybrid.mjs
           python3 -m http.server 8765 >/tmp/hybrid075a.log 2>&1 &
           node tools/check-075a-hybrid.mjs ${{ matrix.engine }}
+  stage-git-objects:
+    # One-time binary transfer only: no commits, refs, deployments or branch writes.
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[stage-approved-009c-blobs]')
+    needs: [media, embedded]
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-009c-media-075a
+          path: tutorial-lab/media-075a-009c
+      - name: Stage verified media as unreferenced Git blobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, os, subprocess
+          from pathlib import Path
+          root = Path('tutorial-lab/media-075a-009c')
+          manifest = Path('tutorial-lab/075a-009c-media.sha256').read_text()
+          assert (root / 'SHA256SUMS').read_text() == manifest
+          rows = [line.split() for line in manifest.splitlines()]
+          assert len(rows) == 15
+          blobs = []
+          for digest, name in rows:
+              assert name.startswith('coach-009-') and name.endswith('.mp4') and Path(name).name == name
+              p = root / name
+              data = p.read_bytes()
+              assert hashlib.sha256(data).hexdigest() == digest
+              expected = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+              payload = json.dumps({'content': base64.b64encode(data).decode('ascii'), 'encoding': 'base64'})
+              response = json.loads(subprocess.check_output(['gh', 'api', '--method', 'POST', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/git/blobs', '--input', '-'], input=payload, text=True))
+              assert response['sha'] == expected
+              blobs.append({'path': str(p), 'mode': '100644', 'type': 'blob', 'sha': expected})
+          print('VERIFIED_GIT_BLOBS=' + json.dumps(blobs, separators=(',', ':')))
+          Path('approved-009c-git-blobs.json').write_text(json.dumps(blobs, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-009c-git-blobs
+          path: approved-009c-git-blobs.json
+          if-no-files-found: error
