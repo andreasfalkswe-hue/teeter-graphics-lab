@@ -155,6 +155,14 @@ try{
  await p.locator('#gameActions075').click();
  assert.equal(await p.locator('#gameActions075').getAttribute('aria-expanded'),'true');
  assert.ok(await p.locator('#gameExit').isVisible());
+ // Short landscape viewport: actions stay inside the screen and replay does not overlap the gear.
+ await p.setViewportSize({width:667,height:320});
+ await origins.waitForFunction(()=>window.orientationScene001.state().landscape);
+ const compactActions=await p.evaluate(()=>{const panel=document.querySelector('#gameActionPanel075'),b=panel.getBoundingClientRect(),a=document.querySelector('#gameActions075').getBoundingClientRect(),r=document.querySelector('#freeReplay68').getBoundingClientRect();return {contained:b.top>=0&&b.bottom<=innerHeight+1&&b.right<=innerWidth+1&&b.left>=0,disjoint:r.right<=a.left+1,scroll:getComputedStyle(panel).overflowY,targets:[...panel.querySelectorAll('button')].map(e=>e.getBoundingClientRect().height)};});
+ assert.ok(compactActions.contained&&compactActions.disjoint&&compactActions.scroll==='auto'&&compactActions.targets.every(n=>n>=44),'compact landscape action geometry: '+JSON.stringify(compactActions));
+ await p.locator('#gameSettings075').scrollIntoViewIfNeeded();
+ assert.ok(await p.locator('#gameSettings075').isVisible());
+ await p.setViewportSize({width:874,height:402});
  assert.equal(await p.evaluate(()=>window.menuLab.state().launchPhase),'playing','action panel must not interrupt session');
  await p.locator('#gameActions075').click();assert.ok(await p.locator('#gameActionPanel075').isHidden());
  const recordsBeforeSettings=await p.evaluate(()=>window.menuLab.state().career066.record);

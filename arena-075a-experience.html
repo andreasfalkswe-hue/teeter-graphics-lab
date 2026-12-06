@@ -301,6 +301,10 @@ body:not([data-intro=done]) #orientationBuild001,body[data-session=playing] #ori
 #gameActionPanel075 p{margin:0;color:#e5c994;font-size:10px;line-height:1.4}
 body[data-session=playing] #gameHUD #gameActionPanel075 :is(#gameExit,#gameRetry,#gameSettings075){position:static;inset:auto;transform:none;width:100%;min-height:44px;margin:0;text-align:center}
 #gameActionPanel075[hidden]{display:none!important}
+/* Keep all actions reachable on short landscape screens; reserve room for the audio button. */
+#gameActions075{width:100px;white-space:nowrap}
+#gameActionPanel075{max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - 100px - max(8px,env(safe-area-inset-bottom)));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-content:start}
+@media(orientation:landscape){body[data-session=playing] #freeReplay68{right:calc(max(12px,env(safe-area-inset-right)) + 108px)}}
 #gameSettings075{border:1px solid #e5c99455;border-radius:6px;background:#0a0e17a0;color:#f3e5c8;padding:8px;font-size:10px;letter-spacing:.08em}
 #gameSettings075 svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;margin-right:5px}
 #gameActions075 svg{width:17px;height:17px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;margin-right:4px}
