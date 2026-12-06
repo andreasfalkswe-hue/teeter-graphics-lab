@@ -478,12 +478,12 @@ function measureVisibleGpu075(f){
   metrics.gpu={...result,status:'completed'};metrics.gpuReadyMs=performance.now()-metrics.begin;
  }).catch(error=>{if(visibleGpu075.get(f)===pending)metrics.gpu={method:'webgl2-fence',completed:false,status:'not-confirmed',error:String(error)};}).finally(()=>{if(visibleGpu075.get(f)===pending)visibleGpu075.delete(f);});
 }
-async function select(i,dir){i=(i+3)%3;if(busy||dialog.open||i===index)return false;setBusy(true);lastError=null;state.textContent='Loading '+envs[i].name.toLowerCase()+'…';let next=null;
+async function select(i,dir){i=(i+3)%3;if(busy||dialog.open||i===index)return false;setBusy(true);lastError=null;state.textContent='Loading '+envs[i].name.toLowerCase()+'…';let next=null,incoming=null,outgoing=null;
  try{freezeOutgoing074b(active,true);next=await load(i);const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,duration=reduced?150:720;const d=dir||1;
- const incoming=next.animate([{transform:'translateX('+d*17+'%) rotateY('+d*62+'deg) scale(.91)',opacity:0},{transform:'translateX(0) rotateY(0deg) scale(1)',opacity:1}],{duration,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});
- const outgoing=active.animate([{transform:'translateX(0) rotateY(0deg) scale(1)',opacity:1},{transform:'translateX('+(-d*17)+'%) rotateY('+(-d*62)+'deg) scale(.91)',opacity:0}],{duration,easing:'cubic-bezier(.55,.05,.35,1)',fill:'forwards'});
+ incoming=next.animate([{transform:'translateX('+d*17+'%) rotateY('+d*62+'deg) scale(.91)',opacity:0},{transform:'translateX(0) rotateY(0deg) scale(1)',opacity:1}],{duration,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});
+ outgoing=active.animate([{transform:'translateX(0) rotateY(0deg) scale(1)',opacity:1},{transform:'translateX('+(-d*17)+'%) rotateY('+(-d*62)+'deg) scale(.91)',opacity:0}],{duration,easing:'cubic-bezier(.55,.05,.35,1)',fill:'forwards'});
  await Promise.all([incoming.finished,outgoing.finished]);active.remove();next.style.opacity='1';incoming.cancel();active=next;index=i;measureVisibleGpu075(next);lastDirection=d;transitions++;labels();apply(true);state.textContent='';return true;
- }catch(e){lastError=String(e);next?.remove();freezeOutgoing074b(active,false);state.textContent='Preview unavailable · try again';return false;}finally{setBusy(false);}
+ }catch(e){lastError=String(e);for(const animation of [incoming,outgoing])if(animation){void animation.finished.catch(()=>{});animation.cancel();}next?.remove();freezeOutgoing074b(active,false);state.textContent='Preview unavailable · try again';return false;}finally{setBusy(false);}
 }
 document.getElementById('prev').onclick=()=>select(index-1,-1);document.getElementById('next').onclick=()=>select(index+1,1);dots.forEach((b,i)=>b.onclick=()=>select(i,(i-index+3)%3===1?1:-1));
 const $=id=>document.getElementById(id),dialog=$('settings'),modes=[...document.querySelectorAll('#mode button')],storageKey='teeter.careerTest071.profile';

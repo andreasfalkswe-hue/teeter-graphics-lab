@@ -33,6 +33,15 @@ try{
  assert.equal(failedPreview,false);
  assert.match(await p.evaluate(()=>window.menuLab.state().lastError),/QA prior preview failure/);
  assert.equal(await p.evaluate(()=>window.menuLab.state().index),0);
+ // Reject the transition after both animations have been created, not just before animation setup.
+ const interruptedPreview=await p.evaluate(async()=>{
+  const f=document.querySelector('#stage iframe'),original=f.animate;
+  f.animate=function(...args){const animation=original.apply(this,args);queueMicrotask(()=>animation.cancel());return animation;};
+  try{const result=await window.menuLab.select(1,1);return {result,frames:document.querySelectorAll('#stage iframe').length,connected:f.isConnected,animations:f.getAnimations().length,opacity:getComputedStyle(f).opacity,frozen:f.dataset.frozen074b,index:window.menuLab.state().index};}finally{f.animate=original;}
+ });
+ assert.deepEqual(interruptedPreview,{result:false,frames:1,connected:true,animations:0,opacity:'1',frozen:'false',index:0},'cancelled preview must restore original scene and release transition animations');
+ // Restore the distinct earlier-error fixture for the existing settings-return regression.
+ await p.evaluate(async()=>{const f=document.querySelector('#stage iframe'),original=f.animate;f.animate=()=>{throw Error('QA prior preview failure');};try{await window.menuLab.select(1,1);}finally{f.animate=original;}});
  await p.locator('#enter').click();
  await wait(()=>window.menuLab.state().launchPhase==='playing');
  assert.match(await p.evaluate(()=>window.menuLab.state().lastError),/QA prior preview failure/,'old preview failure must be present before successful return');
