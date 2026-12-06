@@ -46,13 +46,15 @@ try{
    q.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',pointerId:id,clientX:x,clientY:y}));
    q.value='37';q.dispatchEvent(new Event('input',{bubbles:true}));
    const s=b.getBoundingClientRect(),result={visible:!b.hidden,text:b.textContent,above:s.bottom<=y-20,contained:s.left>=0&&s.right<=innerWidth&&s.top>=0&&s.bottom<=innerHeight,pointerEvents:getComputedStyle(b).pointerEvents};
-   console.log('SMART LENS GEOMETRY',JSON.stringify({finger:{x,y},bubble:s.toJSON(),slider:r.toJSON(),viewport:{width:innerWidth,height:innerHeight},css:{left:b.style.left,top:b.style.top}}));
+   const geometry={finger:{x,y},bubble:s.toJSON(),slider:r.toJSON(),panel:document.querySelector('#settings').getBoundingClientRect().toJSON(),viewport:{width:innerWidth,height:innerHeight},css:{left:b.style.left,top:b.style.top}};
+   window.dispatchEvent(new PointerEvent('pointermove',{pointerType:'touch',pointerId:id,clientX:Math.min(innerWidth-4,x+32),clientY:y}));
+   const moved=b.getBoundingClientRect();result.moveAbove=moved.bottom<=y-20;result.moveContained=moved.left>=0&&moved.right<=innerWidth&&moved.top>=0&&moved.bottom<=innerHeight;
    window.dispatchEvent(new PointerEvent('pointercancel',{pointerType:'touch',pointerId:id}));
    result.released=b.hidden;
-   q.value='25';q.dispatchEvent(new Event('input',{bubbles:true}));return result;
+   q.value='25';q.dispatchEvent(new Event('input',{bubbles:true}));return {result,geometry};
   });
-  assert.deepEqual(touch,{visible:true,text:'37%',above:true,contained:true,pointerEvents:'none',released:true},'touch readout above slider without interception');
-  assert.equal(await p.locator('#lensTouch075').evaluate(b=>b.matches(':popover-open')),false,'touch popover closes on cancellation');
+  assert.deepEqual(touch.result,{visible:true,text:'37%',above:true,contained:true,pointerEvents:'none',moveAbove:true,moveContained:true,released:true},'touch readout above slider without interception: '+JSON.stringify(touch.geometry));
+  assert.equal(await p.locator('#lensTouch075').isVisible(),false,'touch overlay closes on cancellation');
   await p.screenshot({path:'074-lens-'+viewport.width+'-'+process.argv[2]+'.png'});
  }
  await p.setViewportSize({width:402,height:874});

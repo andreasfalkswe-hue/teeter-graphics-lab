@@ -294,7 +294,7 @@ body:not([data-intro=done]) #orientationBuild001,body[data-session=playing] #ori
 #settings[data-lens074=off] #lensPadTop074,#settings[data-lens074=off] #lensPadBottom074{height:0!important}
 @media(orientation:landscape){#settings[open]{width:min(520px,calc(100vw - 48px));height:calc(100dvh - 28px);padding:8px 14px;gap:4px}#settings .dialog-head .close{min-height:34px;height:34px}#settings .dialog-head .eyebrow{margin-bottom:2px}#lensSetting073 .note{display:none}#lensSetting073 #lensToggle073{min-height:30px;padding:4px 12px}#settings #done{min-height:36px;padding:6px}}
 /* 075A touch readout: never intercept a slider gesture or change layout. */
-  #lensTouch075{position:fixed;inset:0 auto auto 0;margin:0;width:max-content;height:max-content;max-height:none;overflow:visible;transform:none;z-index:90;pointer-events:none;min-width:76px;padding:8px 12px;border:1px solid #e5c99499;border-radius:8px;background:#172331f5;color:#fff4d8;text-align:center;white-space:nowrap;box-shadow:0 3px 14px #0008;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.15;max-width:calc(100vw - 16px)}
+  #lensTouch075{position:absolute;inset:0 auto auto 0;margin:0;width:max-content;height:auto;max-height:none;overflow:visible;transform:none;transition:none;animation:none;z-index:90;pointer-events:none;min-width:76px;padding:8px 12px;border:1px solid #e5c99499;border-radius:8px;background:#172331f5;color:#fff4d8;text-align:center;white-space:nowrap;box-shadow:0 3px 14px #0008;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.15;max-width:calc(100vw - 16px)}
 /* 075A: retain the existing live scene in a dedicated, unobstructed artist-preview region. */
 :root{--artist-safe-top075:env(safe-area-inset-top,0px);--artist-safe-right075:env(safe-area-inset-right,0px);--artist-safe-bottom075:env(safe-area-inset-bottom,0px)}
 #menuArtists075{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%;font-size:11px;color:#f5e6ca;border:1px solid #e5c99455;border-radius:6px;background:#0b0f18b0}
@@ -336,7 +336,7 @@ body:has(#settings[data-pane=artist][open]) :is(#selector,#settingsOpen,#lab,#br
 <section id="artistPane" hidden><button type="button" id="artistBack">‹ ADVANCED SETTINGS</button><div id="artistHost"></div><button id="artistSwap072" type="button" class="navItem">SWAP SIDES<span>⇄</span></button><button id="artistReset" type="button" class="navItem">RESET TO DEFAULT<span>↺</span></button><p class="note">Choose two different artists, in either order. Swap sides carries each artist’s body and height. Body and height are adjustable for all eight. Shared player XP, no separate artist progression. Changes apply with DONE.</p></section>
 
 <section id="locationPane072" hidden><button type="button" id="locationBack072">‹ ADVANCED SETTINGS</button><p class="note">Bonus locations · unlocked · Free Mode only. No Career XP or personal records. Replays can be watched during the session; bonus clips are not saved to your profile.</p><div id="locationPair075" class="setting"><h3>ARTISTS</h3><div id="locationArtistChoices075"></div><button id="locationSwap075" class="navItem" type="button">SWAP SIDES<span>⇄</span></button></div><div id="locationList072"></div><p class="note">PLAY applies your current settings and opens the selected location.</p><p id="locationStatus072" role="status"></p></section>
-</div><div id="lensPadBottom074" aria-hidden="true"></div></div><button id="done" class="done">DONE</button><div id="lensTouch075" popover="manual" aria-hidden="true" hidden></div></dialog>
+</div><div id="lensPadBottom074" aria-hidden="true"></div></div><button id="done" class="done">DONE</button><div id="lensTouch075" aria-hidden="true" hidden></div></dialog>
 
 <dialog id="academy073" aria-label="TEETER Academy"><iframe id="academyFrame073" title="TEETER Academy"></iframe><button id="academyExit073" type="button" aria-label="Exit Academy">×</button></dialog><dialog id="choice073" aria-label="Select option"><h2 id="choiceTitle073"></h2><div id="choiceItems073"></div><button id="choiceCancel073" type="button">CANCEL</button></dialog><dialog id="viewer68" aria-label="Replay Studio"><div id="replayFrame68"></div><div class="replayHead"><span><strong>TEE<span class="brandT074">T</span>ER · REPLAY</strong><br><small id="replayTitle68"></small></span><button type="button" id="closeViewer68" aria-label="Close replay">✕</button></div><p id="viewerStatus68" role="status"></p><div class="replayControls"><div id="timeline70"><input id="seek68" type="range" min="0" max="60" step=".01" value="0" aria-label="Replay timeline"><div class="replayRow"><button type="button" id="play68">▶ PLAY</button><button type="button" id="restart68" aria-label="Restart replay">↺</button><span id="clock68">0:00</span></div></div><div id="tools70"><button id="fold70" type="button" aria-expanded="true" hidden>HIDE TOOLS ›</button><div id="toolBody70"><div class="replayRow cameraRow70"><label for="cam68">📷</label><select id="cam68" aria-label="Camera"><option value="dynamic">Dynamic</option><option value="orbit">Orbit</option><option value="fixed" hidden disabled>Fixed</option><option value="free" hidden disabled>Free Camera</option></select><select id="speed68" aria-label="Playback speed" hidden><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><small id="freeHint68" hidden>Drag to rotate · pinch to zoom</small><small id="source69">Silent replay · TEETER by FALKFIRE</small><button type="button" id="editor69" disabled>OPEN REPLAY EDITOR</button><div id="editorPanel69" hidden><div class="replayRow"><select id="purpose69" aria-label="Export length"><option value="full">Full film</option><option value="highlight">Highlight · max 20s</option></select><select id="format69" aria-label="Video format"><option value="portrait">9:16 Portrait</option><option value="landscape">16:9 Landscape</option></select><select id="sound70" aria-label="Export audio"><option value="none">No Sound</option><option value="theme">Original Soundtrack</option></select></div><div class="replayRow"><button id="record69" type="button">● RECORD</button><button id="finish69" type="button" disabled>FINISH FILM</button><span id="recordClock69">0:00</span></div><small id="editorStatus69" role="status">Experimental video export · not yet approved. Play/Pause and Record/Pause are independent. Weather, scene and artists locked.</small><video id="preview69" controls playsinline hidden></video><div class="replayRow"><button id="download69" type="button" hidden>SAVE VIDEO</button><button id="share69" type="button" hidden>SHARE VIDEO</button></div></div><button type="button" id="viewerSave68" hidden>SAVE REPLAY</button></div></div></div></dialog>
 <dialog id="replace68" aria-labelledby="replaceTitle68"><h2 id="replaceTitle68">REPLACE SAVED REPLAY?</h2><p id="replaceText68">Choose a saved replay to replace. Your scores are always kept.</p><div id="replaceList68"></div><button type="button" id="keep68">KEEP EXISTING</button></dialog>
@@ -919,23 +919,34 @@ function scanLens073(){lensTick073=0;const on=!!(dialog.open&&draft?.smartLens);
 function scheduleLens073(){if(!lensTick073)lensTick073=requestAnimationFrame(scanLens073)}
 $('lensToggle073').onclick=()=>{if(!draft)return;draft.smartLens=!draft.smartLens;lensDirty074=true;$('lensToggle073').textContent=draft.smartLens?'ON':'OFF';$('lensToggle073').setAttribute('aria-pressed',String(draft.smartLens));scheduleLens073()};
 let lensTouch075=null;
-function hideLensTouch075(){lensTouch075=null;const b=$('lensTouch075');if(b.matches(':popover-open'))b.hidePopover();b.hidden=true;}
+function hideLensTouch075(){lensTouch075=null;$('lensTouch075').hidden=true;}
 function updateLensTouch075(){
  if(!lensTouch075)return;
  const {input,x,y}=lensTouch075,b=$('lensTouch075');
  if(!dialog.open||!draft?.smartLens||!input.isConnected||input.disabled){hideLensTouch075();return;}
  const row=row073(input),out=row?.querySelector('output');
  b.textContent=out?.textContent?.trim()||input.getAttribute('aria-valuetext')||input.value;
- b.hidden=false;if(!b.matches(':popover-open'))b.showPopover();
- const view=window.visualViewport,w=view?.width??innerWidth,h=view?.height??innerHeight,left=view?.offsetLeft??0,top=view?.offsetTop??0;
- // Explicitly reset both unused inset edges. The UA popover stylesheet
- // otherwise permits auto sizing or centering against the top-layer viewport.
- Object.assign(b.style,{left:'0px',top:'0px',right:'auto',bottom:'auto',margin:'0'});
+ b.hidden=false;
+ // The settings dialog is already in the top layer. Its absolutely positioned
+ // child shares the same coordinate system and clipping, without UA popover
+ // alignment, visualViewport offsets or the second top-layer containing block.
+ const panel=dialog.getBoundingClientRect();
+ const left=Math.max(0,panel.left)+8,top=Math.max(0,panel.top)+8;
+ const right=Math.min(innerWidth,panel.right)-8,bottom=Math.min(innerHeight,panel.bottom)-8;
+ if(right<=left||bottom<=top){hideLensTouch075();return;}
+ b.style.maxWidth=(right-left)+'px';
+ Object.assign(b.style,{left:'0px',top:'0px',right:'auto',bottom:'auto',transform:'none'});
  const rect=b.getBoundingClientRect(),bw=rect.width,bh=rect.height;
- const px=Math.max(left+8,Math.min(x-bw/2,left+w-bw-8));
- // Prefer above the finger; fall below only when the upper edge leaves no room.
- const py=Math.max(top+8,Math.min(y-bh-28>=top+8?y-bh-28:y+28,top+h-bh-8));
+ const px=Math.max(left,Math.min(x-bw/2,right-bw));
+ const above=y-bh-28,below=y+28;
+ const py=Math.max(top,Math.min(above>=top?above:below,bottom-bh));
+ // Calibrate against the measured zero-position of the actual rendered child.
+ // This also accounts for the dialog border and its padding.
  b.style.left=(px-rect.left)+'px';b.style.top=(py-rect.top)+'px';
+ const placed=b.getBoundingClientRect();
+ // Correct any fractional containing-block offset after layout.
+ b.style.left=(parseFloat(b.style.left)+px-placed.left)+'px';
+ b.style.top=(parseFloat(b.style.top)+py-placed.top)+'px';
 }
 dialog.addEventListener('pointerdown',e=>{
  if(!e.target.matches('input[type=range]'))return;
