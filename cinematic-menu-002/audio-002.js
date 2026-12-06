@@ -51,7 +51,7 @@ function hitSound(kind,power=.5){if(!enabled.sfx||!audio||audio.state!=='running
   const task=(async()=>{try{
    const wasClosed=!audio||audio.state==='closed';setup();const ctx=audio,oldState=ctx.state;
    if(ctx.state!=='running'||manual)await Promise.race([ctx.resume(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Audio resume timed out')),1400))]);
-   if(ctx!==audio||document.hidden||ctx.state!=='running')throw Error('Audio requires a tap');
+   if(ctx!==audio||!wantsSound||document.hidden||ctx.state!=='running')throw Error('Audio requires a tap');
    error=null;recoveryNeeded=false;if(master){const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(.85,t,.018);}
    if(started){if(wasClosed||!timer||oldState!=='running'){musicNext=ctx.currentTime+.04;resumeCount++;log('audio-resumed');}ensureTimer();tick();}
    return true;
@@ -63,6 +63,8 @@ function hitSound(kind,power=.5){if(!enabled.sfx||!audio||audio.state!=='running
  function start(){if(audio?.state!=='running')return false;wantsSound=true;if(started){ensureTimer();tick();notify();return false;}started=true;startCount++;musicNext=audio.currentTime+.04;log('theme-start');tick();ensureTimer();notify();return true;}
  function onReturn(){if(document.hidden||!wantsSound||!started)return;if(leftPage){leftPage=false;returnOffer=true;notify();}clearRetries();recover();for(const delay of [350,1100,2400])retryTimers.push(setTimeout(()=>{if(!document.hidden&&wantsSound&&(audio?.state!=='running'||timer===null||recoveryNeeded))recover();},delay));}
  function onLeave(){leftPage=true;clearRetries();stopTimer();if(audio&&master&&audio.state!=='closed'){try{const t=audio.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.012);}catch{}}notify();}
+ function silence(){wantsSound=false;onLeave()}
+ function resumeIntent(){wantsSound=true;return recover()}
  function state(){return {context:audio?.state??'not-created',enabled:{...enabled},musicVolume:volume,sfxVolume,sfxTarget:enabled.sfx?sfxVolume/100:0,musicTarget:enabled.music?.65*volume/100:0,musicGain:musicBus?.gain.value??0,sfxGain:sfxBus?.gain.value??0,started,startCount,resumeCount,restoreCount,wantsSound,recoveryNeeded,returnOffer,schedulerRunning:timer!==null,schedulerResets074b,maxLate074b,lastTick,phase,beat:musicBeat,cycleSeconds:32*beatSeconds,source:'official trailer synthesized theme',boardSource:'official trailer hitSound launch',events:events.map(e=>({...e})),error};}
- window.teeterMenuAudio={unlock,start,setPhase,prefs,state,recover,restore,pauseForLeave:onLeave};
+ window.teeterMenuAudio={unlock,start,setPhase,prefs,state,recover,restore,silence,resumeIntent,pauseForLeave:onLeave};
 })();

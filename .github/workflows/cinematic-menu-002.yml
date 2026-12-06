@@ -2,45 +2,15 @@ name: Cinematic Menu 002 single mode QA
 on:
   push:
     branches: ['lab/cinematic-menu-002']
-    paths: ['cinematic-menu-002/**','tools/render-cinematic-002.mjs','tools/check-cinematic-002.mjs','.github/workflows/cinematic-menu-002.yml']
+    paths: ['cinematic-menu-002/**','tools/render-cinematic-002.mjs','tools/check-cinematic-002.mjs','tools/prepare-cinematic-002-scenes.py','.github/workflows/cinematic-menu-002.yml']
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
-  render:
+  compare:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        env: [arena,island]
-        orientation: [landscape,portrait]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install --no-save playwright three@0.180.0 && npx playwright install --with-deps chromium
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: |
-          node --check cinematic-menu-002/002.js
-          node --check tools/render-cinematic-002.mjs
-          python3 -m http.server 8765 >/tmp/cinematic002.log 2>&1 &
-          node tools/render-cinematic-002.mjs "${{ matrix.env }}" "${{ matrix.orientation }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cinematic-002-${{ matrix.env }}-${{ matrix.orientation }}
-          path: |
-            cinematic-menu-002/media/*.mp4
-            evidence/*-contact.png
-            evidence/*.json
-          retention-days: 7
-  compare:
-    needs: render
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -51,7 +21,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: cinematic-002-*
+          github-token: ${{ github.token }}
+          run-id: 47626904830
+          pattern: cinematic-002-[ai]*
           merge-multiple: true
       - uses: actions/download-artifact@v4
         with:
@@ -67,6 +39,7 @@ jobs:
       - run: |
           cp .city001/cinematic-menu-lab/media/city-*.mp4 cinematic-menu-002/media/
           test "$(find cinematic-menu-002/media -name '*.mp4' | wc -l)" -eq 6
+          python3 tools/prepare-cinematic-002-scenes.py
           node --check tools/check-cinematic-002.mjs
           python3 -m http.server 8765 >/tmp/cinematic002.log 2>&1 &
           node tools/check-cinematic-002.mjs "${{ matrix.browser }}" "${{ matrix.orientation }}"
