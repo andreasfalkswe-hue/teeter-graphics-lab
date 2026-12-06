@@ -163,7 +163,7 @@ try{
  await p.locator('#gameActions075').click();
  assert.ok(await p.locator('#gameRetry').isVisible(),'Retry available in Free Mode as well as Career');
  await p.locator('#gameRetry').click();
- await wait(()=>window.menuLab.state().launchPhase==='playing'&&window.menuLab.state().launchCount===beforeRetry.launchCount+1);
+ await wait(expectedLaunchCount=>{const state=window.menuLab.state();return state.launchPhase==='playing'&&state.launchCount===expectedLaunchCount;},beforeRetry.launchCount+1);
  await origins.waitForFunction(()=>window.integratedGame.hudState().playing&&!window.integratedGame.hudState().intro,null,{timeout:90000});
  const afterRetry=await p.evaluate(()=>window.menuLab.state());
  assert.equal(afterRetry.session.mode,'free');
