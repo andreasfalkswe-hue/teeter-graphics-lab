@@ -1,0 +1,15 @@
+# CARLOS — Character Lab 001 / transfer handoff
+2026-12-06. Creator authorized a new tribute character based on one photo and two video clips, named Carlos (with C). Separate future FALKFIRE DEVELOPMENT cigar-box juggling game, not a TEETER feature.
+ 
+## Character candidate
+- `menu-lab/carlos-character-001.html`, commit c5e36a2802a443e1f696b2784e164fcbcfc57f45, blob e052f5d86c83c46f21f6c5865d060e3c7d9b324f.
+- Existing Tribute 003 male rig/viewer source, unchanged blob f9fecc66222ac86ddf3090bc72ef4542bc0b8597.
+- New close-fitting side-swept hair, moustache material, ivory high-waist band and straps, broad green/ivory striped trousers, raised brass buttons; original face geometry. Alternate dark vest/red scarf from first clip is a future option, not built.
+- Three individually named 3D rectangular cigar-box props; hand pose/center flip demonstration is authored approximate choreography, not captured motion or collision simulation. Full-body/face, manual rotation and zoom, box visibility.
+- Source read-back and JS parse (imports stripped for parsing) verified. Browser/physical iPhone appearance, shader compile, precise hand/box contact and Pages deployment not verified. QA and Pages queued at checkpoint. No shared source edits or TEETER 075 branch edits.
+- Original uploaded reference media retained in chat only; no raw reference video or photo uploaded to GitHub.
+
+## Independent game workspace
+Suggested new private repository: `andreasfalkswe-hue/carlos-cigar-box`. No repository creation capability exposed to this chat; Creator creates it and grants existing GitHub integration access. Character candidate is temporary development source in TEETER lab, not a dependency of the future game.
+Transfer the model/viewer and transitive dependencies (`characters/male-base.gltf` including its referenced assets, `menu-lab/artist-system-009.js`, `artist-system-013.js`, `shape-007.js`, and their actual imports) with independent paths, pinned versions and license/asset checks; do not copy all of TEETER or link the new game runtime to TEETER's changing files.
+Suggested first game prototype: three-box squeeze/hold, middle flip, timing-based catch, drop/reset, mobile touch input; no Firebase or shared persistence. Gameplay controls/scoring, alternative outfit and physical animation tuning require Creator feedback. Before public release, confirm tribute/likeness permissions and asset rights.
