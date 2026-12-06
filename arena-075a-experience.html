@@ -979,7 +979,7 @@ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===
 let lensFocus073=null,lensLocked073=null,lensTick073=0,choiceSource073=null,choiceTrigger073=null,focusAfterChoice073=null;
 function clearLens073(){lensFocus073?.classList.remove('lensFocus073');lensFocus073=null}
 function row073(el){return el?.closest('.artistSlot072 label,.setting');}
-let lensRows074=[],lensGeometry074=[],lensDirty074=true;
+let lensRows074=[],lensDirty074=true;
 function measureLens074(){
  const next=[...dialog.querySelectorAll('.setting,.artistSlot072 label')].filter(e=>e.getClientRects().length&&!e.closest('[inert],[hidden]')&&![...e.querySelectorAll('input,button,select')].every(c=>c.type==='text'||c.hidden)&&!e.querySelector('.setting')&&e.id!=='profile67'&&e.id!=='lensSetting073'&&e.id!=='playerSetting');
  for(const row of lensRows074)if(!next.includes(row))row.classList.remove('lensRow073');
@@ -987,23 +987,22 @@ function measureLens074(){
  const sizes=next.map(row=>[row,Math.max(14,Math.ceil(row.offsetHeight*.18)+4)]);
  for(const [row,gap] of sizes)row.style.setProperty('--lensGap074',gap+'px');
  lensRows074=next;
- // offset geometry is unaffected by CSS magnification. Cache once per structural change.
- function offset(el){let y=0;for(let p=el;p;p=p.offsetParent)y+=p.offsetTop;return y;}
- const sc=$('settingsScroll074'),content=$('settingsContent074'),base=offset(content),half=sc.clientHeight/2;
- const raw=next.map(row=>({row,y:offset(row)-base+row.offsetHeight/2,h:row.offsetHeight})).sort((a,b)=>a.y-b.y);
- const topPad=raw.length?Math.max(0,Math.ceil(half-raw[0].y)):0,bottomPad=raw.length?Math.max(0,Math.ceil(half-(content.offsetHeight-raw.at(-1).y))):0;
+ // Center-origin magnification preserves each row's visual center. Use one
+ // viewport coordinate space, including dialog layout and scroll anchoring.
+ const sc=$('settingsScroll074'),content=$('settingsContent074').getBoundingClientRect(),half=sc.clientHeight/2;
+ const centers=next.map(row=>{const r=row.getBoundingClientRect();return (r.top+r.bottom)/2;}).sort((a,b)=>a-b);
+ const topPad=centers.length?Math.max(0,Math.ceil(half-(centers[0]-content.top))):0,bottomPad=centers.length?Math.max(0,Math.ceil(half-(content.bottom-centers.at(-1)))):0;
  $('lensPadTop074').style.height=topPad+'px';$('lensPadBottom074').style.height=bottomPad+'px';
- // Measure final scroll coordinates after both spacers have been applied.
- // Do not assume the previous content origin survives a viewport resize.
- const scrollBase=offset(sc)+sc.clientTop;
- lensGeometry074=raw.map(g=>({...g,y:offset(g.row)-scrollBase+g.row.offsetHeight/2,h:g.row.offsetHeight}));
  lensDirty074=false;
 }
 function scanLens073(){lensTick073=0;const on=!!(dialog.open&&draft?.smartLens);dialog.dataset.lens074=on?'on':'off';if(!on){hideLensTouch075();clearLens073();lensDirty074=true;$('lensPadTop074').style.height='0px';$('lensPadBottom074').style.height='0px';return;}
  if(lensDirty074)measureLens074();
- const sc=$('settingsScroll074'),center=sc.scrollTop+sc.clientHeight/2,top=sc.scrollTop,bottom=top+sc.clientHeight;
- let nearest=null,best=Infinity;for(const g of lensGeometry074){if(g.y+g.h/2<top||g.y-g.h/2>bottom)continue;const d=Math.abs(g.y-center);if(d<best){best=d;nearest=g.row;}}
- const next=lensLocked073?.isConnected?lensLocked073:nearest;if(next===lensFocus073)return;clearLens073();lensFocus073=next;lensFocus073?.classList.add('lensFocus073');
+ const sc=$('settingsScroll074'),top=sc.getBoundingClientRect().top+sc.clientTop,bottom=top+sc.clientHeight,center=(top+bottom)/2;
+ // Read actual row centers in a single batch on the scheduled animation
+ // frame. Cached offset chains can disagree with the viewport after rotation,
+ // spacer layout and scroll anchoring. Only write classes after these reads.
+ let nearest=null,best=Infinity;for(const row of lensRows074){const r=row.getBoundingClientRect();if(!r.height||r.bottom<top||r.top>bottom)continue;const d=Math.abs((r.top+r.bottom)/2-center);if(d<best){best=d;nearest=row;}}
+ const next=lensRows074.includes(lensLocked073)?lensLocked073:nearest;if(next===lensFocus073)return;clearLens073();lensFocus073=next;lensFocus073?.classList.add('lensFocus073');
 }
 function scheduleLens073(){if(!lensTick073)lensTick073=requestAnimationFrame(scanLens073)}
 $('lensToggle073').onclick=()=>{if(!draft)return;draft.smartLens=!draft.smartLens;lensDirty074=true;$('lensToggle073').textContent=draft.smartLens?'ON':'OFF';$('lensToggle073').setAttribute('aria-pressed',String(draft.smartLens));scheduleLens073()};
