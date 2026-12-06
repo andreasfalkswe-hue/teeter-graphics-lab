@@ -241,9 +241,9 @@ try{
  assert.equal(academyParentAudio.sfxTarget,0,'Academy owns its own practice sound, not the parent menu buses');
  assert.equal(academyParentAudio.musicGain,0,'parent music bus must actually be silent');
  assert.equal(academyParentAudio.sfxGain,0,'parent SFX bus must actually be silent');
- assert.equal(await p.locator('#stage iframe').getAttribute('data-frozen074b'),'true','menu preview suspended during inherited Academy');
+ assert.equal(await p.locator('#stage iframe').getAttribute('data-frozen074b'),'true','menu preview suspended during hybrid Academy');
  await p.frameLocator('#academyFrame073').locator('#watch').waitFor({state:'visible',timeout:120000});
- const academy=p.frames().find(f=>f.url().includes('tutorial-lab/074.html'));assert(academy);
+ const academy=p.frames().find(f=>f.url().includes('tutorial-lab/075a-009c.html'));assert(academy);
  await academy.waitForFunction(()=>!document.querySelector('#watch').disabled,null,{timeout:120000});assert.ok(await academy.locator('.top .brandT074').count()>0,'Academy logo uses tilted T');
  await p.locator('#academyExit073').click();assert(!await p.locator('#academy073').isVisible());
  assert.equal(await p.locator('#academyFrame073').getAttribute('src'),'about:blank');

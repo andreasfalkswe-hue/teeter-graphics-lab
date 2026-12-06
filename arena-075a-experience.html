@@ -971,7 +971,7 @@ function openAcademy073(){
  if($('academy073').open||document.body.dataset.intro!=='done'||launchPhase!=='menu'||busy||closing||dialog.open||!active)return;
  freezeOutgoing074b(active,true);$('academy073').showModal();
  // The Academy owns its practice audio; silence only the parent menu buses.
- audioPrefs64(prefs);const hybrid=new URLSearchParams(location.search).get('academy')==='009c';$('academyFrame073').src=hybrid?'../tutorial-lab/075a-009c.html?embedded=1':'../tutorial-lab/074.html?embedded=1';
+ audioPrefs64(prefs);$('academyFrame073').src='../tutorial-lab/075a-009c.html?embedded=1';
 }
 function closeAcademy073(){if(!$('academy073').open)return;$('academyFrame073').src='about:blank';$('academy073').close();audioPrefs64(prefs);freezeOutgoing074b(active,false);$('how68').focus({preventScroll:true});}
 $('academyExit073').onclick=closeAcademy073;

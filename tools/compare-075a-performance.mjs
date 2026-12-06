@@ -73,12 +73,30 @@ try{
  t=Date.now();await p.evaluate(()=>window.menuLab.select(1,1));await wait(p,()=>window.menuLab.state().index===1&&!window.menuLab.state().busy);row.switchMs=Date.now()-t;row.switchMenu=await sample(p);
  if(version==='arena-074-stability.html'||version==='arena-074b-performance.html'||version==='arena-075a-experience.html'){
    t=Date.now();await p.locator('#how68').click();const academy=p.frameLocator('#academyFrame073');await academy.locator('#watch').waitFor({state:'visible',timeout:120000});await p.waitForFunction(()=>{const d=document.querySelector('#academyFrame073').contentDocument;return d?.querySelector('#watch')&&!d.querySelector('#watch').disabled},null,{timeout:120000});row.academyLoadMs=Date.now()-t;
-   const hall=p.frames().find(f=>f.url().includes('tutorial-hall-play-074.html'));if(!hall)throw Error('Academy hall frame missing');
-   const sceneInfo=()=>hall.evaluate(()=>{const x=window.integratedGame.artist009();return {drawCalls:x.drawCalls,triangles:x.triangles,canvas:[document.querySelector('canvas').width,document.querySelector('canvas').height],performance:window.integratedGame.state().performance}});
-   row.academyIdle=await sample(p);row.academyIdleScene=await sceneInfo();
-   await academy.locator('#watch').click();await hall.waitForFunction(()=>window.integratedGame.hudState().playing&&!window.integratedGame.hudState().intro,null,{timeout:120000});
-   row.academyCoach=await sample(p,4000);row.academyCoachScene=await sceneInfo();
-   await academy.locator('#stop').click();await academy.locator('#try').click();await hall.waitForFunction(()=>window.integratedGame.hudState().playing&&!window.integratedGame.hudState().intro,null,{timeout:120000});row.academyPractice=await sample(p,4000);row.academyPracticeScene=await sceneInfo();
+   const findHall=()=>p.frames().find(f=>f.url().includes('tutorial-hall-play-074.html'));
+   const sceneInfo=async()=>{const hall=findHall();if(!hall)return null;return hall.evaluate(()=>{const x=window.integratedGame.artist009();return {drawCalls:x.drawCalls,triangles:x.triangles,canvas:[document.querySelector('canvas').width,document.querySelector('canvas').height],performance:window.integratedGame.state().performance}});};
+   const isHybrid=version==='arena-075a-experience.html';
+   row.academyImplementation=isHybrid?'009C prerecorded coach':'074 live coach';
+   if(isHybrid){
+    if(findHall())throw Error('Hybrid idle unexpectedly loaded hall');
+    row.academyIdle=await sample(p);row.academyIdleScene=await sceneInfo();
+    await academy.locator('#watch').click();
+    const child=p.frames().find(f=>f.url().includes('tutorial-lab/075a-009c.html'));if(!child)throw Error('Hybrid Academy frame missing');
+    await child.waitForFunction(()=>{const v=document.querySelector('#coachFilm009');return !v.hidden&&!v.paused&&v.currentTime>0},null,{timeout:120000});
+    row.academyCoach=await sample(p,4000);row.academyCoachScene=await sceneInfo();
+    if(findHall())throw Error('Hybrid coach unexpectedly loaded hall');
+    row.academyCoachVideo=await child.evaluate(()=>{const v=document.querySelector('#coachFilm009');return {width:v.videoWidth,height:v.videoHeight,currentTime:v.currentTime,quality:v.getVideoPlaybackQuality?.().totalVideoFrames??null,dropped:v.getVideoPlaybackQuality?.().droppedVideoFrames??null}});
+    await academy.locator('#stop').click();await academy.locator('#try').click();
+    await p.waitForFunction(()=>{const d=document.querySelector('#academyFrame073').contentDocument;const g=d?.querySelector('#game')?.contentWindow?.integratedGame?.hudState?.();return g?.playing&&!g.intro},null,{timeout:120000});
+   }else{
+    const hall=findHall();if(!hall)throw Error('Academy hall frame missing');
+    row.academyIdle=await sample(p);row.academyIdleScene=await sceneInfo();
+    await academy.locator('#watch').click();await hall.waitForFunction(()=>window.integratedGame.hudState().playing&&!window.integratedGame.hudState().intro,null,{timeout:120000});
+    row.academyCoach=await sample(p,4000);row.academyCoachScene=await sceneInfo();
+    await academy.locator('#stop').click();await academy.locator('#try').click();await hall.waitForFunction(()=>window.integratedGame.hudState().playing&&!window.integratedGame.hudState().intro,null,{timeout:120000});
+   }
+   if(!findHall())throw Error('Academy practice hall missing');
+   row.academyPractice=await sample(p,4000);row.academyPracticeScene=await sceneInfo();
    await p.locator('#academyExit073').click();row.postAcademy=await sample(p);
  }
  }catch(e){row.error=String(e)}finally{await p.close();fs.mkdirSync('evidence',{recursive:true});fs.writeFileSync('evidence/075a-performance-'+process.argv[2]+'.json',JSON.stringify(reports,null,2));console.log(JSON.stringify(row));}

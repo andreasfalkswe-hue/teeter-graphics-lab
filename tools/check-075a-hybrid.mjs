@@ -8,7 +8,7 @@ try {
  const errors=[];p.on('pageerror',e=>errors.push(String(e)));
  await p.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
  await p.addInitScript(()=>{if(window===top){localStorage.setItem('teeter.academy.v1',JSON.stringify({'["PLAYER"]':{'lesson:1':true}}));}});
- await p.goto('http://127.0.0.1:8765/arena-075a-experience.html?academy=009c');
+ await p.goto('http://127.0.0.1:8765/arena-075a-experience.html');
  await p.locator('#betaAccess075').click();
  await p.locator('button[data-orientation001=landscape]').click();
  await p.waitForFunction(()=>window.menuLab?.state().intro==='done'&&window.menuLab?.state().ready&&!window.menuLab?.state().busy,null,{timeout:120000});
