@@ -15,11 +15,11 @@ try{
  assert.ok(await p.locator('#creatorAccess075').isDisabled(),'public candidate must not enable Creator access');
  assert.ok(await p.locator('#orientationChoice001').isHidden(),'test mode selected before orientation');
  assert.equal(await p.locator('#stage iframe').count(),0,'no scene loaded before access choice');
- await p.evaluate(()=>document.querySelector('[data-orientation001=landscape]').click());
+ await p.evaluate(()=>document.querySelector('button[data-orientation001=landscape]').click());
  assert.equal(await p.locator('#stage iframe').count(),0,'hidden orientation cannot bypass access gate');
  await p.locator('#betaAccess075').click();
  assert.equal(await p.locator('#betaAccess075').getAttribute('aria-pressed'),'true');
- await p.locator('[data-orientation001=landscape]').click();
+ await p.locator('button[data-orientation001=landscape]').click();
  await wait(()=>window.menuLab?.state().intro==='done'&&window.menuLab?.state().ready&&!window.menuLab?.state().busy);
  assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.readyMs>=a.atmosphereMs&&a.frameIntervals.length===2&&a.frameIntervals.every(Number.isFinite)}),'scene frame readiness telemetry');
  assert.ok(await p.evaluate(()=>{const a=window.experience075.report().loads[0];return a.gpu?.method==='webgl2-fence'&&a.gpu.completed===true&&a.gpu.polls>=1&&Number.isFinite(a.gpu.elapsedMs)&&a.gpuReadyMs>=a.atmosphereMs&&a.readyMs>=a.gpuReadyMs;}),'preview GPU completion is verified before readiness');
@@ -264,7 +264,7 @@ try{
   await recovery.context().route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async r=>{const rel=new URL(r.request().url()).pathname.split('/three@0.180.0/')[1];if(!rel||rel.includes('..')||!fs.existsSync('node_modules/three/'+rel))return r.abort();await r.fulfill({status:200,body:fs.readFileSync('node_modules/three/'+rel),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});});
   await recovery.addInitScript(()=>{if(window!==top)return;const original=Element.prototype.append;let failed=false;Element.prototype.append=function(...nodes){if(!failed&&this.id==='stage'&&nodes.some(n=>n instanceof HTMLIFrameElement)){failed=true;throw Error('QA startup attachment failure');}return original.apply(this,nodes);};});
   await recovery.goto('http://127.0.0.1:8765/arena-075a-experience.html');
-  await recovery.locator('#betaAccess075').click();await recovery.locator('[data-orientation001=portrait]').click();
+  await recovery.locator('#betaAccess075').click();await recovery.locator('button[data-orientation001=portrait]').click();
   await recovery.locator('#startupRetry075').waitFor({state:'visible',timeout:120000});
   const failed=await recovery.evaluate(()=>({state:window.menuLab.state(),loads:window.experience075.report().loads,frames:document.querySelectorAll('#stage iframe').length}));
   assert.equal(failed.frames,0);assert.equal(failed.state.busy,true);assert.match(failed.state.lastError,/QA startup attachment failure/);assert.match(failed.loads[0].error,/QA startup attachment failure/);
