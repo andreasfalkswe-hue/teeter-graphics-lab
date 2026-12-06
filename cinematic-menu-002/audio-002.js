@@ -24,7 +24,7 @@
 
 function hitSound(kind,power=.5){if(!enabled.sfx||!audio||audio.state!=='running')return;const t=audio.currentTime,d=kind==='crash'?.32:kind==='launch'?.14:.11,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(kind==='launch'?170:kind==='crash'?85:125,t);osc.frequency.exponentialRampToValueAtTime(kind==='launch'?65:42,t+d);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.035+(kind==='crash'?.15:.07)*power,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+d);osc.connect(gain).connect(sfxBus);osc.start(t);osc.stop(t+d);const buf=audio.createBuffer(1,Math.ceil(audio.sampleRate*d),audio.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/a.length*7);const n=audio.createBufferSource(),ng=audio.createGain(),filter=audio.createBiquadFilter();n.buffer=buf;filter.type='lowpass';filter.frequency.value=kind==='launch'?1100:450;ng.gain.value=(kind==='crash'?.045:.04)+(kind==='crash'?.13:.05)*power;n.connect(filter).connect(ng).connect(sfxBus);n.start(t);if(kind==='crash'){const voice=audio.createOscillator(),vg=audio.createGain(),vf=audio.createBiquadFilter();voice.type='triangle';voice.frequency.setValueAtTime(105+Math.random()*22,t+.035);voice.frequency.exponentialRampToValueAtTime(62,t+.22);vf.type='lowpass';vf.frequency.value=480;vg.gain.setValueAtTime(.0001,t+.035);vg.gain.exponentialRampToValueAtTime(.0306+.0476*power,t+.075);vg.gain.exponentialRampToValueAtTime(.0001,t+.25);voice.connect(vf).connect(vg).connect(sfxBus);voice.start(t+.035);voice.stop(t+.26);}}
  function tick(){
-  if(!started||audio?.state!=='running')return;
+  if(!started||!wantsSound||document.hidden||audio?.state!=='running')return;
   lastTick=performance.now();const t=audio.currentTime;maxLate074b=Math.max(maxLate074b,Math.max(0,t-musicNext));if(musicNext<t-.5){schedulerResets074b++;musicNext=t+.02;}
   const intensity=phase==='present'?.25:phase==='title'||phase==='tilt'||phase==='fade'?.42:.58;
   while(musicNext<t+(phase==='done'?.65:.16)){const b=musicBeat++,step=b%8,ch=chords[Math.floor(b/8)%4],when=Math.max(t+.01,musicNext);
@@ -60,11 +60,12 @@ function hitSound(kind,power=.5){if(!enabled.sfx||!audio||audio.state!=='running
  }
  async function unlock(){return recover(true);}
  async function restore(){clearRetries();returnOffer=false;restoreCount++;stopTimer();if(audio){const old=audio;master?.disconnect();audio=null;old.close().catch(()=>{});}const ok=await recover(true);returnOffer=!ok;notify();return ok;}
- function start(){if(audio?.state!=='running')return false;wantsSound=true;if(started){ensureTimer();tick();notify();return false;}started=true;startCount++;musicNext=audio.currentTime+.04;log('theme-start');tick();ensureTimer();notify();return true;}
+ function start(){if(audio?.state!=='running'||document.hidden)return false;wantsSound=true;if(started){ensureTimer();tick();notify();return false;}started=true;startCount++;musicNext=audio.currentTime+.04;log('theme-start');tick();ensureTimer();notify();return true;}
  function onReturn(){if(document.hidden||!wantsSound||!started)return;if(leftPage){leftPage=false;returnOffer=true;notify();}clearRetries();recover();for(const delay of [350,1100,2400])retryTimers.push(setTimeout(()=>{if(!document.hidden&&wantsSound&&(audio?.state!=='running'||timer===null||recoveryNeeded))recover();},delay));}
- function onLeave(){leftPage=true;clearRetries();stopTimer();if(audio&&master&&audio.state!=='closed'){try{const t=audio.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.012);}catch{}}notify();}
+ function onLeave(){leftPage=true;clearRetries();stopTimer();if(audio&&master&&audio.state!=='closed'){try{const t=audio.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.006);}catch{}}notify();}
  function silence(){wantsSound=false;onLeave()}
+ function gameOutput(){return audio&&audio.state!=='closed'&&master?{context:audio,output:master}:null}
  function resumeIntent(){wantsSound=true;return recover()}
  function state(){return {context:audio?.state??'not-created',enabled:{...enabled},musicVolume:volume,sfxVolume,sfxTarget:enabled.sfx?sfxVolume/100:0,musicTarget:enabled.music?.65*volume/100:0,musicGain:musicBus?.gain.value??0,sfxGain:sfxBus?.gain.value??0,started,startCount,resumeCount,restoreCount,wantsSound,recoveryNeeded,returnOffer,schedulerRunning:timer!==null,schedulerResets074b,maxLate074b,lastTick,phase,beat:musicBeat,cycleSeconds:32*beatSeconds,source:'official trailer synthesized theme',boardSource:'official trailer hitSound launch',events:events.map(e=>({...e})),error};}
- window.teeterMenuAudio={unlock,start,setPhase,prefs,state,recover,restore,silence,resumeIntent,pauseForLeave:onLeave};
+ window.teeterMenuAudio={unlock,start,setPhase,prefs,state,recover,restore,silence,resumeIntent,gameOutput,pauseForLeave:onLeave};
 })();
