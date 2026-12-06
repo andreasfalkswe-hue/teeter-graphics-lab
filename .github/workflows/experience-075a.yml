@@ -40,7 +40,9 @@ jobs:
           for(const p of html){const s=fs.readFileSync(p,'utf8');for(const m of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(/src=|importmap|application\/json/.test(m[1]))continue;fs.writeFileSync('/tmp/073-check.'+(/type=["']module/.test(m[1])?'mjs':'cjs'),m[2]);execFileSync('node',['--check','/tmp/073-check.'+(/type=["']module/.test(m[1])?'mjs':'cjs')],{stdio:'inherit'});}}
           fs.copyFileSync('menu-lab/artist-system-073.js','/tmp/073-artist.mjs');execFileSync('node',['--check','/tmp/073-artist.mjs'],{stdio:'inherit'});
           const w=fs.readFileSync(html[0],'utf8');
-          for(const k of ['teeter.careerTest071.profile','teeter.careerTest071.players','teeter-replay-068'])assert(w.includes(k));
+          for(const k of ['teeter.careerTest071.profile','teeter.careerTest071.players'])assert(w.includes(k));
+          assert(w.includes('storage075.replayDatabase'));
+          execFileSync('node',['tools/check-075a-storage.mjs'],{stdio:'inherit'});
           console.log('Protected hashes, storage keys, and all candidate scripts checked');
           JS
   browser:

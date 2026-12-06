@@ -367,6 +367,7 @@ body:has(#settings[data-pane=artist][open]) :is(#selector,#settingsOpen,#lab,#br
 <dialog id="replace68" aria-labelledby="replaceTitle68"><h2 id="replaceTitle68">REPLACE SAVED REPLAY?</h2><p id="replaceText68">Choose a saved replay to replace. Your scores are always kept.</p><div id="replaceList68"></div><button type="button" id="keep68">KEEP EXISTING</button></dialog>
 <dialog id="howDialog68" aria-label="How to play"><h2>HOW TO PLAY</h2><p>TEE<span class="brandT074">T</span>ER is a two-artist teeterboard game. Use both thumbs: each controls the artist on the same side.</p><p><strong>Jump:</strong> swipe down to load the board; coordinate the other artist's upward swipe with the bounce. Timing builds height.</p><p><strong>Tricks:</strong> control body rotation with the vertical gesture and use horizontal swipes for twists. Return to neutral to slow the twist; prepare for landing.</p><p><strong>Career:</strong> 60 seconds. Successful varied tricks build the shared multiplier. Too many straight jumps or a crash close the series. Active rounds earn XP; unlock Shibuya at 1,000 XP and Castaway at 3,000 XP.</p><p><strong>Free Mode:</strong> practise without a timer. Tap Replay to review the last minute.</p><p class="note">Tutorial video and narration are planned, not available in this build.</p><button id="howClose68" type="button">BACK</button></dialog>
 <script src="../audio-074b.js"></script>
+<script src="storage-075a.js"></script>
 <script>
 /* Performance 0.62, isolated from protected 0.61. Scoring port from lab 003. */
 (function(){
@@ -481,6 +482,8 @@ async function select(i,dir){i=(i+3)%3;if(busy||dialog.open||i===index)return fa
 }
 document.getElementById('prev').onclick=()=>select(index-1,-1);document.getElementById('next').onclick=()=>select(index+1,1);dots.forEach((b,i)=>b.onclick=()=>select(i,(i-index+3)%3===1?1:-1));
 const $=id=>document.getElementById(id),dialog=$('settings'),modes=[...document.querySelectorAll('#mode button')],storageKey='teeter.careerTest071.profile';
+// Normal scope remains active until the start-screen choice and Academy storage isolation are implemented.
+const storage075=create075Storage('normal',{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
 const roster072=[['male-middle','Original Man'],['male-dreads','Male Dreads'],['male-swept','Male Swept'],['female-middle','Original Woman'],['female-puff','Female Puff'],['female-circus','Female Circus'],['korea-yeon','Yeon'],['korea-hana','Hana']];
 const defaultArtist=(i=0)=>({body:50,height:i===0?60:40,face:0,style:0,level:0,id:0,artistId:i===0?'male-middle':'female-middle'});
 const artistDefaults072=id=>({...defaultArtist(id.startsWith('female')?1:0),artistId:id,height:id==='male-middle'?60:id==='female-middle'?40:50});
@@ -503,9 +506,9 @@ function loadPlayerName64(storage){
  return '';
 }
 function careerArtistLevel64(name){const record=local62('teeter.career.v1')?.[JSON.stringify([name||'PLAYER'])];return Number.isFinite(record?.artistLevel)?clamp(record.artistLevel,100):0;}
-try{prefs.playerName=loadPlayerName64(localStorage);}catch{}
+try{prefs.playerName=loadPlayerName64(storage075);}catch{}
 let draft=null,pane='main',advancedExpanded=false,artistFrame=null,lastLaunch=null,launchCount=0,toastTimer=null,closing=false,applyCount=0;
-function save(){try{localStorage.setItem(storageKey,JSON.stringify({playerName:prefs.playerName}));}catch{}}
+function save(){try{storage075.setItem(storageKey,JSON.stringify({playerName:prefs.playerName}));}catch{}}
 const qualityName=q=>q<=25?'Original':q<=50?'Enhanced':q<=75?'High':'Ultra';
 function refresh(){for(const [i,id] of ['menuArtistA075','menuArtistB075'].entries())$(id).textContent=roster072.find(([key])=>key===prefs.artists[i].artistId)?.[1]||'Artist';const p=draft||prefs,indoor=index===0,e=p.environments[envKeys[index]];$('mode').dataset.mode=prefs.mode;modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===prefs.mode)));updateCareer66();renderProfile67(p.playerName);$('quality').value=p.quality;$('quality').setAttribute('aria-valuetext',p.quality+'%');$('qualityOut').textContent=p.quality+'%';$('quality').style.setProperty('--level',p.quality+'%');$('qualityTier').textContent=qualityName(p.quality)+' · applied in gameplay';$('gameplayCamera').dataset.mode=p.gameplayCamera;for(const b of $('gameplayCamera').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.camera===p.gameplayCamera));$('cameraNote').textContent=p.gameplayCamera==='orbit'?'Slow 360° rotation · auto zoom':'Adaptive camera · auto zoom';
  $('weatherLabel').textContent=indoor?'LIGHTING ATMOSPHERE':'WEATHER';$('weatherOut').textContent=indoor?lightNames[e.lighting]:weatherNames[e.weather];$('weather').dataset.count=indoor?'3':'4';
@@ -641,8 +644,8 @@ function refreshSession(){
  if(p.done)complete62({...p,events:session.events63});
 }
 function stat62(host,k,v){let d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('strong');d.className='stat62';a.textContent=k;b.textContent=v;d.append(a,b);host.append(d);return d}
-function local62(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch{return {}}}
-function put62(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+function local62(k){try{return JSON.parse(storage075.getItem(k)||'{}')||{}}catch{return {}}}
+function put62(k,v){try{storage075.setItem(k,JSON.stringify(v));return true}catch{return false}}
 function complete62(p){
  if(!session||session.completed||session.bonus)return;closeGameActions075();session.completed=true;clearInterval(sessionTimer);sessionTimer=null;
  const r=score62(p.events,true);session.assisted67=!!p.assisted;session.inputMethod071=active?.contentWindow?.integratedGame?.inputMethod?.()??'unknown';session.result=r;lastSession={...sessionState(),reason:'time'};const who=session.playerName||'GUEST',award=commitCareer66(r),{previous,newPB,stored}=award;
@@ -732,7 +735,7 @@ $('audioUnlock').onclick=toggleSound64;
 document.addEventListener('click',e=>{if(e.isTrusted&&!e.target.closest('#soundStart,#audioUnlock,#settingsSoundEnable')&&interrupted65&&!masterMuted64&&!soundToggleBusy64&&!document.hidden){away65=false;void recoverSound65(true);}},true);
 function migrateRecords64(){
  for(const [target,legacy,fallback] of [['teeter.pb.v1','teeter.pb.063.opt','teeter.pb.062'],['teeter.career.v1','teeter.career.063.opt','teeter.career.062']]){
-  try{if(localStorage.getItem(target)!==null)continue;const source=localStorage.getItem(legacy)??localStorage.getItem(fallback);if(source===null)continue;const data=JSON.parse(source);if(data&&typeof data==='object'&&!Array.isArray(data))localStorage.setItem(target,source);}catch{}
+  try{if(storage075.getItem(target)!==null)continue;const source=storage075.getItem(legacy)??storage075.getItem(fallback);if(source===null)continue;const data=JSON.parse(source);if(data&&typeof data==='object'&&!Array.isArray(data))storage075.setItem(target,source);}catch{}
  }
 }
 refresh();save();apply();
@@ -763,7 +766,7 @@ window.menuLab={state:()=>({career066:{record:record66(),locked:locked66(),targe
 /* Replay 0.72 A: independent storage of three chosen clips per environment and player. */
 
 function r68DB(){
- if(!r68DBPromise)r68DBPromise=new Promise((ok,no)=>{const req=indexedDB.open('teeter-replay-068',1);req.onupgradeneeded=()=>{req.result.createObjectStore('meta',{keyPath:'key'});req.result.createObjectStore('clips');};req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error);req.onblocked=()=>no(Error('Replay storage blocked'));}).catch(e=>{r68DBPromise=null;throw e;});
+ if(!r68DBPromise)r68DBPromise=new Promise((ok,no)=>{const req=indexedDB.open(storage075.replayDatabase,1);req.onupgradeneeded=()=>{req.result.createObjectStore('meta',{keyPath:'key'});req.result.createObjectStore('clips');};req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error);req.onblocked=()=>no(Error('Replay storage blocked'));}).catch(e=>{r68DBPromise=null;throw e;});
  return r68DBPromise;
 }
 const r68Key=(player,env,slot)=>JSON.stringify([player,env,slot]);
